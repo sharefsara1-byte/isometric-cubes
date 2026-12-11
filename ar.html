@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الكتاب الحي: الرسم الصناعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2230;--top:#ffc83a;--front:#ff6a3c;--side:#16a39e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);background:#fff;overflow:hidden}
+#ar{position:fixed;inset:0}
+.intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#fff;
+background-image:radial-gradient(#cdd3dc 1.2px,transparent 1.6px),radial-gradient(#cdd3dc 1.2px,transparent 1.6px);background-size:28px 16px;background-position:0 0,14px 8px}
+.card{max-width:460px;background:#fff;border:2px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 #d8dde5;padding:20px}
+h1{font:800 30px/1.15 Cairo,sans-serif;margin:0 0 8px}
+ol{padding-inline-start:20px;margin:10px 0}
+button{font:600 16px "IBM Plex Sans Arabic",sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgb(255 255 255/.88)}
+.hud{position:fixed;top:10px;left:10px;right:10px;z-index:4;text-align:center;font-weight:600;background:rgb(255 255 255/.88);border-radius:10px;padding:6px 10px}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="intro" id="intro"><div class="card">
+  <h1>الكتاب الحي</h1>
+  <p>وجّه كاميرا الجوال نحو الرسمة في الكتاب، فيظهر المجسّم ثلاثي الأبعاد فوق الصفحة.</p>
+  <ol id="list"></ol>
+  <div class="legend"><span><i style="background:var(--front)"></i>أمامي</span><span><i style="background:var(--side)"></i>جانبي</span><span><i style="background:var(--top)"></i>علوي</span></div>
+  <p style="font-size:14px;color:#5a6476">يحتاج إذن الكاميرا. الرسمة يجب أن تكون واضحة ومضاءة جيداً.</p>
+  <button id="go">ابدأ الكاميرا</button> <a href="./" style="margin-inline-start:10px">عودة إلى اللعبة</a>
+  <p id="err" style="color:#d64444;font-weight:600"></p>
+</div></div>
+<div id="ar"></div>
+<div class="hud" id="hud" hidden>وجّه الكاميرا نحو الرسمة...</div>
+<div class="bar" id="bar" hidden>
+  <button id="spin" class="alt">تدوير تلقائي</button>
+  <button id="turn" class="alt">تدوير ٩٠°</button>
+  <button id="lift" class="alt">ارفعه عن الصفحة</button>
+  <button id="stop">إنهاء</button>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.147.0/examples/jsm/","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}</script>
+<script type="module">
+// Each figure: book page, label, boxes [x0,x1, y0,y1, z0,z1] in mm.
+// x = along the front face (left face in the book drawing), y = height, z = depth (0 back, max = front).
+// Each page of the book is one camera target (pages.mind, same order). at = figure centre on the page (0..1 from left, 0..1 from top).
+const PAGES=[
+  {label:'صفحة ٦٢: تمرين ٢', ratio:1043/807, figs:[
+    {label:'الشكل (٤)', at:[.29,.66], boxes:[[0,60,0,50,0,80],[60,90,0,50,0,40],[60,90,0,25,40,80]]}
+  ]}
+];
+const FIGS=PAGES.flatMap(p=>p.figs.map(f=>p.label+'، '+f.label));
+document.getElementById('list').innerHTML=FIGS.map(f=>`<li>${f}</li>`).join('');
+const $=id=>document.getElementById(id);
+let THREE,mind,models=[],spin=false,lifted=false,found=-1;
+function build(f){
+  const T=THREE,g=new T.Group(),m=c=>new T.MeshStandardMaterial({color:c,roughness:.75}),o=m('#c9ced6');
+  const M=[m('#16a39e'),o,m('#ffc83a'),o,m('#ff6a3c'),o];
+  let mx=0,my=0,mz=0;for(const b of f.boxes){mx=Math.max(mx,b[1]);my=Math.max(my,b[3]);mz=Math.max(mz,b[5])}
+  for(const [x0,x1,y0,y1,z0,z1] of f.boxes){
+    const geo=new T.BoxGeometry(x1-x0,y1-y0,z1-z0),mesh=new T.Mesh(geo,M);
+    mesh.position.set((x0+x1)/2-mx/2,(y0+y1)/2,(z0+z1)/2-mz/2);g.add(mesh);
+    const e=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:0x1b2230}));e.position.copy(mesh.position);g.add(e);
+  }
+  const s=0.26/Math.max(mx,mz);g.scale.setScalar(s);
+  const holder=new T.Group();holder.rotation.x=Math.PI/2;holder.add(g);return {holder,inner:g};
+}
+$('go').onclick=async()=>{
+  $('go').disabled=true;$('go').textContent='جارٍ التحميل...';
+  try{
+    THREE=await import('three');const {MindARThree}=await import('mindar-image-three');
+    mind=new MindARThree({container:$('ar'),imageTargetSrc:'./pages.mind',uiScanning:'no',uiLoading:'yes',filterMinCF:0.0001,filterBeta:0.001});
+    const {renderer,scene,camera}=mind;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,1.1));const d=new THREE.DirectionalLight(0xffffff,.6);d.position.set(1,2,3);scene.add(d);
+    PAGES.forEach((pg,i)=>{const a=mind.addAnchor(i);
+      for(const f of pg.figs){const mdl=build(f);mdl.base=[f.at[0]-.5,-(f.at[1]-.5)*pg.ratio];mdl.holder.position.set(mdl.base[0],mdl.base[1],0);a.group.add(mdl.holder);models.push(mdl)}
+      a.onTargetFound=()=>{found=i;$('hud').textContent=pg.label};a.onTargetLost=()=>{found=-1;$('hud').textContent='وجّه الكاميرا نحو الرسمة...'}});
+    await mind.start();
+    $('intro').hidden=true;$('hud').hidden=false;$('bar').hidden=false;
+    renderer.setAnimationLoop(()=>{if(spin)models.forEach(m=>m.inner.rotation.y+=0.01);renderer.render(scene,camera)});
+  }catch(e){$('err').textContent='تعذّر تشغيل الكاميرا. تأكد من السماح بالكاميرا ومن فتح الرابط في Chrome أو Safari.';$('go').disabled=false;$('go').textContent='حاول مرة أخرى'}
+};
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'أوقف التدوير':'تدوير تلقائي'};
+$('turn').onclick=()=>models.forEach(m=>m.inner.rotation.y+=Math.PI/2);
+$('lift').onclick=()=>{lifted=!lifted;models.forEach(m=>m.holder.position.z=lifted?0.15:0);$('lift').textContent=lifted?'أعده إلى الصفحة':'ارفعه عن الصفحة'};
+$('stop').onclick=()=>{try{mind.stop();mind.renderer.setAnimationLoop(null)}catch(e){}location.reload()};
+</script>
+</body>
+</html>

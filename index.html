@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكعّبات المساقط</title>
+<meta name="claude:search" content="لعبة تعليمية لفهم الرسم الأيزومتري والمساقط الثلاثة: الأمامي والجانبي والعلوي. يبني الطالب مجسماً من مكعبات على شبكة فيرى رسمه الأيزومتري ومساقطه تتغير مباشرة، أو يختار المسقط الصحيح لمجسم معروض، ويتعلم رسم الدائرة الأيزومترية والأسطوانة خطوة بخطوة، ويرى الخطوط المتوازية ملونة. Isometric drawing and orthographic projection practice game for technical drawing classes, in Arabic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly drafting-room teacher, clear and encouraging
+   IDEA: a drafting sheet on isometric dot paper; the model and its views sit side by side
+   PICTURE: a live isometric cube model whose three faces are colour-coded like its three views
+   COLOUR and TYPE: white sheet, graphite ink; top yellow, front orange, side teal; Cairo + IBM Plex Sans Arabic
+   LAYOUT: modest title, mode tabs, big model, three view cards, then the plan grid of heights */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11151c);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6476,#9ba5b5);
+--line:light-dark(#d8dde5,#2a323e);--card:light-dark(#f5f7fa,#19202a);--dot:light-dark(#cdd3dc,#2b3441);
+--top:#ffc83a;--front:#ff6a3c;--side:#16a39e;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#ffc83a);--accInk:light-dark(#fff,#11151c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(var(--dot) 1.2px,transparent 1.6px),radial-gradient(var(--dot) 1.2px,transparent 1.6px);background-size:28px 16px;background-position:0 0,14px 8px}
+h1,h2,h3{font-family:Cairo,sans-serif;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+header p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--front);outline-offset:2px}
+button[aria-pressed=true],button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.sheet{background:var(--bg);border:2px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding:16px}
+.stage{position:relative;min-height:380px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.stage .hidden{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--mute);font-weight:600}
+.stage.veil canvas{visibility:hidden}.stage.veil .hidden{display:grid}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.side h2{font-size:22px}.side .sub{color:var(--mute);margin:4px 0 12px;font-size:15px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vc{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card);text-align:center;transition:border-color .2s}
+.vc.ok{border-color:var(--ok)}
+.vc h3{font-size:14px;font-family:"IBM Plex Sans Arabic";font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.vc svg{width:100%;height:92px;display:block;margin-top:4px}
+.vc .lab{font-size:13px;color:var(--mute)}
+.vc .st{font-size:13px;font-weight:600;min-height:20px}
+.vc.ok .st{color:var(--ok)}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:300px;margin:8px auto 0;direction:ltr}
+.plan button{aspect-ratio:1;padding:0;font:800 22px Cairo,sans-serif;border-radius:8px}
+.planwrap{margin-top:14px;text-align:center}
+.planwrap .cap{max-width:300px;margin:4px auto;font-size:14px;color:var(--mute)}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card);border-inline-start:6px solid var(--top);font-weight:600}
+.msg.win{border-color:var(--ok)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.opts button{height:130px;padding:6px;background:var(--card)}
+.opts button svg{width:100%;height:100%}
+.opts button.right{border-color:var(--ok);border-width:4px}.opts button.wrong{border-color:var(--bad);border-width:4px;opacity:.75}
+.score{font-family:Cairo;font-weight:700;font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);padding:0 16px 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+[hidden]{display:none!important}
+.arBox{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:14px}
+.arIn{background:var(--bg);border:2px solid var(--ink);border-radius:10px;width:min(600px,100%);padding:12px}
+.arHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-radius:8px;margin-top:10px;--poster-color:transparent}
+.arBtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.arNote{margin:8px 0 0;color:var(--mute);font-size:14px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.stage{min-height:300px}}
+@media(max-width:420px){.views{gap:6px}.vc{padding:6px 4px}.vc svg{height:70px}}
+@media(prefers-reduced-motion:reduce){.vc{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>مكعّبات المساقط</h1><p>ابنِ المجسّم من مكعبات، وشاهد رسمه الأيزومتري ومساقطه الثلاثة تتغير أمامك.</p></div>
+  <nav class="tabs" aria-label="أوضاع اللعب">
+    <button id="tBuild" aria-pressed="true">ابنِ من المساقط</button>
+    <button id="tPick" aria-pressed="false">اختر المسقط</button>
+    <button id="tFree" aria-pressed="false">رسم حر</button>
+    <button id="tCirc" aria-pressed="false">الدائرة الأيزومترية</button>
+  </nav>
+</header>
+
+<main class="sheet">
+  <div class="grid" id="mainGrid">
+    <section>
+      <div class="stage" id="stage"><canvas id="cv" aria-label="الرسم الأيزومتري للمجسّم"></canvas>
+        <div class="hidden" id="veilTxt">المجسّم مخفي: تخيّله في ذهنك من الأرقام والمساقط، ثم اكشفه لتتحقق.</div></div>
+      <div class="tools" id="buildTools">
+        <button id="add" aria-pressed="true">+ أضف مكعباً</button>
+        <button id="rem" aria-pressed="false">− أزل مكعباً</button>
+        <button id="rot">تدوير ٩٠°</button>
+        <button id="veil" aria-pressed="false">تحدٍّ: أخفِ المجسّم</button>
+        <button id="par" aria-pressed="false">لوّن الخطوط المتوازية</button>
+        <button id="clr">مسح</button>
+        <button id="ar3d" class="pri">مجسّم ثلاثي الأبعاد / واقع معزز</button>
+      </div>
+    </section>
+
+    <section class="side" id="buildSide">
+      <h2 id="lvTitle">المستوى 1</h2>
+      <p class="sub" id="lvSub">انظر إلى المساقط الثلاثة، ثم اضغط على مربعات الشبكة لتبني مجسّماً يطابقها.</p>
+      <div class="views" id="views"></div>
+      <div class="planwrap">
+        <strong>شبكة البناء من الأعلى (الرقم = عدد المكعبات فوق المربع)</strong>
+        <div class="cap">الخلف</div>
+        <div class="plan" id="plan"></div>
+        <div class="cap"><b style="color:var(--front)">الأمام ▼</b></div>
+      </div>
+      <div class="msg" id="msg">ابدأ من المسقط العلوي: يخبرك أين توجد المكعبات. الأمامي والجانبي يخبرانك بالارتفاعات.</div>
+      <div class="tools"><button id="prev">المستوى السابق</button><button id="next" class="pri">المستوى التالي</button></div>
+    </section>
+
+    <section class="side" id="pickSide" hidden>
+      <h2 id="qTitle">أيّ رسم هو المسقط الأمامي؟</h2>
+      <p class="sub" id="qSub">انظر إلى المجسّم من جهة السهم البرتقالي.</p>
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="pmsg">اختر إجابة.</div>
+      <div class="tools"><span class="score" id="score">0 من 0</span><button id="newQ" class="pri">سؤال جديد</button></div>
+    </section>
+  </div>
+  <div class="grid" id="circGrid" hidden>
+    <section><div class="stage"><svg id="cs" viewBox="-130 -125 260 250" direction="ltr" aria-label="رسم الدائرة الأيزومترية"></svg></div>
+      <div class="tools"><button id="pH" aria-pressed="true"><i class="sw" style="background:var(--top)"></i> مستوى أفقي</button><button id="pF" aria-pressed="false"><i class="sw" style="background:var(--front)"></i> مستوى أمامي</button><button id="pS" aria-pressed="false"><i class="sw" style="background:var(--side)"></i> مستوى جانبي</button></div></section>
+    <section class="side">
+      <h2 id="cTitle">الخطوة 1</h2>
+      <p class="sub">طريقة المراكز الأربعة، كما في الكتاب.</p>
+      <div class="msg" id="cText"></div>
+      <div class="opts" id="cQuiz" hidden></div>
+      <div class="tools"><button id="cPrev">السابق</button><button id="cNext" class="pri">التالي</button></div>
+    </section>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--front)"></i>الوجه الأمامي ← المسقط الأمامي</span>
+    <span><i class="sw" style="background:var(--side)"></i>الوجه الجانبي (من اليمين) ← المسقط الجانبي</span>
+    <span><i class="sw" style="background:var(--top)"></i>الوجه العلوي ← المسقط العلوي</span>
+  </div>
+</main>
+<p class="note">نسخة تجريبية للصف الحادي عشر. المساقط مرسومة بخطوط الحواف الظاهرة فقط (بدون خطوط مخفية).</p>
+<div class="arBox" id="arBox" hidden role="dialog" aria-label="المجسّم ثلاثي الأبعاد">
+ <div class="arIn">
+  <div class="arHead"><strong>دوّر المجسّم بإصبعك وقارن وجوهه بالمساقط</strong><button id="arClose">إغلاق</button></div>
+  <model-viewer id="mv" camera-controls touch-action="pan-y" ar ar-modes="webxr quick-look" ar-scale="auto" shadow-intensity="1" camera-orbit="40deg 60deg auto" alt="المجسّم ثلاثي الأبعاد">
+   <button slot="ar-button" class="pri arBtn">ضعه على الطاولة (واقع معزز)</button>
+  </model-viewer>
+  <p class="arNote" id="arNote"></p>
+ </div>
+</div>
+</div>
+
+<script>
+{
+const N=4,HM=4,C=Math.cos(Math.PI/6);
+const $=s=>document.getElementById(s);
+const COL={top:'#ffc83a',front:'#ff6a3c',side:'#16a39e'};
+const NAMES={front:'المسقط الأمامي',side:'المسقط الجانبي',top:'المسقط العلوي'};
+// rows listed back → front; digits = heights
+const LEVELS=[
+ {t:'البداية',r:['0000','0000','0000','1110']},
+ {t:'درجة واحدة',r:['0000','0000','0000','2110']},
+ {t:'حرف L',r:['0000','1000','1000','1110']},
+ {t:'جدار وقاعدة',r:['0000','0000','2220','1110']},
+ {t:'الدرج',r:['0000','3000','2000','1000']},
+ {t:'زاوية مرتفعة',r:['0000','2100','2100','3210']},
+ {t:'المنصّة',r:['0000','1110','1210','1110']},
+ {t:'الهرم المدرّج',r:['3210','2100','1000','0000']},
+ {t:'البوابة',r:['0000','0000','2002','2112']},
+ {t:'التحدي الأخير',r:['0110','1221','0110','0000']}
+];
+const blank=()=>Array.from({length:N},()=>Array(N).fill(0));
+const fromRows=r=>{const h=blank();for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y][x]=+r[N-1-y][x];return h};
+const count=h=>h.flat().reduce((a,b)=>a+b,0);
+
+// ---- views: cells[row][col] = depth (-1 empty), row 0 = top of drawing
+function views(h){
+  const front=[],side=[],top=[];
+  for(let r=0;r<HM;r++){const z=HM-1-r;front.push([]);side.push([]);
+    for(let x=0;x<N;x++){let d=-1;for(let y=0;y<N;y++)if(h[y][x]>z){d=y;break}front[r].push(d)}
+    for(let y=0;y<N;y++){let d=-1;for(let x=N-1;x>=0;x--)if(h[y][x]>z){d=N-1-x;break}side[r].push(d)}}
+  for(let r=0;r<N;r++){const y=N-1-r;top.push([]);for(let x=0;x<N;x++)top[r].push(h[y][x]>0?HM-h[y][x]:-1)}
+  return {front:crop(front),side:crop(side),top:crop(top)};
+}
+function crop(c){
+  let r0=1e9,r1=-1,c0=1e9,c1=-1;
+  c.forEach((row,r)=>row.forEach((v,k)=>{if(v>=0){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,k);c1=Math.max(c1,k)}}));
+  if(r1<0)return [];
+  return c.slice(r0,r1+1).map(row=>row.slice(c0,c1+1));
+}
+const mirror=c=>c.map(r=>[...r].reverse());
+function segs(c){
+  const s=new Set(),H=c.length,W=H?c[0].length:0,at=(r,k)=>(r<0||k<0||r>=H||k>=W)?-1:c[r][k];
+  for(let r=0;r<H;r++)for(let k=0;k<W;k++){const v=c[r][k];if(v<0)continue;
+    const e=(n,key)=>{if(n<0||n!==v)s.add(key)};
+    e(at(r-1,k),'h,'+r+','+k);e(at(r+1,k),'h,'+(r+1)+','+k);e(at(r,k-1),'v,'+r+','+k);e(at(r,k+1),'v,'+r+','+(k+1))}
+  return s;
+}
+const sig=c=>(c.length+'x'+(c[0]||[]).length+':')+c.map(r=>r.map(v=>v<0?0:1).join('')).join('/')+'|'+[...segs(c)].sort().join(';');
+
+function viewSVG(c,tint){
+  if(!c.length)return '<svg viewBox="0 0 10 10"><text x="5" y="6" font-size="2" text-anchor="middle" fill="currentColor" opacity=".5">فارغ</text></svg>';
+  const H=c.length,W=c[0].length,p=.5,m=Math.max(W,H);
+  let o=`<svg viewBox="${-p} ${-p} ${m+2*p} ${m+2*p}" preserveAspectRatio="xMidYMid meet" direction="ltr"><g transform="translate(${(m-W)/2} ${(m-H)/2})">`;
+  for(let r=0;r<H;r++)for(let k=0;k<W;k++)if(c[r][k]>=0)o+=`<rect x="${k}" y="${r}" width="1" height="1" fill="${tint}" fill-opacity=".35"/>`;
+  for(const s of segs(c)){const [t,a,b]=s.split(',');const r=+a,k=+b;
+    o+=t==='h'?`<line x1="${k}" y1="${r}" x2="${k+1}" y2="${r}"/>`:`<line x1="${k}" y1="${r}" x2="${k}" y2="${r+1}"/>`}
+  return o.replace('<g ','<g stroke="currentColor" stroke-width=".09" stroke-linecap="square" ')+'</g></svg>';
+}
+
+// ---- isometric renderer
+function iso(cv,h){
+  const R=cv.getBoundingClientRect();if(!R.width)return;
+  const dpr=window.devicePixelRatio||1;cv.width=R.width*dpr;cv.height=R.height*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,R.width,R.height);
+  const ink=getComputedStyle(document.body).color;
+  const s=Math.min(R.width/(2*N*C+1.4),R.height/(N+HM+1.6));
+  const ox=(R.width-2*N*C*s)/2,oy=(R.height-(N+HM)*s)/2+(N/2+HM)*s;
+  const P=(x,y,z)=>[ox+(x+y)*C*s,oy+((x-y)/2-z)*s];
+  const poly=(pts,fill,lw,stroke)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...P(...p)):g.moveTo(...P(...p)));g.closePath();if(fill){g.fillStyle=fill;g.fill()}g.lineWidth=lw;g.strokeStyle=stroke;g.stroke()};
+  g.lineJoin='round';
+  // floor grid
+  g.globalAlpha=.35;for(let i=0;i<=N;i++){poly([[i,0,0],[i,N,0]],null,1,ink);poly([[0,i,0],[N,i,0]],null,1,ink)}g.globalAlpha=1;
+  // arrows
+  const arrow=(a,b,col,label)=>{const A=P(...a),B=P(...b);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(3,s*.08);
+    g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();const an=Math.atan2(B[1]-A[1],B[0]-A[0]),k=s*.28;
+    g.beginPath();g.moveTo(...B);g.lineTo(B[0]-k*Math.cos(an-.45),B[1]-k*Math.sin(an-.45));g.lineTo(B[0]-k*Math.cos(an+.45),B[1]-k*Math.sin(an+.45));g.fill();
+    g.font=`700 ${Math.max(13,s*.32)}px Cairo,sans-serif`;g.textAlign='center';g.fillText(label,A[0],A[1]+s*.42)};
+  arrow([N/2,-1.3,0],[N/2,-.25,0],COL.front,'أمام');
+  arrow([N+1.3,N/2,0],[N+.25,N/2,0],COL.side,'جانب');
+  const occ=(x,y,z)=>x>=0&&y>=0&&x<N&&y<N&&z<h[y][x];
+  const cubes=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++)cubes.push([x,y,z]);
+  cubes.sort((a,b)=>(a[0]-a[1]+a[2])-(b[0]-b[1]+b[2])||a[2]-b[2]);
+  const lw=Math.max(1.5,s*.045);
+  const PC=['#7a3cff','#0b6bcb','#1b2230'];// ↘ along length, ↗ along depth, vertical
+  const edgeCol=(a,b)=>a[2]!==b[2]?PC[2]:a[0]!==b[0]?PC[0]:PC[1];
+  const face=(pts,fill)=>{if(!parMode)return poly(pts,fill,lw,'#1b2230');poly(pts,'#ffffff',0.01,'#fff');g.lineWidth=lw*1.6;g.lineCap='round';
+    for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4];g.strokeStyle=edgeCol(a,b);g.beginPath();g.moveTo(...P(...a));g.lineTo(...P(...b));g.stroke()}};
+  for(const [x,y,z] of cubes){
+    if(!occ(x,y-1,z))face([[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1]],COL.front);
+    if(!occ(x+1,y,z))face([[x+1,y,z],[x+1,y+1,z],[x+1,y+1,z+1],[x+1,y,z+1]],COL.side);
+    if(!occ(x,y,z+1))face([[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]],COL.top);
+  }
+}
+
+// ---- state
+let mode='build',lv=0,tool=1,veiled=false,parMode=false,h=blank();
+try{lv=Math.min(+localStorage.getItem('iso-lv')||0,LEVELS.length-1)}catch(e){}
+let target=fromRows(LEVELS[lv].r);
+const cv=$('cv');
+
+function renderPlan(){
+  let o='';for(let r=0;r<N;r++){const y=N-1-r;for(let x=0;x<N;x++){const v=h[y][x];
+    o+=`<button data-x="${x}" data-y="${y}" aria-label="العمود ${x+1} الصف ${r+1}: ${v} مكعبات" style="background:${v?`color-mix(in srgb,${COL.top} ${25+v*18}%,var(--bg))`:''}">${v||''}</button>`}}
+  $('plan').innerHTML=o;
+}
+function renderViews(){
+  const me=views(h),tg=mode==='build'?views(target):null;let all=true,o='';
+  for(const k of ['front','side','top']){
+    const ok=tg&&sig(me[k])===sig(tg[k]);if(tg&&!ok)all=false;
+    o+=`<div class="vc ${ok?'ok':''}"><h3><i class="sw" style="background:${COL[k]}"></i>${NAMES[k].replace('المسقط ','')}</h3>`+
+      (tg?`<div class="lab">المطلوب</div>${viewSVG(tg[k],COL[k])}<div class="lab">مجسّمك</div>`:'')+viewSVG(me[k],COL[k])+
+      (tg?`<div class="st">${ok?'✓ مطابق':''}</div>`:'')+'</div>';
+  }
+  $('views').innerHTML=o;
+  if(mode==='build'){
+    const m=$('msg');
+    if(all&&count(h)>0){m.className='msg win';m.textContent=lv<LEVELS.length-1?`أحسنت! مجسّمك يطابق المساقط الثلاثة (${count(h)} مكعبات). انتقل للمستوى التالي.`:'ممتاز! أنهيت كل المستويات. جرّب وضع "اختر المسقط".';
+      try{localStorage.setItem('iso-lv',Math.min(lv+1,LEVELS.length-1))}catch(e){}}
+    else{m.className='msg';m.textContent=count(h)?`عدد المكعبات الآن: ${count(h)}. المساقط المؤشَّرة بالأخضر مطابقة.`:'ابدأ من المسقط العلوي: يخبرك أين توجد المكعبات. الأمامي والجانبي يخبرانك بالارتفاعات.'}
+  }
+}
+function draw(){iso(cv,mode==='pick'?pickH:h)}
+function refresh(){renderPlan();renderViews();draw()}
+function loadLevel(i){lv=Math.max(0,Math.min(LEVELS.length-1,i));target=fromRows(LEVELS[lv].r);h=blank();
+  $('lvTitle').textContent=`المستوى ${lv+1} من ${LEVELS.length}: ${LEVELS[lv].t}`;refresh()}
+
+$('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=+b.dataset.x,y=+b.dataset.y;
+  h[y][x]=Math.max(0,Math.min(HM,h[y][x]+tool));refresh()});
+$('add').onclick=()=>{tool=1;$('add').setAttribute('aria-pressed','true');$('rem').setAttribute('aria-pressed','false')};
+$('rem').onclick=()=>{tool=-1;$('rem').setAttribute('aria-pressed','true');$('add').setAttribute('aria-pressed','false')};
+$('clr').onclick=()=>{h=blank();refresh()};
+$('rot').onclick=()=>{const n=blank();for(let y=0;y<N;y++)for(let x=0;x<N;x++)n[N-1-x][y]=h[y][x];h=n;refresh()};
+$('veil').onclick=()=>{veiled=!veiled;$('veil').setAttribute('aria-pressed',veiled);$('veil').textContent=veiled?'اكشف المجسّم':'تحدٍّ: أخفِ المجسّم';$('stage').classList.toggle('veil',veiled);if(!veiled)draw()};
+$('ar3d').onclick=async()=>{const n=$('arNote');
+  if(!count(h)){$('msg').hidden=false;$('msg').className='msg';$('msg').textContent='ابنِ مجسّماً أولاً، ثم اعرضه ثلاثي الأبعاد.';return}
+  $('arBox').hidden=false;n.textContent='جارٍ تجهيز المجسّم...';
+  try{if(!window.isoGLB)throw 0;const mv=$('mv'),u=await window.isoGLB(h,N);
+    mv.addEventListener('load',()=>{n.textContent=mv.canActivateAR?'اضغط «ضعه على الطاولة» ثم وجّه الكاميرا نحو سطح الطاولة.':'دوّر المجسّم بإصبعك. الواقع المعزز يعمل من رابط النسخة المنشورة على جوال يدعمه.'},{once:true});
+    const old=mv.src;mv.src=u;if(old)URL.revokeObjectURL(old)}
+  catch(e){n.textContent='تعذّر تحميل العرض ثلاثي الأبعاد. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.'}};
+$('arClose').onclick=()=>{$('arBox').hidden=true};
+$('par').onclick=()=>{parMode=!parMode;$('par').setAttribute('aria-pressed',parMode);
+  if(parMode){$('msg').hidden=false;$('msg').className='msg';$('msg').innerHTML='الخطوط بنفس اللون متوازية: <b style="color:#7a3cff">البنفسجي</b> باتجاه الطول، <b style="color:#0b6bcb">الأزرق</b> باتجاه العرض، والأسود رأسي. في الرسم الأيزومتري كل خط موازٍ لأحد هذه الاتجاهات الثلاثة.'}draw()};
+$('next').onclick=()=>loadLevel(lv+1);$('prev').onclick=()=>loadLevel(lv-1);
+
+// ---- pick mode
+let pickH=blank(),right=0,total=0,answered=false;
+function randShape(){let s;do{s=blank();for(let y=0;y<3;y++)for(let x=0;x<3;x++)s[y][x]=Math.random()<.72?1+Math.floor(Math.random()*3):0;
+  var v=views(s);}while(count(s)<5||new Set([sig(v.front),sig(v.side),sig(v.top),sig(mirror(v.front)),sig(mirror(v.side))]).size<5);return s}
+function mutate(s){const n=s.map(r=>[...r]);for(let t=0;t<2;t++){const x=Math.floor(Math.random()*3),y=Math.floor(Math.random()*3);n[y][x]=Math.max(0,Math.min(3,n[y][x]+(Math.random()<.5?-1:1)))}return n}
+function newQ(){
+  pickH=randShape();answered=false;const v=views(pickH),k=['front','side','top'][Math.floor(Math.random()*3)];
+  const cands=[v[k],mirror(v[k]),...['front','side','top'].filter(j=>j!==k).map(j=>v[j])];
+  for(let i=0;i<30;i++)cands.push(views(mutate(pickH))[k]);
+  const seen=new Set(),shapes=new Set(),opts=[],sil=c=>sig(c).split('|')[0];
+  for(const pass of [0,1])for(const c of cands){if(opts.length===4||!c.length)break;const sg=sig(c);
+    if(seen.has(sg)||(pass===0&&opts.length&&shapes.has(sil(c))))continue;seen.add(sg);shapes.add(sil(c));opts.push({c,ok:opts.length===0})}
+  opts.sort(()=>Math.random()-.5);
+  $('qTitle').textContent=`أيّ رسم هو ${NAMES[k]}؟`;
+  $('qSub').textContent={front:'تخيّل أنك تنظر إلى المجسّم من جهة السهم البرتقالي.',side:'تخيّل أنك تنظر من جهة السهم الأخضر المزرق (من اليمين). الأمام يكون على يسار الرسم.',top:'تخيّل أنك تنظر من الأعلى. الجهة الأمامية تكون في أسفل الرسم.'}[k];
+  $('opts').innerHTML=opts.map((o,i)=>`<button data-ok="${o.ok}" aria-label="الخيار ${i+1}">${viewSVG(o.c,'#8a94a6')}</button>`).join('');
+  $('pmsg').className='msg';$('pmsg').textContent='اختر إجابة.';draw();
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;answered=true;total++;
+  const ok=b.dataset.ok==='true';if(ok)right++;b.classList.add(ok?'right':'wrong');
+  $('opts').querySelector('[data-ok=true]').classList.add('right');
+  $('pmsg').className='msg'+(ok?' win':'');$('pmsg').textContent=ok?'إجابة صحيحة!':'ليست هذه. الإجابة الصحيحة محاطة بالأخضر: قارن عدد المربعات وأماكن الخطوط.';
+  $('score').textContent=`${right} من ${total}`});
+$('newQ').onclick=newQ;
+
+// ---- modes
+function setMode(m){mode=m;for(const [id,k] of [['tBuild','build'],['tPick','pick'],['tFree','free'],['tCirc','circ']])$(id).setAttribute('aria-pressed',m===k);
+  $('mainGrid').hidden=m==='circ';$('circGrid').hidden=m!=='circ';if(m==='circ'){circ();return}
+  $('buildSide').hidden=m==='pick';$('pickSide').hidden=m!=='pick';$('buildTools').hidden=m==='pick';
+  $('rot').hidden=m!=='free';$('next').parentElement.hidden=m!=='build';$('msg').hidden=m!=='build';
+  if(veiled&&m==='pick')$('veil').click();
+  if(m==='build'){$('lvSub').textContent='انظر إلى المساقط المطلوبة، ثم اضغط على مربعات الشبكة لتبني مجسّماً يطابقها.';loadLevel(lv)}
+  else if(m==='free'){$('lvTitle').textContent='رسم حر';$('lvSub').textContent='ابنِ أي مجسّم، ودوّره، ولاحظ كيف تتغير مساقطه.';refresh()}
+  else newQ()}
+$('tBuild').onclick=()=>setMode('build');$('tPick').onclick=()=>setMode('pick');$('tFree').onclick=()=>setMode('free');$('tCirc').onclick=()=>setMode('circ');
+// ---- isometric circle, four-centre method (book letters)
+const CS=Math.cos(Math.PI/6),SN=.5,AX={u:[CS,SN],v:[CS,-SN],w:[0,-1]};
+const PL={H:{a:'u',b:'v',n:[0,1],col:COL.top,name:'الأفقي'},F:{a:'u',b:'w',n:AX.v,col:COL.front,name:'الأمامي'},S:{a:'v',b:'w',n:[-CS,-SN],col:COL.side,name:'الجانبي'}};
+let plane='H',step=0,quizOK={};
+const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k],mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+function inter(p1,p2,p3,p4){const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]),t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/d;return [p1[0]+t*(p2[0]-p1[0]),p1[1]+t*(p2[1]-p1[1])]}
+function geom(off=[0,0]){const P=PL[plane],a=AX[P.a],b=AX[P.b],r=62,dot=a[0]*b[0]+a[1]*b[1];
+  const sg=dot>0?-1:1,o1=add(add(off,a,r),b,sg*r),o2=add(add(off,a,-r),b,-sg*r),c1=add(add(off,a,r),b,-sg*r),c2=add(add(off,a,-r),b,sg*r);
+  const [B,D]=o1[1]<o2[1]?[o1,o2]:[o2,o1];const [A,J]=dist(c1,mid(B,B))>=0&&c1[0]>=c2[0]?[c1,c2]:[c2,c1];
+  const S=mid(B,A),Sd=mid(B,J),E=mid(J,D),L=mid(D,A),H=inter(B,L,D,S),W=inter(B,E,D,Sd);
+  return {A,B,J,D,S,Sd,E,L,H,W,C:off,a,b}}
+function arcPts(c,p,q,n=24){const r=dist(c,p);let t1=Math.atan2(p[1]-c[1],p[0]-c[0]),t2=Math.atan2(q[1]-c[1],q[0]-c[0]);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  return Array.from({length:n+1},(_,i)=>[c[0]+r*Math.cos(t1+d*i/n),c[1]+r*Math.sin(t1+d*i/n)])}
+function ellipse(G){return [...arcPts(G.H,G.S,G.L),...arcPts(G.B,G.L,G.E),...arcPts(G.W,G.E,G.Sd),...arcPts(G.D,G.Sd,G.S)]}
+const STEPS=[
+ 'ارسم المحورين الأيزومتريين للمستوى من مركز الدائرة.',
+ 'كوّن المعيّن أ ب ج د بحيث يكون طول ضلعه مساوياً لقطر الدائرة، برسم خطوط موازية للمحاور.',
+ 'حدّد منتصفات الأضلاع: س، ص، ع، ل. الدائرة ستمسّ المعيّن في هذه النقاط الأربع.',
+ 'صِل ب بمنتصفي الضلعين المقابلين (ل، ع)، وصِل د بالنقطتين (س، ص). نقطتا التقاطع هما هـ و و.',
+ 'quiz1',
+ 'quiz2',
+ 'هذا هو الشكل الإهليجي (منظور الدائرة). لاحظ أنه يمسّ منتصفات أضلاع المعيّن الأربعة.',
+ 'الأسطوانة: انسخ المراكز الأربعة بمقدار الارتفاع على المحور الثالث، وارسم الأقواس الظاهرة، ثم مماسين يصلان الإهليجيين. الجزء المخفي متقطّع.'];
+const QUIZ={quiz1:{q:'دورك: أين تركّز الفرجار لترسم القوس الصغير بين س و ل؟',ans:'H'},quiz2:{q:'دورك: أين تركّز الفرجار لترسم القوس الكبير بين ل و ع؟',ans:'B'}};
+const NM={H:'هـ',W:'و',B:'ب',D:'د'};
+function circ(){
+  const G=geom(plane==='H'?[0,-25]:plane==='F'?[-28,14]:[28,14]),col=PL[plane].col,ink='currentColor';let o='';
+  const ln=(p,q,c=ink,w=1.2,da='')=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''}/>`;
+  const lab=(p,t,c='#d6336c',dx=0,dy=0)=>`<text x="${p[0]+dx}" y="${p[1]+dy}" fill="${c}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle" font-family="Cairo">${t}</text>`;
+  const dotp=p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#d6336c"/>`;
+  const out=(p,k=10)=>{const d=dist(p,G.C)||1;return [(p[0]-G.C[0])/d*k,(p[1]-G.C[1])/d*k]};
+  const path=pts=>'M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+  const st=Math.min(step,STEPS.length-1),done=k=>st>=k;
+  o+=ln(add(G.C,G.a,-95),add(G.C,G.a,95),ink,.6,'6 3 1 3')+ln(add(G.C,G.b,-95),add(G.C,G.b,95),ink,.6,'6 3 1 3');
+  if(done(1)){o+=`<path d="${path([G.A,G.B,G.J,G.D])}Z" fill="${col}" fill-opacity=".18" stroke="${ink}" stroke-width="1.3"/>`;
+    for(const [k,t] of [['A','أ'],['B','ب'],['J','ج'],['D','د']]){const d=out(G[k],11);o+=lab(G[k],t,'#d6336c',d[0],d[1])}}
+  if(done(2))for(const [k,t] of [['S','س'],['Sd','ص'],['E','ع'],['L','ل']]){const d=out(G[k],10);o+=dotp(G[k])+lab(G[k],t,'#d6336c',d[0],d[1])}
+  if(done(3)){o+=ln(G.B,G.L,'#0b6bcb',1)+ln(G.B,G.E,'#0b6bcb',1)+ln(G.D,G.S,'#0b6bcb',1)+ln(G.D,G.Sd,'#0b6bcb',1)+dotp(G.H)+dotp(G.W)+lab(G.H,'هـ','#d6336c',9,-6)+lab(G.W,'و','#d6336c',-9,-6)}
+  const sideArcs=path(arcPts(G.H,G.S,G.L))+path(arcPts(G.W,G.E,G.Sd)),bigArcs=path(arcPts(G.B,G.L,G.E))+path(arcPts(G.D,G.Sd,G.S));
+  if(st>4||(st===4&&quizOK.quiz1))o+=`<path d="${sideArcs}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
+  if(st>5||(st===5&&quizOK.quiz2))o+=`<path d="${bigArcs}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
+  if(st===7){const n=PL[plane].n,hgt=70,E1=ellipse(G),E2=E1.map(p=>add(p,n,hgt)),C2=add(G.C,n,hgt);
+    const perp=[-n[1],n[0]],ex=E1.reduce((m,p)=>{const d=(p[0]-G.C[0])*perp[0]+(p[1]-G.C[1])*perp[1];return d>m.mx[0]?{...m,mx:[d,p]}:d<m.mn[0]?{...m,mn:[d,p]}:m},{mx:[-1e9],mn:[1e9]});
+    const hidF=E2.map(p=>((p[0]-C2[0])*n[0]+(p[1]-C2[1])*n[1])<0);let k0=hidF.findIndex((h,i)=>h&&!hidF[(i+1)%hidF.length]);if(k0<0)k0=0;
+    const R=[...E2.slice(k0+1),...E2.slice(0,k0+1)],RH=[...hidF.slice(k0+1),...hidF.slice(0,k0+1)],cut=RH.indexOf(true);
+    const vis=R.slice(0,cut<0?R.length:cut+1),hid=cut<0?[]:[R[cut>0?cut-1:0],...R.slice(cut)];
+    const seg=()=>`<path d="${path(vis)}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
+    o=o.replace(/stroke="#0b6bcb"/g,'stroke="#0b6bcb" opacity=".25"');
+    o+=`<path d="${path(E1)}Z" fill="${col}" fill-opacity=".35" stroke="none"/>`+seg()+(hid.length?`<path d="${path(hid)}" fill="none" stroke="${ink}" stroke-width="1.3" stroke-dasharray="5 4"/>`:'')+
+      ln(ex.mx[1],add(ex.mx[1],n,hgt),ink,2.4)+ln(ex.mn[1],add(ex.mn[1],n,hgt),ink,2.4)}
+  $('cs').innerHTML=o;
+  $('cTitle').textContent=`الخطوة ${st+1} من ${STEPS.length}: المستوى ${PL[plane].name}`;
+  const qz=QUIZ[STEPS[st]];
+  if(qz){$('cText').className='msg'+(quizOK[STEPS[st]]?' win':'');$('cText').textContent=quizOK[STEPS[st]]?`صحيح! ${NM[qz.ans]} هي المركز، ونصف القطر هو بُعدها عن نقطة التماس. رسمنا القوسين المتقابلين.`:qz.q;
+    $('cQuiz').hidden=false;$('cQuiz').innerHTML=['H','W','B','D'].map(k=>`<button data-k="${k}" style="height:56px;font:800 22px Cairo">${NM[k]}</button>`).join('')}
+  else{$('cQuiz').hidden=true;$('cText').className='msg';$('cText').textContent=STEPS[st]}
+  $('cPrev').disabled=st===0;$('cNext').textContent=st===STEPS.length-1?'ابدأ من جديد':'التالي';
+}
+$('cQuiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=STEPS[step],qz=QUIZ[k];
+  if(b.dataset.k===qz.ans){quizOK[k]=true;circ()}else{b.classList.add('wrong');$('cText').textContent='ليست هذه. القوس الصغير مركزه نقطة تقاطع قريبة منه، والكبير مركزه رأس المعيّن المنفرج البعيد عنه.'}});
+$('cNext').onclick=()=>{const k=STEPS[step];if(QUIZ[k]&&!quizOK[k]){$('cText').textContent='اختر المركز أولاً.';return}step=step===STEPS.length-1?0:step+1;if(step===0)quizOK={};circ()};
+$('cPrev').onclick=()=>{step=Math.max(0,step-1);circ()};
+for(const [id,k] of [['pH','H'],['pF','F'],['pS','S']])$(id).onclick=()=>{plane=k;for(const [i2,k2] of [['pH','H'],['pF','F'],['pS','S']])$(i2).setAttribute('aria-pressed',k===k2);circ()};
+const ro=new ResizeObserver(draw);ro.observe($('stage'));
+setMode('build');
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const U=0.04,m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+window.isoGLB=async(h,N)=>{
+  const sc=new THREE.Scene(),o=m('#c9ced6');
+  const M=[m('#16a39e'),o,m('#ffc83a'),o,m('#ff6a3c'),o];// +x side, -x, +y top, -y, +z front, -z
+  const g=new THREE.BoxGeometry(U*.97,U*.97,U*.97),c=(N-1)/2;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++){const b=new THREE.Mesh(g,M);b.position.set((x-c)*U,(z+.5)*U,-(y-c)*U);sc.add(b)}
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.1,N*U+U*.4),m('#ffffff'));plate.position.y=-U*.05;sc.add(plate);
+  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#ff6a3c'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
+  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#16a39e'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
+  const ab=await new GLTFExporter().parseAsync(sc,{binary:true});
+  return URL.createObjectURL(new Blob([ab],{type:'model/gltf-binary'}));
+};
+</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+</body>
+</html>
