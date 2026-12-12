@@ -6,7 +6,7 @@
 <title>الكتاب الحي: الرسم الصناعي</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1b2230;--top:#ffc83a;--front:#ff6a3c;--side:#16a39e}
+:root{--ink:#1b2230;--top:#F0E442;--front:#D55E00;--side:#0072B2}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);background:#fff;overflow:hidden}
 #ar{position:fixed;inset:0}
@@ -58,7 +58,7 @@ const $=id=>document.getElementById(id);
 let THREE,mind,models=[],spin=false,lifted=false,found=-1;
 function build(f){
   const T=THREE,g=new T.Group(),m=c=>new T.MeshStandardMaterial({color:c,roughness:.75}),o=m('#c9ced6');
-  const M=[m('#16a39e'),o,m('#ffc83a'),o,m('#ff6a3c'),o];
+  const M=[m('#0072B2'),o,m('#F0E442'),o,m('#D55E00'),o];
   let mx=0,my=0,mz=0;for(const b of f.boxes){mx=Math.max(mx,b[1]);my=Math.max(my,b[3]);mz=Math.max(mz,b[5])}
   for(const [x0,x1,y0,y1,z0,z1] of f.boxes){
     const geo=new T.BoxGeometry(x1-x0,y1-y0,z1-z0),mesh=new T.Mesh(geo,M);

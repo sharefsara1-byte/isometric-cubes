@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#11151c);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6476,#9ba5b5);
 --line:light-dark(#d8dde5,#2a323e);--card:light-dark(#f5f7fa,#19202a);--dot:light-dark(#cdd3dc,#2b3441);
---top:#ffc83a;--front:#ff6a3c;--side:#16a39e;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#ffc83a);--accInk:light-dark(#fff,#11151c)}
+--top:#F0E442;--front:#D55E00;--side:#0072B2;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#F0E442);--accInk:light-dark(#fff,#11151c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;
@@ -117,7 +117,7 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
 
     <section class="side" id="pickSide" hidden>
       <h2 id="qTitle">أيّ رسم هو المسقط الأمامي؟</h2>
-      <p class="sub" id="qSub">انظر إلى المجسّم من جهة السهم البرتقالي.</p>
+      <p class="sub" id="qSub">انظر إلى المجسّم من جهة السهم البرتقالي المحمر.</p>
       <div class="opts" id="opts"></div>
       <div class="msg" id="pmsg">اختر إجابة.</div>
       <div class="tools"><span class="score" id="score">0 من 0</span><button id="newQ" class="pri">سؤال جديد</button></div>
@@ -156,7 +156,7 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
 {
 const N=4,HM=4,C=Math.cos(Math.PI/6);
 const $=s=>document.getElementById(s);
-const COL={top:'#ffc83a',front:'#ff6a3c',side:'#16a39e'};
+const COL={top:'#F0E442',front:'#D55E00',side:'#0072B2'};
 const NAMES={front:'المسقط الأمامي',side:'المسقط الجانبي',top:'المسقط العلوي'};
 // rows listed back → front; digits = heights
 const LEVELS=[
@@ -234,7 +234,7 @@ function iso(cv,h){
   const cubes=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++)cubes.push([x,y,z]);
   cubes.sort((a,b)=>(a[0]-a[1]+a[2])-(b[0]-b[1]+b[2])||a[2]-b[2]);
   const lw=Math.max(1.5,s*.045);
-  const PC=['#7a3cff','#0b6bcb','#1b2230'];// ↘ along length, ↗ along depth, vertical
+  const PC=['#CC79A7','#009E73','#1b2230'];// ↘ along length, ↗ along depth, vertical
   const edgeCol=(a,b)=>a[2]!==b[2]?PC[2]:a[0]!==b[0]?PC[0]:PC[1];
   const face=(pts,fill)=>{if(!parMode)return poly(pts,fill,lw,'#1b2230');poly(pts,'#ffffff',0.01,'#fff');g.lineWidth=lw*1.6;g.lineCap='round';
     for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4];g.strokeStyle=edgeCol(a,b);g.beginPath();g.moveTo(...P(...a));g.lineTo(...P(...b));g.stroke()}};
@@ -293,7 +293,7 @@ $('ar3d').onclick=async()=>{const n=$('arNote');
   catch(e){n.textContent='تعذّر تحميل العرض ثلاثي الأبعاد. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.'}};
 $('arClose').onclick=()=>{$('arBox').hidden=true};
 $('par').onclick=()=>{parMode=!parMode;$('par').setAttribute('aria-pressed',parMode);
-  if(parMode){$('msg').hidden=false;$('msg').className='msg';$('msg').innerHTML='الخطوط بنفس اللون متوازية: <b style="color:#7a3cff">البنفسجي</b> باتجاه الطول، <b style="color:#0b6bcb">الأزرق</b> باتجاه العرض، والأسود رأسي. في الرسم الأيزومتري كل خط موازٍ لأحد هذه الاتجاهات الثلاثة.'}draw()};
+  if(parMode){$('msg').hidden=false;$('msg').className='msg';$('msg').innerHTML='الخطوط بنفس اللون متوازية: <b style="color:#CC79A7">الأرجواني</b> باتجاه الطول، <b style="color:#009E73">الأخضر</b> باتجاه العرض، والأسود رأسي. في الرسم الأيزومتري كل خط موازٍ لأحد هذه الاتجاهات الثلاثة.'}draw()};
 $('next').onclick=()=>loadLevel(lv+1);$('prev').onclick=()=>loadLevel(lv-1);
 
 // ---- pick mode
@@ -310,7 +310,7 @@ function newQ(){
     if(seen.has(sg)||(pass===0&&opts.length&&shapes.has(sil(c))))continue;seen.add(sg);shapes.add(sil(c));opts.push({c,ok:opts.length===0})}
   opts.sort(()=>Math.random()-.5);
   $('qTitle').textContent=`أيّ رسم هو ${NAMES[k]}؟`;
-  $('qSub').textContent={front:'تخيّل أنك تنظر إلى المجسّم من جهة السهم البرتقالي.',side:'تخيّل أنك تنظر من جهة السهم الأخضر المزرق (من اليمين). الأمام يكون على يسار الرسم.',top:'تخيّل أنك تنظر من الأعلى. الجهة الأمامية تكون في أسفل الرسم.'}[k];
+  $('qSub').textContent={front:'تخيّل أنك تنظر إلى المجسّم من جهة السهم البرتقالي المحمر.',side:'تخيّل أنك تنظر من جهة السهم الأزرق (من اليمين). الأمام يكون على يسار الرسم.',top:'تخيّل أنك تنظر من الأعلى. الجهة الأمامية تكون في أسفل الرسم.'}[k];
   $('opts').innerHTML=opts.map((o,i)=>`<button data-ok="${o.ok}" aria-label="الخيار ${i+1}">${viewSVG(o.c,'#8a94a6')}</button>`).join('');
   $('pmsg').className='msg';$('pmsg').textContent='اختر إجابة.';draw();
 }
@@ -359,7 +359,7 @@ const QUIZ={
    ok:'صحيح! من كل نقطة نرسم خطاً موازياً للمحور الآخر. لاحظ الألوان: كل خط بلون المحور الموازي له.',hint:'فكّر: ضلع المعيّن يجب أن يكون موازياً لأحد محوري المستوى، وليس على المحور الذي عليه النقطة.'},
  quiz1:{q:'دورك: أين تركّز الفرجار لترسم القوس الصغير بين س و ل؟',opts:[['H','هـ'],['W','و'],['B','ب'],['D','د']],ans:'H',ok:'صحيح! هـ هي المركز، ونصف القطر هو بُعدها عن س. رسمنا القوسين الصغيرين.',hint:'القوس الصغير مركزه نقطة تقاطع قريبة منه.'},
  quiz2:{q:'دورك: أين تركّز الفرجار لترسم القوس الكبير بين ل و ع؟',opts:[['H','هـ'],['W','و'],['B','ب'],['D','د']],ans:'B',ok:'صحيح! ب هي المركز، ونصف القطر هو بُعدها عن ل. رسمنا القوسين الكبيرين.',hint:'القوس الكبير مركزه رأس المعيّن المنفرج البعيد عنه.'}};
-const AXC={u:'#7a3cff',v:'#0b6bcb',w:'#1b2230'};
+const AXC={u:'#CC79A7',v:'#009E73',w:'#1b2230'};
 function circ(){
   const G=geom(plane==='H'?[0,-25]:plane==='F'?[-28,14]:[28,14]),P=PL[plane],col=P.col,ink='currentColor';let o='';
   const ln=(p,q,c=ink,w=1.2,da='')=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''}/>`;
@@ -381,7 +381,7 @@ function circ(){
   if(done('quizPar')){for(const [m] of mids){const p=G[m],dir=onA(p)?G.b:G.a,c=onA(p)?cb:ca;o+=`<g${faint}>`+ln(add(p,dir,-80),add(p,dir,80),c,1.4)+'</g>'}}
   if(done('rhombus')){o+=`<path d="${path([G.A,G.B,G.J,G.D])}Z" fill="${col}" fill-opacity=".2" stroke="${ink}" stroke-width="1.4"/>`;
     for(const [c,t] of [['A','أ'],['B','ب'],['J','ج'],['D','د']]){const d=out(G[c],11);o+=lab(G[c],t,'#d6336c',d[0],d[1])}}
-  if(done('lines')){o+=ln(G.B,G.L,'#0b6bcb',1)+ln(G.B,G.E,'#0b6bcb',1)+ln(G.D,G.S,'#0b6bcb',1)+ln(G.D,G.Sd,'#0b6bcb',1)+dotp(G.H)+dotp(G.W)+lab(G.H,'هـ','#d6336c',9,-6)+lab(G.W,'و','#d6336c',-9,-6)}
+  if(done('lines')){o+=ln(G.B,G.L,'#009E73',1)+ln(G.B,G.E,'#009E73',1)+ln(G.D,G.S,'#009E73',1)+ln(G.D,G.Sd,'#009E73',1)+dotp(G.H)+dotp(G.W)+lab(G.H,'هـ','#d6336c',9,-6)+lab(G.W,'و','#d6336c',-9,-6)}
   if(done('quiz1'))o+=`<path d="${path(arcPts(G.H,G.S,G.L))+path(arcPts(G.W,G.E,G.Sd))}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
   if(done('quiz2'))o+=`<path d="${path(arcPts(G.B,G.L,G.E))+path(arcPts(G.D,G.Sd,G.S))}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
   if(key==='cyl'){const n=P.n,hgt=70,E1=ellipse(G),E2=E1.map(p=>add(p,n,hgt)),C2=add(G.C,n,hgt);
@@ -415,12 +415,12 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 const U=0.04,m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
 window.isoGLB=async(h,N)=>{
   const sc=new THREE.Scene(),o=m('#c9ced6');
-  const M=[m('#16a39e'),o,m('#ffc83a'),o,m('#ff6a3c'),o];// +x side, -x, +y top, -y, +z front, -z
+  const M=[m('#0072B2'),o,m('#F0E442'),o,m('#D55E00'),o];// +x side, -x, +y top, -y, +z front, -z
   const g=new THREE.BoxGeometry(U*.97,U*.97,U*.97),c=(N-1)/2;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++){const b=new THREE.Mesh(g,M);b.position.set((x-c)*U,(z+.5)*U,-(y-c)*U);sc.add(b)}
   const plate=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.1,N*U+U*.4),m('#ffffff'));plate.position.y=-U*.05;sc.add(plate);
-  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#ff6a3c'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
-  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#16a39e'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
+  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#D55E00'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
+  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#0072B2'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
   const ab=await new GLTFExporter().parseAsync(sc,{binary:true});
   return URL.createObjectURL(new Blob([ab],{type:'model/gltf-binary'}));
 };
