@@ -345,53 +345,63 @@ function geom(off=[0,0]){const P=PL[plane],a=AX[P.a],b=AX[P.b],r=62,dot=a[0]*b[0
 function arcPts(c,p,q,n=24){const r=dist(c,p);let t1=Math.atan2(p[1]-c[1],p[0]-c[0]),t2=Math.atan2(q[1]-c[1],q[0]-c[0]);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
   return Array.from({length:n+1},(_,i)=>[c[0]+r*Math.cos(t1+d*i/n),c[1]+r*Math.sin(t1+d*i/n)])}
 function ellipse(G){return [...arcPts(G.H,G.S,G.L),...arcPts(G.B,G.L,G.E),...arcPts(G.W,G.E,G.Sd),...arcPts(G.D,G.Sd,G.S)]}
-const STEPS=[
- 'ارسم المحورين الأيزومتريين للمستوى من مركز الدائرة.',
- 'كوّن المعيّن أ ب ج د بحيث يكون طول ضلعه مساوياً لقطر الدائرة، برسم خطوط موازية للمحاور.',
- 'حدّد منتصفات الأضلاع: س، ص، ع، ل. الدائرة ستمسّ المعيّن في هذه النقاط الأربع.',
- 'صِل ب بمنتصفي الضلعين المقابلين (ل، ع)، وصِل د بالنقطتين (س، ص). نقطتا التقاطع هما هـ و و.',
- 'quiz1',
- 'quiz2',
- 'هذا هو الشكل الإهليجي (منظور الدائرة). لاحظ أنه يمسّ منتصفات أضلاع المعيّن الأربعة.',
- 'الأسطوانة: انسخ المراكز الأربعة بمقدار الارتفاع على المحور الثالث، وارسم الأقواس الظاهرة، ثم مماسين يصلان الإهليجيين. الجزء المخفي متقطّع.'];
-const QUIZ={quiz1:{q:'دورك: أين تركّز الفرجار لترسم القوس الصغير بين س و ل؟',ans:'H'},quiz2:{q:'دورك: أين تركّز الفرجار لترسم القوس الكبير بين ل و ع؟',ans:'B'}};
-const NM={H:'هـ',W:'و',B:'ب',D:'د'};
+const STEPS=['axes','points','quizPar','rhombus','lines','quiz1','quiz2','ellipse','cyl'];
+const TXT={
+ axes:{H:'ابدأ من المركز م وليس من زاوية المعيّن. ارسم خطاً أفقياً خفيفاً، ثم خطين مركزيين يمرّان بـ م: أحدهما يميل ٣٠° إلى اليمين والآخر ٣٠° إلى اليسار (بالمثلث ٣٠°). هذان هما محورا المستوى الأفقي.',
+       V:'ابدأ من المركز م وليس من زاوية المعيّن. ارسم خطين مركزيين يمرّان بـ م: أحدهما رأسي، والآخر يميل ٣٠° عن الأفقي (بالمثلث ٣٠°)، بنفس اتجاه حواف الوجه الذي ترسم عليه.'},
+ points:'افتح الفرجار بمقدار نصف القطر، وركّزه في م، وعلّم النقاط س، ص، ع، ل على المحورين.',
+ rhombus:'تقاطع الخطوط الأربعة يعطي رؤوس المعيّن أ ب ج د. طول ضلعه يساوي القطر. الرأسان ب و د زاويتهما منفرجة (١٢٠°)، ومنهما سنبدأ الخطوة التالية.',
+ lines:'صِل الرأس المنفرج ب بالنقطتين المقابلتين ل و ع، وصِل د بالنقطتين س و ص. نقطتا التقاطع هما هـ و و.',
+ ellipse:'هذا هو الشكل الإهليجي (منظور الدائرة). يمسّ المعيّن في س، ص، ع، ل فقط.',
+ cyl:'الأسطوانة: انسخ المراكز الأربعة بمقدار الارتفاع على المحور الثالث، وارسم الأقواس الظاهرة، ثم مماسين يصلان الإهليجيين. الجزء المخفي متقطّع.'};
+const QUIZ={
+ quizPar:{q:'دورك: من النقطة س، أي خط ترسم لتكوّن ضلع المعيّن؟',opts:[['par','خط موازٍ للمحور الآخر'],['same','خط على نفس المحور'],['hor','خط أفقي']],ans:'par',
+   ok:'صحيح! من كل نقطة نرسم خطاً موازياً للمحور الآخر. لاحظ الألوان: كل خط بلون المحور الموازي له.',hint:'فكّر: ضلع المعيّن يجب أن يكون موازياً لأحد محوري المستوى، وليس على المحور الذي عليه النقطة.'},
+ quiz1:{q:'دورك: أين تركّز الفرجار لترسم القوس الصغير بين س و ل؟',opts:[['H','هـ'],['W','و'],['B','ب'],['D','د']],ans:'H',ok:'صحيح! هـ هي المركز، ونصف القطر هو بُعدها عن س. رسمنا القوسين الصغيرين.',hint:'القوس الصغير مركزه نقطة تقاطع قريبة منه.'},
+ quiz2:{q:'دورك: أين تركّز الفرجار لترسم القوس الكبير بين ل و ع؟',opts:[['H','هـ'],['W','و'],['B','ب'],['D','د']],ans:'B',ok:'صحيح! ب هي المركز، ونصف القطر هو بُعدها عن ل. رسمنا القوسين الكبيرين.',hint:'القوس الكبير مركزه رأس المعيّن المنفرج البعيد عنه.'}};
+const AXC={u:'#7a3cff',v:'#0b6bcb',w:'#1b2230'};
 function circ(){
-  const G=geom(plane==='H'?[0,-25]:plane==='F'?[-28,14]:[28,14]),col=PL[plane].col,ink='currentColor';let o='';
+  const G=geom(plane==='H'?[0,-25]:plane==='F'?[-28,14]:[28,14]),P=PL[plane],col=P.col,ink='currentColor';let o='';
   const ln=(p,q,c=ink,w=1.2,da='')=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''}/>`;
-  const lab=(p,t,c='#d6336c',dx=0,dy=0)=>`<text x="${p[0]+dx}" y="${p[1]+dy}" fill="${c}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle" font-family="Cairo">${t}</text>`;
+  const lab=(p,t,c='#d6336c',dx=0,dy=0,fs=11)=>`<text x="${p[0]+dx}" y="${p[1]+dy}" fill="${c}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="middle" font-family="Cairo">${t}</text>`;
   const dotp=p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#d6336c"/>`;
   const out=(p,k=10)=>{const d=dist(p,G.C)||1;return [(p[0]-G.C[0])/d*k,(p[1]-G.C[1])/d*k]};
   const path=pts=>'M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
-  const st=Math.min(step,STEPS.length-1),done=k=>st>=k;
-  o+=ln(add(G.C,G.a,-95),add(G.C,G.a,95),ink,.6,'6 3 1 3')+ln(add(G.C,G.b,-95),add(G.C,G.b,95),ink,.6,'6 3 1 3');
-  if(done(1)){o+=`<path d="${path([G.A,G.B,G.J,G.D])}Z" fill="${col}" fill-opacity=".18" stroke="${ink}" stroke-width="1.3"/>`;
-    for(const [k,t] of [['A','أ'],['B','ب'],['J','ج'],['D','د']]){const d=out(G[k],11);o+=lab(G[k],t,'#d6336c',d[0],d[1])}}
-  if(done(2))for(const [k,t] of [['S','س'],['Sd','ص'],['E','ع'],['L','ل']]){const d=out(G[k],10);o+=dotp(G[k])+lab(G[k],t,'#d6336c',d[0],d[1])}
-  if(done(3)){o+=ln(G.B,G.L,'#0b6bcb',1)+ln(G.B,G.E,'#0b6bcb',1)+ln(G.D,G.S,'#0b6bcb',1)+ln(G.D,G.Sd,'#0b6bcb',1)+dotp(G.H)+dotp(G.W)+lab(G.H,'هـ','#d6336c',9,-6)+lab(G.W,'و','#d6336c',-9,-6)}
-  const sideArcs=path(arcPts(G.H,G.S,G.L))+path(arcPts(G.W,G.E,G.Sd)),bigArcs=path(arcPts(G.B,G.L,G.E))+path(arcPts(G.D,G.Sd,G.S));
-  if(st>4||(st===4&&quizOK.quiz1))o+=`<path d="${sideArcs}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
-  if(st>5||(st===5&&quizOK.quiz2))o+=`<path d="${bigArcs}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
-  if(st===7){const n=PL[plane].n,hgt=70,E1=ellipse(G),E2=E1.map(p=>add(p,n,hgt)),C2=add(G.C,n,hgt);
+  const st=Math.min(step,STEPS.length-1),key=STEPS[st],k=x=>STEPS.indexOf(x),done=x=>st>=k(x)&&(!QUIZ[x]||st>k(x)||quizOK[x]);
+  const ca=AXC[P.a],cb=AXC[P.b],faint=st>=k('lines')?' opacity=".35"':'';
+  // step: axes with 30° marks
+  o+=`<g${faint}>`+ln(add(G.C,G.a,-95),add(G.C,G.a,95),ca,1,'7 3 1 3')+ln(add(G.C,G.b,-95),add(G.C,G.b,95),cb,1,'7 3 1 3')+'</g>';
+  o+=`<circle cx="${G.C[0]}" cy="${G.C[1]}" r="2.2" fill="${ink}"/>`+lab(G.C,'م',ink,-9,-9,10);
+  if(st<=k('points')){o+=ln(add(G.C,[1,0],-70),add(G.C,[1,0],70),ink,.5,'2 3');
+    for(const ax of [G.a,G.b]){if(Math.abs(ax[0])<.01)continue;const d=ax[0]>0?ax:[-ax[0],-ax[1]],R=34,e=add(G.C,d,R),sw=d[1]>0?1:0;
+      o+=`<path d="M${G.C[0]+R} ${G.C[1]} A${R} ${R} 0 0 ${sw} ${e[0]} ${e[1]}" fill="none" stroke="#d6336c" stroke-width="1.2"/>`+lab(add(G.C,[Math.cos(Math.PI/12),Math.sign(d[1])*Math.sin(Math.PI/12)],R+14),'30°','#d6336c',0,0,10)}}
+  const mids=[['S','س'],['Sd','ص'],['E','ع'],['L','ل']],onA=p=>Math.abs((p[0]-G.C[0])*G.a[1]-(p[1]-G.C[1])*G.a[0])<1;
+  if(done('points')){for(const [m,t] of mids){const d=out(G[m],11);o+=dotp(G[m])+lab(G[m],t,'#d6336c',d[0],d[1])}
+    if(st===k('points'))o+=`<circle cx="${G.C[0]}" cy="${G.C[1]}" r="${dist(G.C,G.S)}" fill="none" stroke="#d6336c" stroke-width=".8" stroke-dasharray="3 3"/>`+lab(mid(G.C,G.S),'نق','#d6336c',6,-7,9)}
+  if(done('quizPar')){for(const [m] of mids){const p=G[m],dir=onA(p)?G.b:G.a,c=onA(p)?cb:ca;o+=`<g${faint}>`+ln(add(p,dir,-80),add(p,dir,80),c,1.4)+'</g>'}}
+  if(done('rhombus')){o+=`<path d="${path([G.A,G.B,G.J,G.D])}Z" fill="${col}" fill-opacity=".2" stroke="${ink}" stroke-width="1.4"/>`;
+    for(const [c,t] of [['A','أ'],['B','ب'],['J','ج'],['D','د']]){const d=out(G[c],11);o+=lab(G[c],t,'#d6336c',d[0],d[1])}}
+  if(done('lines')){o+=ln(G.B,G.L,'#0b6bcb',1)+ln(G.B,G.E,'#0b6bcb',1)+ln(G.D,G.S,'#0b6bcb',1)+ln(G.D,G.Sd,'#0b6bcb',1)+dotp(G.H)+dotp(G.W)+lab(G.H,'هـ','#d6336c',9,-6)+lab(G.W,'و','#d6336c',-9,-6)}
+  if(done('quiz1'))o+=`<path d="${path(arcPts(G.H,G.S,G.L))+path(arcPts(G.W,G.E,G.Sd))}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
+  if(done('quiz2'))o+=`<path d="${path(arcPts(G.B,G.L,G.E))+path(arcPts(G.D,G.Sd,G.S))}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
+  if(key==='cyl'){const n=P.n,hgt=70,E1=ellipse(G),E2=E1.map(p=>add(p,n,hgt)),C2=add(G.C,n,hgt);
     const perp=[-n[1],n[0]],ex=E1.reduce((m,p)=>{const d=(p[0]-G.C[0])*perp[0]+(p[1]-G.C[1])*perp[1];return d>m.mx[0]?{...m,mx:[d,p]}:d<m.mn[0]?{...m,mn:[d,p]}:m},{mx:[-1e9],mn:[1e9]});
     const hidF=E2.map(p=>((p[0]-C2[0])*n[0]+(p[1]-C2[1])*n[1])<0);let k0=hidF.findIndex((h,i)=>h&&!hidF[(i+1)%hidF.length]);if(k0<0)k0=0;
     const R=[...E2.slice(k0+1),...E2.slice(0,k0+1)],RH=[...hidF.slice(k0+1),...hidF.slice(0,k0+1)],cut=RH.indexOf(true);
     const vis=R.slice(0,cut<0?R.length:cut+1),hid=cut<0?[]:[R[cut>0?cut-1:0],...R.slice(cut)];
-    const seg=()=>`<path d="${path(vis)}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
-    o=o.replace(/stroke="#0b6bcb"/g,'stroke="#0b6bcb" opacity=".25"');
-    o+=`<path d="${path(E1)}Z" fill="${col}" fill-opacity=".35" stroke="none"/>`+seg()+(hid.length?`<path d="${path(hid)}" fill="none" stroke="${ink}" stroke-width="1.3" stroke-dasharray="5 4"/>`:'')+
+    o+=`<path d="${path(E1)}Z" fill="${col}" fill-opacity=".35" stroke="none"/><path d="${path(vis)}" fill="none" stroke="${ink}" stroke-width="2.6"/>`+(hid.length?`<path d="${path(hid)}" fill="none" stroke="${ink}" stroke-width="1.3" stroke-dasharray="5 4"/>`:'')+
       ln(ex.mx[1],add(ex.mx[1],n,hgt),ink,2.4)+ln(ex.mn[1],add(ex.mn[1],n,hgt),ink,2.4)}
   $('cs').innerHTML=o;
-  $('cTitle').textContent=`الخطوة ${st+1} من ${STEPS.length}: المستوى ${PL[plane].name}`;
-  const qz=QUIZ[STEPS[st]];
-  if(qz){$('cText').className='msg'+(quizOK[STEPS[st]]?' win':'');$('cText').textContent=quizOK[STEPS[st]]?`صحيح! ${NM[qz.ans]} هي المركز، ونصف القطر هو بُعدها عن نقطة التماس. رسمنا القوسين المتقابلين.`:qz.q;
-    $('cQuiz').hidden=false;$('cQuiz').innerHTML=['H','W','B','D'].map(k=>`<button data-k="${k}" style="height:56px;font:800 22px Cairo">${NM[k]}</button>`).join('')}
-  else{$('cQuiz').hidden=true;$('cText').className='msg';$('cText').textContent=STEPS[st]}
+  $('cTitle').textContent=`الخطوة ${st+1} من ${STEPS.length}: المستوى ${P.name}`;
+  const qz=QUIZ[key];
+  if(qz){$('cText').className='msg'+(quizOK[key]?' win':'');$('cText').textContent=quizOK[key]?qz.ok:qz.q;
+    $('cQuiz').hidden=false;$('cQuiz').innerHTML=qz.opts.map(([v,t])=>`<button data-k="${v}" style="min-height:56px;font:700 ${t.length>3?'16px':'22px'} Cairo">${t}</button>`).join('')}
+  else{$('cQuiz').hidden=true;$('cText').className='msg';const t=TXT[key];$('cText').textContent=typeof t==='string'?t:t[plane==='H'?'H':'V']}
   $('cPrev').disabled=st===0;$('cNext').textContent=st===STEPS.length-1?'ابدأ من جديد':'التالي';
 }
-$('cQuiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=STEPS[step],qz=QUIZ[k];
-  if(b.dataset.k===qz.ans){quizOK[k]=true;circ()}else{b.classList.add('wrong');$('cText').textContent='ليست هذه. القوس الصغير مركزه نقطة تقاطع قريبة منه، والكبير مركزه رأس المعيّن المنفرج البعيد عنه.'}});
-$('cNext').onclick=()=>{const k=STEPS[step];if(QUIZ[k]&&!quizOK[k]){$('cText').textContent='اختر المركز أولاً.';return}step=step===STEPS.length-1?0:step+1;if(step===0)quizOK={};circ()};
+$('cQuiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const key=STEPS[step],qz=QUIZ[key];
+  if(b.dataset.k===qz.ans){quizOK[key]=true;circ()}else{b.classList.add('wrong');$('cText').textContent='ليست هذه. '+qz.hint}});
+$('cNext').onclick=()=>{const key=STEPS[step];if(QUIZ[key]&&!quizOK[key]){$('cText').textContent='اختر إجابة أولاً.';return}step=step===STEPS.length-1?0:step+1;if(step===0)quizOK={};circ()};
 $('cPrev').onclick=()=>{step=Math.max(0,step-1);circ()};
 for(const [id,k] of [['pH','H'],['pF','F'],['pS','S']])$(id).onclick=()=>{plane=k;for(const [i2,k2] of [['pH','H'],['pF','F'],['pS','S']])$(i2).setAttribute('aria-pressed',k===k2);circ()};
 const ro=new ResizeObserver(draw);ro.observe($('stage'));
