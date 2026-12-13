@@ -16,10 +16,10 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#11151c);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6476,#9ba5b5);
 --line:light-dark(#d8dde5,#2a323e);--card:light-dark(#f5f7fa,#19202a);--dot:light-dark(#cdd3dc,#2b3441);
---top:#F0E442;--front:#D55E00;--side:#0072B2;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#F0E442);--accInk:light-dark(#fff,#11151c)}
+--top:#F7E36B;--front:#F29A4A;--side:#68B6E8;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#F7E36B);--accInk:light-dark(#fff,#11151c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;
 background-image:radial-gradient(var(--dot) 1.2px,transparent 1.6px),radial-gradient(var(--dot) 1.2px,transparent 1.6px);background-size:28px 16px;background-position:0 0,14px 8px}
 h1,h2,h3{font-family:Cairo,sans-serif;margin:0;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(28px,5vw,40px);font-weight:800}
@@ -27,7 +27,7 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:800}
 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
 header p{margin:4px 0 0;color:var(--mute);max-width:60ch}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-button{font:600 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button{font:600 17px/1.2 "IBM Plex Sans Arabic",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--front);outline-offset:2px}
 button[aria-pressed=true],button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .sheet{background:var(--bg);border:2px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--line)}
@@ -38,30 +38,46 @@ button[aria-pressed=true],button.pri{background:var(--acc);color:var(--accInk);b
 .stage .hidden{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--mute);font-weight:600}
 .stage.veil canvas{visibility:hidden}.stage.veil .hidden{display:grid}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.side h2{font-size:22px}.side .sub{color:var(--mute);margin:4px 0 12px;font-size:15px}
+.side h2{font-size:26px;line-height:1.35}.side .sub{color:var(--ink);margin:4px 0 12px;font-size:17px}
 .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .vc{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card);text-align:center;transition:border-color .2s}
-.vc.ok{border-color:var(--ok)}
-.vc h3{font-size:14px;font-family:"IBM Plex Sans Arabic";font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.vc.ok{border-color:var(--ok);border-width:4px;background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.vc h3{font-size:17px;font-family:"IBM Plex Sans Arabic";font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
 .vc svg{width:100%;height:92px;display:block;margin-top:4px}
-.vc .lab{font-size:13px;color:var(--mute)}
-.vc .st{font-size:13px;font-weight:600;min-height:20px}
+.vc .lab{font-size:15px;color:var(--ink);font-weight:600}
+.vc .st{font-size:16px;font-weight:800;min-height:20px}
 .vc.ok .st{color:var(--ok)}
 .plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:300px;margin:8px auto 0;direction:ltr}
 .plan button{aspect-ratio:1;padding:0;font:800 22px Cairo,sans-serif;border-radius:8px}
 .planwrap{margin-top:14px;text-align:center}
 .planwrap .cap{max-width:300px;margin:4px auto;font-size:14px;color:var(--mute)}
-.msg{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card);border-inline-start:6px solid var(--top);font-weight:600}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card);border-inline-start:6px solid var(--top);font-weight:600;font-size:18px}
 .msg.win{border-color:var(--ok)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.opts button{height:130px;padding:6px;background:var(--card)}
+.opts button{height:150px;padding:6px;background:var(--card);position:relative;border-width:3px}
+.opts button b{position:absolute;top:4px;inset-inline-start:10px;font:800 20px Cairo}
+.opts button i.mk{position:absolute;top:2px;inset-inline-end:10px;font:800 30px Cairo;font-style:normal}
+.opts button.right i.mk{color:var(--ok)}.opts button.wrong i.mk{color:var(--bad)}
 .opts button svg{width:100%;height:100%}
-.opts button.right{border-color:var(--ok);border-width:4px}.opts button.wrong{border-color:var(--bad);border-width:4px;opacity:.75}
+.opts button.right{border-color:var(--ok);border-width:6px;background:color-mix(in srgb,var(--ok) 12%,var(--card))}.opts button.wrong{border-color:var(--bad);border-width:6px}
 .score{font-family:Cairo;font-weight:700;font-size:18px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);padding:0 16px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--ink);padding:0 16px 14px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
+.intro{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.6);display:grid;place-items:center;padding:12px}
+.introIn{background:var(--bg);border:2px solid var(--ink);border-radius:12px;width:min(980px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:16px 20px}
+.introIn h2{margin:0 0 6px;font-size:28px}.introIn h3{margin:12px 0 4px;font-size:20px}
+.introIn p,.introIn li{font-size:18px;margin:2px 0}.introIn ul{margin:4px 0;padding-inline-start:22px}
+.iGrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.iDemo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center}
+.iDemo .stage{min-height:230px}
+.iViews{display:grid;gap:6px}.iViews .vc{padding:4px 6px}.iViews .vc svg{height:62px}
+.iViews .vc h3{margin:0}
+.introIn .chip{display:inline-block;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ink);vertical-align:-2px;margin-inline-end:4px}
+#iGo{font-size:20px;min-height:52px;padding:10px 28px;margin-top:12px}
+#help{font-size:16px}
+@media(max-width:820px){.iGrid,.iDemo{grid-template-columns:minmax(0,1fr)}.iViews{grid-template-columns:repeat(3,minmax(0,1fr))}.iViews .vc h3{font-size:14px}.iViews .vc svg{height:50px}}
 [hidden]{display:none!important}
 .arBox{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:14px}
 .arIn{background:var(--bg);border:2px solid var(--ink);border-radius:10px;width:min(600px,100%);padding:12px}
@@ -76,22 +92,22 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
 @media(min-width:900px) and (min-height:560px){
  html,body{height:100%}body{overflow:hidden}
  .wrap{height:100dvh;max-width:none;display:flex;flex-direction:column;padding:10px 18px 12px}
- header{margin-bottom:8px;align-items:center}h1{font-size:26px}header p{margin:0;font-size:14px}
+ header{margin-bottom:8px;align-items:center}h1{font-size:30px}header p{margin:0;font-size:16px}
  main.sheet{flex:1;min-height:0;display:flex;flex-direction:column}
  .grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;padding:12px}
  .grid>section{display:flex;flex-direction:column;min-height:0}
- .stage{flex:1;min-height:0}.tools{margin:8px 0 0;gap:6px}.tools button{min-height:40px;padding:6px 12px;font-size:15px}
+ .stage{flex:1;min-height:0}.tools{margin:8px 0 0;gap:6px}.tools button{min-height:42px;padding:6px 12px;font-size:16px}
  #buildSide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:14px;align-content:start}
  #buildSide>h2,#buildSide>.sub{grid-column:1/-1}#buildSide>.sub{margin:2px 0 8px}
  #buildSide>.views{grid-column:1;grid-row:3/6;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px}
- #buildSide>.planwrap{grid-column:2;grid-row:3;margin:0}#buildSide>.msg{grid-column:2;grid-row:4;margin-top:8px;font-size:14px;padding:8px 12px}
+ #buildSide>.planwrap{grid-column:2;grid-row:3;margin:0}#buildSide>.msg{grid-column:2;grid-row:4;margin-top:8px;font-size:16px;padding:8px 12px}
  #buildSide>.tools{grid-column:2;grid-row:5}
  .vc{display:flex;flex-wrap:wrap;gap:0 8px;padding:6px 8px}.vc h3,.vc .st{flex:0 0 100%}.vc .pair{flex:1 1 0;min-width:0}
  .vc svg{height:min(11vh,84px)}.vc .st{min-height:0}
- .plan{max-width:min(260px,30vh);gap:5px}.plan button{font-size:18px;min-height:0}.planwrap .cap{max-width:min(260px,30vh);margin:2px auto;font-size:13px}
- .planwrap strong{font-size:14px}
- .opts button{height:min(130px,17vh)}
- .legend{padding:0 14px 8px;font-size:13px}.note{display:none}
+ .plan{max-width:min(260px,30vh);gap:5px}.plan button{font-size:18px;min-height:0}.planwrap .cap{max-width:min(260px,30vh);margin:2px auto;font-size:15px}
+ .planwrap strong{font-size:15px}
+ .opts button{height:min(150px,20vh)}
+ .legend{padding:0 14px 8px;font-size:15px}.note{display:none}
  #cText{font-size:18px;line-height:1.7}
 }
 </style>
@@ -105,6 +121,7 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
     <button id="tPick" aria-pressed="false">اختر المسقط</button>
     <button id="tFree" aria-pressed="false">رسم حر</button>
     <button id="tCirc" aria-pressed="false">الدائرة الأيزومترية</button>
+    <button id="help">؟ كيف ألعب</button>
   </nav>
 </header>
 
@@ -164,6 +181,37 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
   </div>
 </main>
 <p class="note">نسخة تجريبية للصف الحادي عشر. المساقط مرسومة بخطوط الحواف الظاهرة فقط (بدون خطوط مخفية).</p>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="iT">
+ <div class="introIn">
+  <h2 id="iT">قبل أن نبدأ: ما هي المساقط؟</h2>
+  <div class="iGrid">
+   <div>
+    <h3>١. الرسم الأيزومتري</h3>
+    <p>يُظهر المجسّم بأبعاده الثلاثة معاً: <b>الطول والعرض والارتفاع</b>. الخطوط الرأسية تبقى رأسية، والخطوط الأفقية تميل بزاوية <b>٣٠°</b>.</p>
+    <h3>٢. المساقط</h3>
+    <p>المسقط هو ما تراه عندما تنظر إلى المجسّم من جهة واحدة <b>نظراً مستقيماً</b>. فترى شكلاً مسطحاً ببُعدين فقط.</p>
+    <ul>
+     <li><i class="chip" style="background:var(--front)"></i><b>الأمامي</b>: من الأمام ← الطول والارتفاع</li>
+     <li><i class="chip" style="background:var(--side)"></i><b>الجانبي</b>: من اليمين ← العرض والارتفاع</li>
+     <li><i class="chip" style="background:var(--top)"></i><b>العلوي</b>: من فوق ← الطول والعرض</li>
+    </ul>
+    <p>لون كل وجه في المجسّم هو نفس لون مسقطه.</p>
+   </div>
+   <div class="iDemo">
+    <div class="stage"><canvas id="iCv" aria-label="مثال: مجسّم بالرسم الأيزومتري"></canvas></div>
+    <div class="iViews" id="iViews"></div>
+   </div>
+  </div>
+  <h3>٣. كيف تلعب</h3>
+  <ul>
+   <li><b>ابنِ من المساقط</b>: ترى المساقط الثلاثة، وتبني المجسّم بالضغط على مربعات الشبكة. كل ضغطة تضيف مكعباً.</li>
+   <li><b>اختر المسقط</b>: ترى مجسّماً وسهماً كبيراً «انظر من هنا»، فتختار الرسم الصحيح من أربعة (أ ب ج د).</li>
+   <li><b>رسم حر</b>: ابنِ ما تريد ودوّره، وشاهده ثلاثي الأبعاد أو على طاولتك.</li>
+   <li><b>الدائرة الأيزومترية</b>: ترسم الشكل الإهليجي خطوة بخطوة بطريقة المراكز الأربعة كما في الكتاب.</li>
+  </ul>
+  <button id="iGo" class="pri">ابدأ اللعب</button>
+ </div>
+</div>
 <div class="arBox" id="arBox" hidden role="dialog" aria-label="المجسّم ثلاثي الأبعاد">
  <div class="arIn">
   <div class="arHead"><strong>دوّر المجسّم بإصبعك وقارن وجوهه بالمساقط</strong><button id="arClose">إغلاق</button></div>
@@ -179,7 +227,7 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
 {
 const N=4,HM=4,C=Math.cos(Math.PI/6);
 const $=s=>document.getElementById(s);
-const COL={top:'#F0E442',front:'#D55E00',side:'#0072B2'};
+const COL={top:'#F7E36B',front:'#F29A4A',side:'#68B6E8'};
 const NAMES={front:'المسقط الأمامي',side:'المسقط الجانبي',top:'المسقط العلوي'};
 // rows listed back → front; digits = heights
 const LEVELS=[
@@ -225,16 +273,16 @@ const sig=c=>(c.length+'x'+(c[0]||[]).length+':')+c.map(r=>r.map(v=>v<0?0:1).joi
 
 function viewSVG(c,tint){
   if(!c.length)return '<svg viewBox="0 0 10 10"><text x="5" y="6" font-size="2" text-anchor="middle" fill="currentColor" opacity=".5">فارغ</text></svg>';
-  const H=c.length,W=c[0].length,p=.5,m=Math.max(W,H);
+  const H=c.length,W=c[0].length,p=.4,m=Math.max(W,H,HM);
   let o=`<svg viewBox="${-p} ${-p} ${m+2*p} ${m+2*p}" preserveAspectRatio="xMidYMid meet" direction="ltr"><g transform="translate(${(m-W)/2} ${(m-H)/2})">`;
-  for(let r=0;r<H;r++)for(let k=0;k<W;k++)if(c[r][k]>=0)o+=`<rect x="${k}" y="${r}" width="1" height="1" fill="${tint}" fill-opacity=".35"/>`;
+  for(let r=0;r<H;r++)for(let k=0;k<W;k++)if(c[r][k]>=0)o+=`<rect x="${k}" y="${r}" width="1" height="1" fill="${tint}" fill-opacity=".55"/>`;
   for(const s of segs(c)){const [t,a,b]=s.split(',');const r=+a,k=+b;
     o+=t==='h'?`<line x1="${k}" y1="${r}" x2="${k+1}" y2="${r}"/>`:`<line x1="${k}" y1="${r}" x2="${k}" y2="${r+1}"/>`}
-  return o.replace('<g ','<g stroke="currentColor" stroke-width=".09" stroke-linecap="square" ')+'</g></svg>';
+  return o.replace('<g ','<g stroke="currentColor" stroke-width=".13" stroke-linecap="square" ')+'</g></svg>';
 }
 
 // ---- isometric renderer
-function iso(cv,h){
+function iso(cv,h,focus){
   const R=cv.getBoundingClientRect();if(!R.width)return;
   const dpr=window.devicePixelRatio||1;cv.width=R.width*dpr;cv.height=R.height*dpr;
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,R.width,R.height);
@@ -247,25 +295,27 @@ function iso(cv,h){
   // floor grid
   g.globalAlpha=.35;for(let i=0;i<=N;i++){poly([[i,0,0],[i,N,0]],null,1,ink);poly([[0,i,0],[N,i,0]],null,1,ink)}g.globalAlpha=1;
   // arrows
-  const arrow=(a,b,col,label)=>{const A=P(...a),B=P(...b);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(3,s*.08);
+  const arrow=(a,b,col,label,big)=>{const A=P(...a),B=P(...b);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(big?6:3,s*(big?.14:.08));
     g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();const an=Math.atan2(B[1]-A[1],B[0]-A[0]),k=s*.28;
     g.beginPath();g.moveTo(...B);g.lineTo(B[0]-k*Math.cos(an-.45),B[1]-k*Math.sin(an-.45));g.lineTo(B[0]-k*Math.cos(an+.45),B[1]-k*Math.sin(an+.45));g.fill();
-    g.font=`700 ${Math.max(13,s*.32)}px Cairo,sans-serif`;g.textAlign='center';g.fillText(label,A[0],A[1]+s*.42)};
-  arrow([N/2,-1.3,0],[N/2,-.25,0],COL.front,'أمام');
-  arrow([N+1.3,N/2,0],[N+.25,N/2,0],COL.side,'جانب');
+    g.font=`800 ${Math.max(16,s*(big?.4:.34))}px Cairo,sans-serif`;g.textAlign='center';if(B[1]>A[1]+s){g.fillText(label,A[0],A[1]-s*.3)}else g.fillText(label,A[0],A[1]+s*.48)};
   const occ=(x,y,z)=>x>=0&&y>=0&&x<N&&y<N&&z<h[y][x];
   const cubes=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++)cubes.push([x,y,z]);
   cubes.sort((a,b)=>(a[0]-a[1]+a[2])-(b[0]-b[1]+b[2])||a[2]-b[2]);
-  const lw=Math.max(1.5,s*.045);
+  const lw=Math.max(2.4,s*.07);
   const PC=['#CC79A7','#009E73','#1b2230'];// ↘ along length, ↗ along depth, vertical
   const edgeCol=(a,b)=>a[2]!==b[2]?PC[2]:a[0]!==b[0]?PC[0]:PC[1];
-  const face=(pts,fill)=>{if(!parMode)return poly(pts,fill,lw,'#1b2230');poly(pts,'#ffffff',0.01,'#fff');g.lineWidth=lw*1.6;g.lineCap='round';
+  const face=(pts,fill)=>{if(!parMode)return poly(pts,fill,lw,'#111');poly(pts,'#ffffff',0.01,'#fff');g.lineWidth=lw*1.6;g.lineCap='round';
     for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4];g.strokeStyle=edgeCol(a,b);g.beginPath();g.moveTo(...P(...a));g.lineTo(...P(...b));g.stroke()}};
   for(const [x,y,z] of cubes){
     if(!occ(x,y-1,z))face([[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1]],COL.front);
     if(!occ(x+1,y,z))face([[x+1,y,z],[x+1,y+1,z],[x+1,y+1,z+1],[x+1,y,z+1]],COL.side);
     if(!occ(x,y,z+1))face([[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]],COL.top);
   }
+  const DK={front:'#B4560F',side:'#1F6FA8',top:'#8A7400'};
+  const fa=(k,a,b,lab)=>{g.globalAlpha=focus&&focus!==k?.25:1;arrow(a,b,focus===k?DK[k]:DK[k],focus===k?'انظر من هنا':lab,focus===k);g.globalAlpha=1};
+  fa('front',[N/2,-1.4,0],[N/2,-.25,0],'أمام');fa('side',[N+1.4,N/2,0],[N+.25,N/2,0],'جانب');
+  if(focus==='top'){let mz=0;h.forEach(r=>r.forEach(v=>mz=Math.max(mz,v)));fa('top',[N/2,N/2,mz+2.2],[N/2,N/2,mz+.3],'')}
 }
 
 // ---- state
@@ -295,7 +345,7 @@ function renderViews(){
     else{m.className='msg';m.textContent=count(h)?`عدد المكعبات الآن: ${count(h)}. المساقط المؤشَّرة بالأخضر مطابقة.`:'ابدأ من المسقط العلوي: يخبرك أين توجد المكعبات. الأمامي والجانبي يخبرانك بالارتفاعات.'}
   }
 }
-function draw(){iso(cv,mode==='pick'?pickH:h)}
+function draw(){iso(cv,mode==='pick'?pickH:h,mode==='pick'?qKind:null)}
 function refresh(){renderPlan();renderViews();draw()}
 function loadLevel(i){lv=Math.max(0,Math.min(LEVELS.length-1,i));target=fromRows(LEVELS[lv].r);h=blank();
   $('lvTitle').textContent=`المستوى ${lv+1} من ${LEVELS.length}: ${LEVELS[lv].t}`;refresh()}
@@ -320,12 +370,12 @@ $('par').onclick=()=>{parMode=!parMode;$('par').setAttribute('aria-pressed',parM
 $('next').onclick=()=>loadLevel(lv+1);$('prev').onclick=()=>loadLevel(lv-1);
 
 // ---- pick mode
-let pickH=blank(),right=0,total=0,answered=false;
+let pickH=blank(),right=0,total=0,answered=false,qKind='front';
 function randShape(){let s;do{s=blank();for(let y=0;y<3;y++)for(let x=0;x<3;x++)s[y][x]=Math.random()<.72?1+Math.floor(Math.random()*3):0;
   var v=views(s);}while(count(s)<5||new Set([sig(v.front),sig(v.side),sig(v.top),sig(mirror(v.front)),sig(mirror(v.side))]).size<5);return s}
 function mutate(s){const n=s.map(r=>[...r]);for(let t=0;t<2;t++){const x=Math.floor(Math.random()*3),y=Math.floor(Math.random()*3);n[y][x]=Math.max(0,Math.min(3,n[y][x]+(Math.random()<.5?-1:1)))}return n}
 function newQ(){
-  pickH=randShape();answered=false;const v=views(pickH),k=['front','side','top'][Math.floor(Math.random()*3)];
+  pickH=randShape();answered=false;const v=views(pickH),k=['front','side','top'][Math.floor(Math.random()*3)];qKind=k;
   const cands=[v[k],mirror(v[k]),...['front','side','top'].filter(j=>j!==k).map(j=>v[j])];
   for(let i=0;i<30;i++)cands.push(views(mutate(pickH))[k]);
   const seen=new Set(),shapes=new Set(),opts=[],sil=c=>sig(c).split('|')[0];
@@ -333,14 +383,14 @@ function newQ(){
     if(seen.has(sg)||(pass===0&&opts.length&&shapes.has(sil(c))))continue;seen.add(sg);shapes.add(sil(c));opts.push({c,ok:opts.length===0})}
   opts.sort(()=>Math.random()-.5);
   $('qTitle').textContent=`أيّ رسم هو ${NAMES[k]}؟`;
-  $('qSub').textContent={front:'تخيّل أنك تنظر إلى المجسّم من جهة السهم البرتقالي المحمر.',side:'تخيّل أنك تنظر من جهة السهم الأزرق (من اليمين). الأمام يكون على يسار الرسم.',top:'تخيّل أنك تنظر من الأعلى. الجهة الأمامية تكون في أسفل الرسم.'}[k];
-  $('opts').innerHTML=opts.map((o,i)=>`<button data-ok="${o.ok}" aria-label="الخيار ${i+1}">${viewSVG(o.c,'#8a94a6')}</button>`).join('');
+  $('qSub').textContent={front:'قف مكان السهم «انظر من هنا» وتخيّل ما تراه: الطول والارتفاع فقط.',side:'قف مكان السهم «انظر من هنا» (من اليمين): ترى العرض والارتفاع، والجهة الأمامية على يسار الرسم.',top:'انظر من الأعلى كما يشير السهم: ترى الطول والعرض، والجهة الأمامية في أسفل الرسم.'}[k];
+  $('opts').innerHTML=opts.map((o,i)=>`<button data-ok="${o.ok}" aria-label="الخيار ${'أبجد'[i]}"><b>${'أبجد'[i]}</b><i class="mk"></i>${viewSVG(o.c,COL[k])}</button>`).join('');
   $('pmsg').className='msg';$('pmsg').textContent='اختر إجابة.';draw();
 }
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;answered=true;total++;
   const ok=b.dataset.ok==='true';if(ok)right++;b.classList.add(ok?'right':'wrong');
-  $('opts').querySelector('[data-ok=true]').classList.add('right');
-  $('pmsg').className='msg'+(ok?' win':'');$('pmsg').textContent=ok?'إجابة صحيحة!':'ليست هذه. الإجابة الصحيحة محاطة بالأخضر: قارن عدد المربعات وأماكن الخطوط.';
+  const rb=$('opts').querySelector('[data-ok=true]');rb.classList.add('right');rb.querySelector('.mk').textContent='✓';if(!ok)b.querySelector('.mk').textContent='✗';
+  $('pmsg').className='msg'+(ok?' win':'');$('pmsg').textContent=ok?'إجابة صحيحة! ✓':`ليست هذه. الصحيحة هي (${rb.querySelector('b').textContent}) وعليها ✓. قارن عدد المربعات في كل صف، ومكان الخطوط داخل الرسم.`;
   $('score').textContent=`${right} من ${total}`});
 $('newQ').onclick=newQ;
 
@@ -429,21 +479,31 @@ $('cPrev').onclick=()=>{step=Math.max(0,step-1);circ()};
 for(const [id,k] of [['pH','H'],['pF','F'],['pS','S']])$(id).onclick=()=>{plane=k;for(const [i2,k2] of [['pH','H'],['pF','F'],['pS','S']])$(i2).setAttribute('aria-pressed',k===k2);circ()};
 const ro=new ResizeObserver(draw);ro.observe($('stage'));
 setMode('build');
+
+// ---- intro
+function showIntro(){$('intro').hidden=false;const h=LEVELS[3]?fromRows(LEVELS[3].r):blank(),v=views(h);
+  $('iViews').innerHTML=['front','side','top'].map(k=>`<div class="vc"><h3><i class="chip" style="background:${COL[k]}"></i>${NAMES[k]}</h3>${viewSVG(v[k],COL[k])}</div>`).join('');
+  requestAnimationFrame(()=>iso($('iCv'),h));$('iGo').focus({preventScroll:true});document.querySelector('.introIn').scrollTop=0}
+$('help').onclick=showIntro;$('iGo').onclick=()=>{$('intro').hidden=true;draw&&draw()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('intro').hidden)$('iGo').click()});
+addEventListener('resize',()=>{if(!$('intro').hidden)iso($('iCv'),fromRows(LEVELS[3].r))});
+showIntro();
 }
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 const U=0.04,m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
 window.isoGLB=async(h,N)=>{
   const sc=new THREE.Scene(),o=m('#c9ced6');
-  const M=[m('#0072B2'),o,m('#F0E442'),o,m('#D55E00'),o];// +x side, -x, +y top, -y, +z front, -z
+  const M=[m('#68B6E8'),o,m('#F7E36B'),o,m('#F29A4A'),o];// +x side, -x, +y top, -y, +z front, -z
   const g=new THREE.BoxGeometry(U*.97,U*.97,U*.97),c=(N-1)/2;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++){const b=new THREE.Mesh(g,M);b.position.set((x-c)*U,(z+.5)*U,-(y-c)*U);sc.add(b)}
   const plate=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.1,N*U+U*.4),m('#ffffff'));plate.position.y=-U*.05;sc.add(plate);
-  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#D55E00'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
-  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#0072B2'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
+  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#F29A4A'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
+  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#68B6E8'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
   const ab=await new GLTFExporter().parseAsync(sc,{binary:true});
   return URL.createObjectURL(new Blob([ab],{type:'model/gltf-binary'}));
 };
