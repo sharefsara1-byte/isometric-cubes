@@ -86,7 +86,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 .st{background:none;border:0;padding:0;display:grid;justify-items:center;border-radius:20px}
 .st:nth-of-type(odd){transform:translateY(5vh)}.st:nth-of-type(even){transform:translateY(-4vh)}
 .st svg{width:100%;height:auto;max-height:46vh;overflow:visible}
-.st:not(.shut):hover svg{transform:translateY(-5px)}.st svg{transition:transform .15s}
+.d3 .st svg>*{visibility:hidden}.d3 .st{touch-action:pan-y;z-index:1}#park:not(.d3) .st:not(.shut):hover svg{transform:translateY(-5px)}.st svg{transition:transform .15s}
 .st.shut svg{filter:saturate(.25) brightness(1.08)}
 .sign{background:var(--paper);border:2.5px solid var(--ink);border-radius:8px;padding:4px 14px 6px;margin-top:-12px;text-align:center;position:relative}
 .sign b{display:block;font:400 clamp(20px,2vw,28px)/1.25 Lalezar,sans-serif}
@@ -111,6 +111,8 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 #two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);min-height:0}
 #boardBox{position:relative;background:var(--paper);min-height:0;overflow:hidden}
 #board{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.gl{position:absolute;inset:0;width:100%;height:100%}#park .gl{pointer-events:none}#boardBox .gl{touch-action:none;cursor:grab}
+#v3{position:absolute;inset:auto 8px 8px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#v3[hidden]{display:none}#v3 button{font-size:17px;padding:7px 14px}#vIn{background:var(--sun)}
 #board text{font:700 17px "IBM Plex Sans Arabic",sans-serif}
 #comp{position:absolute;bottom:8px;width:clamp(118px,15vw,190px);pointer-events:none}
 #comp.r{right:8px}#comp.l{left:8px}
@@ -180,13 +182,13 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  <section id="map" hidden>
   <header><h1>مدينة الرسم الصناعي</h1><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p><p id="next" role="status"></p></header>
   <div id="park"><svg id="rail" aria-hidden="true"></svg></div>
-  <footer><p id="rule">تنجح في الاختبار بأكثر من ٥٠٪، فيفتح الدرس التالي.</p>
+  <footer><p id="rule">تنجح في الاختبار بأكثر من ٥٠٪، فيفتح الدرس التالي. اسحب أي قلعة بإصبعك لتلفّها.</p>
    <button id="all" hidden>للمعلّم: افتح كل المراحل</button><button id="toStart">البداية</button><button id="reset">ابدأ من جديد</button></footer>
  </section>
  <section id="play" hidden>
   <div id="bar"><button id="back">الخريطة</button><h2 id="ttl"></h2><div id="chips"></div><button id="snd"></button></div>
   <div id="two">
-   <div id="boardBox"><svg id="board" tabindex="0" role="application" direction="ltr"></svg><svg id="comp" viewBox="-104 -112 208 152" direction="ltr" aria-hidden="true"></svg></div>
+   <div id="boardBox"><svg id="board" tabindex="0" role="application" direction="ltr"></svg><svg id="comp" viewBox="-104 -112 208 152" direction="ltr" aria-hidden="true"></svg><div id="v3" hidden><button id="vIn">اركب العربة</button><button id="vAgain">أعد الجولة</button><button id="vBack">الرسمة</button></div></div>
    <div id="panel" aria-live="polite"></div>
   </div>
   <iframe id="cub" title="بناء المكعبات" allow="xr-spatial-tracking; camera; fullscreen" hidden></iframe>
@@ -267,10 +269,10 @@ const LESSONS=[
    svg:()=>box(0,0,0,3,3,3,FACE,4)+text(P(1.5,0,1.4),'الأمامي')+text(P(0,1.5,1.4),'الجانبي')+text(P(1.5,1.5,2.9),'الأفقي')},
   {p:'دورك: من النقطة الحمراء ارسم خطاً طوله <b>٣ وحدات باتجاه الطول</b>.',see:[[4,0,0],[0,3,0],[0,0,2]],go:[3,0,0]},
   {p:'والآن ارسم خطاً طوله <b>وحدتان باتجاه العرض</b>.',see:[[3,0,0],[0,4,0],[0,0,2]],go:[0,2,0]}],
-  tracks:[{t:'وجه المكعب الأمامي',bk:'مثال ١، ص ٥٥',m:'steps',mm:10,s:[[3,0,0],[0,0,3],[-3,0,0],[0,0,-3]]},
-   {t:'سكة إطار المكعب',bk:'الشكل ٣، ص ٥٥',m:'steps',mm:10,s:[[3,0,0],[0,0,3],[0,3,0],[-3,0,0],[0,0,-3],[0,-3,0]],solid:()=>box(0,0,0,3,3,3,FACE,3)},
-   {t:'الحرف',bk:'تمرين ١، ص ٦١',m:'face',k:.8,at:[4,0,0],s:[[1,0,0],[0,0,8],[-5,0,0],[0,0,-1],[4,0,0],[0,0,-3],[-2,0,0],[0,0,-1],[2,0,0],[0,0,-3]],solid:()=>BOOK.e61()},
-   {t:'الإطار ذو القدمين',bk:'الشكل ٢، ص ٦٢',m:'face',mm:7,s:[[0,5,0],[0,0,5],[0,-2,0],[0,0,-3],[0,-3,0],[0,0,-2]],solid:()=>BOOK.f2()}],
+  tracks:[{t:'وجه المكعب الأمامي',bk:'مثال ١، ص ٥٥',m:'steps',mm:10,s:[[3,0,0],[0,0,3],[-3,0,0],[0,0,-3]],fig:'cube'},
+   {t:'سكة إطار المكعب',bk:'الشكل ٣، ص ٥٥',m:'steps',mm:10,s:[[3,0,0],[0,0,3],[0,3,0],[-3,0,0],[0,0,-3],[0,-3,0]],fig:'cube'},
+   {t:'الحرف',bk:'تمرين ١، ص ٦١',m:'face',k:.8,at:[4,0,0],s:[[1,0,0],[0,0,8],[-5,0,0],[0,0,-1],[4,0,0],[0,0,-3],[-2,0,0],[0,0,-1],[2,0,0],[0,0,-3]],fig:'e61'},
+   {t:'الإطار ذو القدمين',bk:'الشكل ٢، ص ٦٢',m:'face',mm:7,s:[[0,5,0],[0,0,5],[0,-2,0],[0,0,-3],[0,-3,0],[0,0,-2]],fig:'f2'}],
   quiz:[
    {q:'كم يميل محور الطول عن الخط الأفقي في المنظور الأيزومتري؟',o:['٣٠°','٤٥°','٦٠°','٩٠°'],h:'تذكّر المثلث الذي نرسم به المحورين المائلين.',w:'محورا الطول والعرض يميلان ٣٠° عن الأفقي.'},
    {q:'كم الزاوية بين كل محورين من المحاور الأيزومترية؟',o:['١٢٠°','٩٠°','١٣٥°','٦٠°'],h:'ثلاثة محاور تقسم الدائرة الكاملة بالتساوي.',w:'٣٦٠ ÷ ٣ = ١٢٠°.'},
@@ -292,12 +294,12 @@ const LESSONS=[
   {p:'ثم نعلّم الدرجة على <b>الواجهة الأمامية</b>: ٢٥ من الأعلى و٢٠ من الأسفل، ونرسم من نقاطها خطوطاً <b>موازية</b> للعرض، ونمحو الزائد.',see:[[0,0,0],[12,0,0],[0,8,0],[12,8,10]],k:.5,mm:5,svg:()=>BOOK.step()+D57('lwhtz')+pline([[0,0,4],[0,0,10],[7,0,10]].map(p=>P(...p)),'#8d80a0',3,'stroke-dasharray="8 8"')},
   {p:'دورك: من النقطة الحمراء ارسم خطاً <b>موازياً للخط المرسوم ومساوياً له</b>.',see:[[0,0,2],[4,0,2],[3,0,0]],go:[3,0,0],svg:()=>line(P(0,0,2),P(3,0,2),COL.L,7)},
   {p:'مرة ثانية باتجاه آخر: ارسم خطاً <b>موازياً ومساوياً</b>.',see:[[0,0,2],[0,4,2],[0,3,0]],go:[0,3,0],svg:()=>line(P(0,0,2),P(0,3,2),COL.W,7)}],
-  tracks:[{t:'القضيب الموازي',bk:'الشكل ٨، ص ٥٨',m:'rail',k:.5,mm:5,off:[0,8,0],s:[[0,0,4],[7,0,0],[0,0,6],[5,0,0]],solid:()=>BOOK.step()},
-   {t:'سكة الدرجة',bk:'الشكل ٥، ص ٥٧',m:'face',k:.5,mm:5,s:[[12,0,0],[0,0,10],[-5,0,0],[0,0,-6],[-7,0,0],[0,0,-4]],solid:()=>BOOK.step()},
-   {t:'الدرجة والجيب',bk:'الشكل ١٠، ص ٦٤',m:'face',mm:7,s:[[0,5,0],[0,0,6],[0,-3,0],[0,0,-4],[0,-2,0],[0,0,-2]],solid:()=>BOOK.f10()},
-   {t:'المجرى السفلي',bk:'الشكل ٧، ص ٦٣',m:'face',k:.6,mm:5,s:[[0,2,0],[0,0,2],[0,6,0],[0,0,-2],[0,2,0],[0,0,5],[0,-10,0],[0,0,-5]],solid:()=>BOOK.f7()},
-   {t:'الكتف البارز',bk:'الشكل ٦، ص ٦٣',m:'face',k:.5,mm:5,s:[[6,0,0],[0,0,6],[5,0,0],[0,0,4],[-7,0,0],[0,0,-6],[-4,0,0],[0,0,-4]],solid:()=>BOOK.f6()},
-   {t:'الحوض المثقوب',bk:'الشكل ١، ص ٦٢',m:'face',k:.5,mm:5,s:[[16,0,0],[0,0,8],[-3,0,0],[0,0,-2],[-10,0,0],[0,0,2],[-3,0,0],[0,0,-8]],solid:()=>BOOK.f1()}],
+  tracks:[{t:'القضيب الموازي',bk:'الشكل ٨، ص ٥٨',m:'rail',k:.5,mm:5,off:[0,8,0],s:[[0,0,4],[7,0,0],[0,0,6],[5,0,0]],fig:'step'},
+   {t:'سكة الدرجة',bk:'الشكل ٥، ص ٥٧',m:'face',k:.5,mm:5,s:[[12,0,0],[0,0,10],[-5,0,0],[0,0,-6],[-7,0,0],[0,0,-4]],fig:'step'},
+   {t:'الدرجة والجيب',bk:'الشكل ١٠، ص ٦٤',m:'face',mm:7,s:[[0,5,0],[0,0,6],[0,-3,0],[0,0,-4],[0,-2,0],[0,0,-2]],fig:'f10'},
+   {t:'المجرى السفلي',bk:'الشكل ٧، ص ٦٣',m:'face',k:.6,mm:5,s:[[0,2,0],[0,0,2],[0,6,0],[0,0,-2],[0,2,0],[0,0,5],[0,-10,0],[0,0,-5]],fig:'f7'},
+   {t:'الكتف البارز',bk:'الشكل ٦، ص ٦٣',m:'face',k:.5,mm:5,s:[[6,0,0],[0,0,6],[5,0,0],[0,0,4],[-7,0,0],[0,0,-6],[-4,0,0],[0,0,-4]],fig:'f6'},
+   {t:'الحوض المثقوب',bk:'الشكل ١، ص ٦٢',m:'face',k:.5,mm:5,s:[[16,0,0],[0,0,8],[-3,0,0],[0,0,-2],[-10,0,0],[0,0,2],[-3,0,0],[0,0,-8]],fig:'f1'}],
   quiz:[
    {q:'ما أول ما نرسمه لمجسم فيه درجة؟',o:['متوازي المستطيلات الذي يضمّه','الدرجة وحدها','السطح العلوي للدرجة','الخطوط المخفية'],h:'نبدأ من الشكل الكبير ثم نقتطع منه.',w:'نرسم متوازي المستطيلات الذي يضم المجسم، ثم نحدد الدرجة عليه.'},
    {q:'مجسم طوله ٦٠ وعرضه ٤٠ وارتفاعه ٥٠. أي قياس نضعه على الخط الرأسي؟',fig:Q57(''),o:['٥٠','٦٠','٤٠','٣٠'],h:'ما البُعد الذي يُرسم رأسياً؟',w:'الخط الرأسي هو محور الارتفاع، وقياسه ٥٠.'},
@@ -319,9 +321,9 @@ const LESSONS=[
    svg:()=>poly([P(0,0,0),P(12,0,0),P(12,0,10),P(7,0,10),P(0,0,4)],'#ffe3b0',2.5)+arrow(P(0,0,4),P(7,0,4),COL.L,4)+arrow(P(7,0,4),P(7,0,10),COL.Z,4)+text([P(3.5,0,4)[0]+8,P(3.5,0,4)[1]+30],ar(35),COL.L)+text([P(7,0,7)[0]+24,P(7,0,7)[1]+8],ar(30),COL.Z)+line(P(0,0,4),P(7,0,10),COL.bad,8)},
   {p:'دورك: ارسم خطاً مائلاً نهايته على بُعد <b>٣ على الطول و١ إلى الأعلى</b>.',see:[[4,0,0],[0,2,0],[3,0,2]],go:[3,0,1]},
   {p:'وخط أشد ميلاً: نهايته على بُعد <b>٢ على الطول و٢ إلى الأعلى</b>.',see:[[4,0,0],[0,2,0],[3,0,3]],go:[2,0,2]}],
-  tracks:[{t:'سكة السطح المائل',bk:'الشكل ٦، ص ٦٧',m:'face',k:.5,mm:5,s:[[12,0,0],[0,0,10],[-5,0,0],[-7,0,-6],[0,0,-4]],solid:()=>BOOK.slope()},
-   {t:'حافتا المنحدر',bk:'الشكل ٦، ص ٦٧',m:'rail',k:.5,mm:5,off:[0,8,0],s:[[0,0,4],[7,0,6],[5,0,0]],solid:()=>BOOK.slope()},
-   {t:'المنحدر والمجاري',bk:'تمرين ١، ص ٧٥',m:'face',k:.9,mm:10,s:[[2,0,0],[0,0,1],[3,0,0],[0,0,-1],[2,0,0],[0,0,3],[-1,0,0],[0,0,2],[1,0,0],[0,0,1],[-3,0,0],[-4,0,-4],[0,0,-2]],solid:()=>BOOK.e75()}],
+  tracks:[{t:'سكة السطح المائل',bk:'الشكل ٦، ص ٦٧',m:'face',k:.5,mm:5,s:[[12,0,0],[0,0,10],[-5,0,0],[-7,0,-6],[0,0,-4]],fig:'slope'},
+   {t:'حافتا المنحدر',bk:'الشكل ٦، ص ٦٧',m:'rail',k:.5,mm:5,off:[0,8,0],s:[[0,0,4],[7,0,6],[5,0,0]],fig:'slope'},
+   {t:'المنحدر والمجاري',bk:'تمرين ١، ص ٧٥',m:'face',k:.9,mm:10,s:[[2,0,0],[0,0,1],[3,0,0],[0,0,-1],[2,0,0],[0,0,3],[-1,0,0],[0,0,2],[1,0,0],[0,0,1],[-3,0,0],[-4,0,-4],[0,0,-2]],fig:'e75'}],
   quiz:[
    {q:'ما السطح المائل؟',o:['مستوٍ ليس أفقياً ولا رأسياً','منحنٍ مثل الأسطوانة','مستوٍ أفقي','مستوٍ رأسي'],h:'فكّر في سطح الزحليقة.',w:'هو سطح مستوٍ، لكنه ليس أفقياً ولا رأسياً.'},
    {q:'كيف نرسم حافة السطح المائل؟',o:['نحدد بدايتها ونهايتها ونصل بينهما','نرسمها دائماً بميل ٣٠°','نقيس زاويتها بالمنقلة','نرسمها رأسية'],h:'ماذا نستطيع أن نقيس على المحاور؟',w:'نحدد الطرفين بالقياس على المحاور ثم نصل بينهما.'},
@@ -353,17 +355,20 @@ function prism(o,w0,w1){return o.map((a,i)=>[a,o[(i+1)%o.length]]).filter(([a,b]
 // a dimension as the book writes it: the edge a-b, moved off the solid by d
 const dim=(a,b,d,s)=>{const q=p=>P(...p.map((v,i)=>v+d[i])),A=q(a),B=q(b),c='#8a2d8f',M=[(A[0]+B[0])/2,(A[1]+B[1])/2],h=[(B[0]-A[0])*.12,(B[1]-A[1])*.12];
   return line(P(...a),A,c,1.5)+line(P(...b),B,c,1.5)+arrow([A[0]+h[0],A[1]+h[1]],B,c,2.6)+arrow([B[0]-h[0],B[1]-h[1]],A,c,2.6)+text([M[0],M[1]+7],typeof s==='number'?ar(s):s,c,'class="dim"')};
-const BOOK={
- step:()=>vox(12,8,10,(l,w,z)=>z<4||l>=7), // p.57 fig.5: 60x40x50, 25 and 20
- slope:()=>prism([[0,0],[12,0],[12,10],[7,10],[0,4]],0,8), // p.67 fig.6: 60x40x50, 25 and 20
- f1:()=>vox(16,10,8,(l,w,z)=>(z<6||l<3||l>=13)&&!(l>=6&&l<10&&w>=3&&w<7)),
- f2:()=>vox(8,5,5,(l,w,z)=>w>=3?z>=3||l<2||l>=6:z<2&&(l<2||l>=6)),
- f6:()=>vox(11,9,10,(l,w,z)=>((l<6&&z<4)||(l>=4&&(l<6||z>=6)))&&!(z>=8&&w>=3&&w<6)),
- f7:()=>vox(16,10,9,(l,w,z)=>z<5?z>=2||w<2||w>=8:l>=11&&l<15&&w>=3&&w<7),
- f10:()=>vox(8,5,6,(l,w,z)=>w<2?z<2:!(z>=3&&w<4&&l>=2&&l<6)),
- e61:()=>vox(5,2,8,(l,w,z)=>l===4||z===7||(z===3&&l>=2)),
- e75:()=>{const cut=(l,z)=>(z<1&&l>=2&&l<5)||(l===6&&(z===3||z===4));return vox(7,4,6,(l,w,z)=>w>=2&&!cut(l,z))+
-  prism([[0,0],[2,0],[2,1],[5,1],[5,0],[7,0],[7,3],[6,3],[6,5],[7,5],[7,6],[4,6],[0,2]],0,2)+line(P(0,2,.12),P(0,2,1.85),FACE[2],4)+line(P(4.12,2,6),P(6.9,2,6),FACE[0],4)}};
+const E75=(l,z)=>(z<1&&l>=2&&l<5)||(l===6&&(z===3||z===4));
+const FIG={ // vox: size and which cells are filled; prisms: outline, from width, to width
+ cube:{size:[3,3,3],vox:[3,3,3,()=>true]}, // p.55 fig.3
+ step:{size:[12,8,10],vox:[12,8,10,(l,w,z)=>z<4||l>=7]}, // p.57 fig.5: 60x40x50, 25 and 20
+ slope:{size:[12,8,10],prisms:[[[[0,0],[12,0],[12,10],[7,10],[0,4]],0,8]]}, // p.67 fig.6: 60x40x50, 25 and 20
+ f1:{size:[16,10,8],vox:[16,10,8,(l,w,z)=>(z<6||l<3||l>=13)&&!(l>=6&&l<10&&w>=3&&w<7)]},
+ f2:{size:[8,5,5],vox:[8,5,5,(l,w,z)=>w>=3?z>=3||l<2||l>=6:z<2&&(l<2||l>=6)]},
+ f6:{size:[11,9,10],vox:[11,9,10,(l,w,z)=>((l<6&&z<4)||(l>=4&&(l<6||z>=6)))&&!(z>=8&&w>=3&&w<6)]},
+ f7:{size:[16,10,9],vox:[16,10,9,(l,w,z)=>z<5?z>=2||w<2||w>=8:l>=11&&l<15&&w>=3&&w<7]},
+ f10:{size:[8,5,6],vox:[8,5,6,(l,w,z)=>w<2?z<2:!(z>=3&&w<4&&l>=2&&l<6)]},
+ e61:{size:[5,2,8],vox:[5,2,8,(l,w,z)=>l===4||z===7||(z===3&&l>=2)]},
+ e75:{size:[7,4,6],vox:[7,4,6,(l,w,z)=>w>=2&&!E75(l,z)],prisms:[[[[0,0],[2,0],[2,1],[5,1],[5,0],[7,0],[7,3],[6,3],[6,5],[7,5],[7,6],[4,6],[0,2]],0,2]]}};
+const BOOK={};for(const k in FIG)BOOK[k]=()=>(FIG[k].vox?vox(...FIG[k].vox):'')+(FIG[k].prisms||[]).map(p=>prism(...p)).join('');
+BOOK.e75=(d=>()=>d()+line(P(0,2,.12),P(0,2,1.85),FACE[2],4)+line(P(4.12,2,6),P(6.9,2,6),FACE[0],4))(BOOK.e75); // the two parts share these faces
 const D57=t=>(t.includes('l')?dim([0,0,0],[12,0,0],[0,-2.2,0],60):'')+(t.includes('w')?dim([0,0,0],[0,8,0],[-2.2,0,0],40):'')+(t.includes('h')?dim([12,0,0],[12,0,10],[0,-2.2,0],50):'')+(t.includes('t')?dim([7,8,10],[12,8,10],[0,1.8,0],25):'')+(t.includes('z')?dim([0,8,0],[0,8,4],[0,2,0],20):'');
 
 const num=(p,s)=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="13" fill="#fff" stroke="#2b1640" stroke-width="2.5"/><text x="${f(p[0])}" y="${f(p[1]+6)}" text-anchor="middle" fill="#2b1640">${typeof s==='number'?ar(s):s}</text>`;
@@ -387,7 +392,7 @@ function why(v,u){ // v wanted 3D step, u drawn 2D vector
 const bd=$('board');let sc=null,anim=0;
 const stopAnim=()=>{cancelAnimationFrame(anim);anim=0};
 // sc: {see:[3D pts], under:svg, user:[nodes], draw:bool, onDraw:fn, grid:bool, over:svg}
-function setScene(o){stopAnim();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);bd.style.touchAction=sc.draw?'none':'';
+function setScene(o){stopAnim();end3();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);bd.style.touchAction=sc.draw?'none':'';
   $('comp').style.display=sc.grid?'':'none';$('comp').setAttribute('class',sc.comp||'r');bd.setAttribute('aria-label',sc.draw?'شبكة الرسم: اسحب أو اضغط على نقطة، أو استخدم الأسهم ثم Enter':'رسم توضيحي');draw()}
 function fit(){if(sc.box){const r=$('boardBox').getBoundingClientRect(),a=(r.width||4)/(r.height||3);let[x,y,w,h]=sc.box;if(w/h<a){x-=(h*a-w)/2;w=h*a}else{y-=(w/a-h)/2;h=w/a}return sc.vb={x,y,w,h}}const q=sc.see.map(p=>P(...p));let x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0])),y0=Math.min(...q.map(p=>p[1])),y1=Math.max(...q.map(p=>p[1]));
   const m=sc.pad||[45,76,68];x0-=m[0];x1+=m[0];y0-=m[1];y1+=m[2];
@@ -459,7 +464,7 @@ function fall(p,deg,flip,done){sFall();const v=sc.vb,my=sc,floor=v.y+v.h-20,dir=
 
 /* ---------- screens ---------- */
 const panel=$('panel');
-function open(title,chips=[],cls=''){stopQuiz();scale();$('cub').hidden=true;$('two').hidden=false;for(const k of['start','room','list','map'])$(k).hidden=true;$('play').hidden=false;$('play').className=cls;$('ttl').textContent=title;
+function open(title,chips=[],cls=''){stopQuiz();end3();if(window.World)World.mapOff();scale();$('cub').hidden=true;$('two').hidden=false;for(const k of['start','room','list','map'])$(k).hidden=true;$('play').hidden=false;$('play').className=cls;$('ttl').textContent=title;
   $('chips').replaceChildren(...chips.map(c=>{const b=document.createElement('button');b.textContent=c.n;b.title=c.t;b.setAttribute('aria-label',c.t);b.disabled=!c.open;b.setAttribute('aria-pressed',!!c.on);if(c.done)b.className='done';b.onclick=c.go;return b}))}
 const acts=l=>{const d=document.createElement('div');d.className='acts';l.filter(Boolean).forEach(([t,fn,pri,dis])=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(pri)b.className='pri';b.disabled=!!dis;d.append(b)});return d};
 // who: a character standing in the panel (beside the text on phones)
@@ -536,16 +541,25 @@ function track(i,j){const T=LESSONS[i].tracks[j];
     // the cart rides between the two rails when there are two
     const mid=T.off?px(node(T.off)).map(v=>-v/2):[0,0],line2=u.map(px).map(p=>[p[0]+mid[0],p[1]+mid[1]]);
     ride(line2,d,(p,deg,fl)=>{if(ok){rec(i).t[j]=1;save();sWin();win()}else{tries++;sc.bad=missing?null:k;drawUser();fall(p,deg,fl,()=>lose(k,msg))}})};
+  // a wrong stroke on paper as a 3D step: along its axis, or within the face being drawn
+  const to3=(x,y,pts)=>{const a=axisOf([x,y]);if(a)return a.a==='L'?[a.n*a.s,0,0]:a.a==='W'?[0,a.n*a.s,0]:[0,0,a.n*a.s];return pts.every(p=>p[0]===pts[0][0])?[0,-x,(y+x)/2]:[x,0,(y-x)/2]};
   const lose=(k,msg)=>{const shown=tries>=TRIES&&k<T.s.length;if(shown)ghost(want[k],want[k+1]);
-    fill(`<h2>وقعت العربة!</h2><div class="say bad">${msg}</div><p>${shown?'هذه القطعة الصحيحة بالأخضر. ارسم مثلها وأكمل.':'الركاب بخير على شبكة الأمان. ما قبل الخطأ صحيح وسيبقى كما هو.'}</p>${T.m==='face'?faceHTML(T,base):''}`,[['أصلح السكة',()=>{start(sc.user.slice(0,k+1));if(shown)ghost(want[k],want[k+1])},true]])};
+    fill(`<h2>وقعت العربة!</h2><div class="say bad">${msg}</div><p>${shown?'هذه القطعة الصحيحة بالأخضر. ارسم مثلها وأكمل.':'الركاب بخير على شبكة الأمان. ما قبل الخطأ صحيح وسيبقى كما هو.'}</p>${T.m==='face'?faceHTML(T,base):''}`,[['أصلح السكة',()=>{end3();start(sc.user.slice(0,k+1));if(shown)ghost(want[k],want[k+1])},true],window.World&&World.ok()&&k+sc.user.length>1&&['شاهد الوقعة من العربة',()=>{const p=pathOf(base[0],T.s.slice(0,k)),a=sc.user[k],b=sc.user[k+1];let cut=T.s.slice(0,k).reduce((n,v)=>n+Math.hypot(...v),0);if(b&&k<T.s.length){const v=to3(b[0]-a[0],b[1]-a[1],base);p.push(p[k].map((x,m)=>x+v[m]));cut+=Math.hypot(...v)*.6}show3('in',cut,p)}]])};
   const win=()=>{chips();scale(T.k,T.mm);$('gO').innerHTML='';
-    const pil=T.solid?T.solid():want3.map(p=>{const g=P(p[0],p[1],0);return p[2]>0?line(P(...p),g,'#8d80a0',4)+`<circle cx="${f(g[0])}" cy="${f(g[1])}" r="6" fill="#8d80a0"/>`:''}).join('');
-    sc.under=pil+(T.off?base.slice(0,-1).map((p,n)=>{let s='';for(let t=0;t<4;t++){const a=p.map((v,m)=>v+T.s[n][m]*t/4);s+=line(P(...a),P(...a.map((v,m)=>v+T.off[m])),'#a8794f',4)}return s}).join(''):'')+(T.solid?'':under());
-    fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح: ${ar(T.s.length)} قطع في مكانها${tries?'':' ومن أول محاولة'}.</div><p>${T.solid?'انظر: سكتك رسمت حواف المجسّم. ':''}${j>=MAIN?'هذا هو الشكل كاملاً كما في الكتاب.':j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
+    const pil=T.fig?BOOK[T.fig]():want3.map(p=>{const g=P(p[0],p[1],0);return p[2]>0?line(P(...p),g,'#8d80a0',4)+`<circle cx="${f(g[0])}" cy="${f(g[1])}" r="6" fill="#8d80a0"/>`:''}).join('');
+    sc.under=pil+(T.off?base.slice(0,-1).map((p,n)=>{let s='';for(let t=0;t<4;t++){const a=p.map((v,m)=>v+T.s[n][m]*t/4);s+=line(P(...a),P(...a.map((v,m)=>v+T.off[m])),'#a8794f',4)}return s}).join(''):'')+(T.fig?'':under());
+    fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح: ${ar(T.s.length)} قطع في مكانها${tries?'':' ومن أول محاولة'}.</div><p>${T.fig?'انظر: سكتك رسمت حواف المجسّم. ':''}${j>=MAIN?'هذا هو الشكل كاملاً كما في الكتاب.':j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
      [j>=MAIN?['تمارين الكتاب',()=>castleTrack(i),true]:j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)],j===MAIN-1&&['تمارين الكتاب',()=>castleTrack(i)]],j?'boy':'girl');
     // repaint with room for the whole solid, and keep the cart where it stopped
-    const kids=$('gC').innerHTML;draw();if(T.solid){const b=bd.children[1].getBBox();sc.box=[b.x-40,b.y-64,b.width+80,b.height+94];draw()}$('gC').innerHTML=kids;};
+    const kids=$('gC').innerHTML;draw();if(T.fig){const b=bd.children[1].getBBox();sc.box=[b.x-40,b.y-64,b.width+80,b.height+94];draw()}$('gC').innerHTML=kids;
+    const my=sc;setTimeout(()=>{if(sc===my)show3('out')},still?0:900);};
+  // after a right drawing the figure rises from the paper; after a wrong one the fall can be watched from the cart
+  const show3=(view,cut,pts)=>ride3({fig:FIG[T.fig],size:T.fig?FIG[T.fig].size:null,pts:pts||base,ref:base,closed:shut,shift:T.off&&T.off.map(v=>v/2),gauge:T.off&&Math.hypot(...T.off)/2,view,cut});
   start([want[0]])}
+// the 3D view sits over the drawing board, with its own two buttons
+function ride3(o){if(!window.World||!World.ok())return false;const b=$('boardBox');$('v3').hidden=false;if(!World.ride.start(b,o)){$('v3').hidden=true;return false}
+  const lab=()=>{$('vIn').textContent=World.ride.on.view==='in'?'شاهد من الخارج':'اركب العربة'};lab();$('vIn').onclick=()=>{World.ride.view(World.ride.on.view==='in'?'out':'in');lab()};$('vAgain').onclick=()=>World.ride.again();$('vBack').onclick=end3;return true}
+function end3(){if(window.World)World.ride.stop();$('v3').hidden=true}
 
 /* the test: Sara's clock castle starts as a blueprint. Each right answer reveals one of its five parts in colour and
    fixes one piece of the coaster in front of it; the hand of the big clock is the timer.
@@ -626,7 +640,7 @@ const CASTLE={school:['school',-296],cubes:['cubes-castle',-294],track:['coaster
    Stars per lesson from the best test mark: 1 for passing, 2 from 75%, 3 for a full mark */
 const stars=i=>{const q=rec(i).q;return q>=100?3:q>=75?2:q>PASS?1:0};
 const starRow=n=>`<svg viewBox="0 0 96 32" role="img" aria-label="${ar(n)} من ٣ نجوم">${[2,1,0].map(k=>`<path transform="translate(${k*32+16} 17)" d="M0-14 4.1-4.7 14-4 6.4 2.6 8.8 12.4 0 7-8.8 12.4-6.4 2.6-14-4-4.1-4.7z" fill="${2-k<n?'#ffc400':'#e6dfee'}" stroke="#2b1640" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
-function show(id){stopQuiz();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').style.cssText='';$('cub').removeAttribute('src');for(const k of['start','room','list','map','play'])$(k).hidden=k!==id;scrollTo(0,0)}
+function show(id){stopQuiz();end3();if(window.World)World.mapOff();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').style.cssText='';$('cub').removeAttribute('src');for(const k of['start','room','list','map','play'])$(k).hidden=k!==id;scrollTo(0,0)}
 const starSum=()=>ar(LESSONS.reduce((a,_,i)=>a+stars(i),0))+'/'+ar(LESSONS.length*3);
 function start(){show('start');$('count').textContent=starSum();place()}
 // keep the sign and the buttons in view when a wide screen crops the picture
@@ -655,7 +669,12 @@ function home(){show('map');
    ['track',trackOpen(i,0)?`${ar(T)} من ٢`:'تفتح بعد المكعبات',trackOpen(i,0),()=>castleTrack(i)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   $('park').querySelectorAll('.st').forEach(e=>e.remove());
-  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'')+(o?'':' shut');b.setAttribute('aria-disabled',!o);b.onclick=o?go:()=>{$('next').innerHTML=`<b>${PLACE[n]} مقفلة الآن.</b> ${NEED[n]}`;$('next').scrollIntoView({block:'nearest'})};b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${PLACE[n]}</b><span>${s}</span></span>`;$('park').append(b)});rails()}
+  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'')+(o?'':' shut');b.setAttribute('aria-disabled',!o);b.onclick=o?go:()=>{$('next').innerHTML=`<b>${PLACE[n]} مقفلة الآن.</b> ${NEED[n]}`;$('next').scrollIntoView({block:'nearest'})};b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${PLACE[n]}</b><span>${s}</span></span>`;$('park').append(b)});rails();towers()}
+// the pictures stand on the map until the 3D castles are ready, and stay if the phone cannot draw them
+function towers(){const p=$('park');if($('map').hidden||!window.World)return;const n=['school','cubes','track','test'];
+  p.classList.toggle('d3',!!World.map(p,[...p.querySelectorAll('.st')].map((b,i)=>({el:b.querySelector('svg'),btn:b,n:n[i],shut:b.classList.contains('shut'),now:b.classList.contains('now')}))))}
+{const add=(src,then)=>{const e=document.createElement('script');e.src=src;e.onload=then;document.head.append(e)};
+ const boot=()=>add('three.min.js',()=>add('world.js',()=>{World.onlost=()=>{$('park').classList.remove('d3');end3()};towers()}));document.readyState==='complete'?boot():addEventListener('load',boot)}
 function rails(){const r=$('park').getBoundingClientRect(),q=[...$('park').querySelectorAll('.st')].map(b=>{const s=b.querySelector('svg').getBoundingClientRect();return[s.left-r.left+s.width/2,s.top-r.top+s.height*.9]});if(q.length<4)return;
   const d='M'+q[0]+q.slice(1).map((p,i)=>{const a=q[i],m=(a[0]+p[0])/2;return `C${m} ${a[1]} ${m} ${p[1]} ${p}`}).join('');$('rail').setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
   $('rail').innerHTML=`<path d="${d}" fill="none" stroke="#2b1640" stroke-width="30"/><path d="${d}" fill="none" stroke="#fff" stroke-width="24"/><path d="${d}" fill="none" stroke="#a8794f" stroke-width="24" stroke-dasharray="6 12"/><path d="${d}" fill="none" stroke="#dc1f38" stroke-width="7"/>`}

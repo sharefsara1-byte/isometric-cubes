@@ -19,3 +19,5 @@
 On phones, `projections.html` and `cubes.html` carry one extra style block (marked "Phone layout"). It is the only difference between `projections.html` and the original game. Five quick taps on the city name on the map show the teacher button that opens every stage (same as `#teacher` in the address).
 
 Figures come from the book, redrawn in code: `BOOK` in `index.html` (exercise 2 figures 1, 2, 6, 7, 10; p. 57 step; p. 61 letter; p. 67 slope; p. 75 exercise 1). In each lesson the first two tracks open the test; the rest are optional book exercises. `mm` on a track is the size of one grid step.
+
+- `world.js`: القلاع الأربع 3D والرولر كوستر 3D. `three.min.js`: نسخة مصغّرة من three.js r170 (رخصة MIT) فيها ما نحتاجه فقط، من `three@0.170.0` عبر esbuild. إذا لم يدعم الجهاز 3D تبقى الصور والرسم كما هي.
