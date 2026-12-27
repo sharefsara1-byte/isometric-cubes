@@ -11,12 +11,12 @@
 /* VOICE: a friendly drafting-room teacher, clear and encouraging
    IDEA: a drafting sheet on isometric dot paper; the model and its views sit side by side
    PICTURE: a live isometric cube model whose three faces are colour-coded like its three views
-   COLOUR and TYPE: white sheet, graphite ink; top yellow, front orange, side teal; Cairo + IBM Plex Sans Arabic
+   COLOUR and TYPE: white sheet, graphite ink; top yellow, front orange, side medium blue; Cairo + IBM Plex Sans Arabic
    LAYOUT: modest title, mode tabs, big model, three view cards, then the plan grid of heights */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#11151c);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6476,#9ba5b5);
 --line:light-dark(#d8dde5,#2a323e);--card:light-dark(#f5f7fa,#19202a);--dot:light-dark(#cdd3dc,#2b3441);
---top:#F7E36B;--front:#F29A4A;--side:#68B6E8;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#F7E36B);--accInk:light-dark(#fff,#11151c)}
+--top:#F0E442;--front:#E69F00;--side:#2B8CCB;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#F7E36B);--accInk:light-dark(#fff,#11151c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;
@@ -227,7 +227,7 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
 {
 const N=4,HM=4,C=Math.cos(Math.PI/6);
 const $=s=>document.getElementById(s);
-const COL={top:'#F7E36B',front:'#F29A4A',side:'#68B6E8'};
+const COL={top:'#F0E442',front:'#E69F00',side:'#2B8CCB'};
 const NAMES={front:'المسقط الأمامي',side:'المسقط الجانبي',top:'المسقط العلوي'};
 // rows listed back → front; digits = heights
 const LEVELS=[
@@ -302,7 +302,7 @@ function iso(cv,h,focus){
   const occ=(x,y,z)=>x>=0&&y>=0&&x<N&&y<N&&z<h[y][x];
   const cubes=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++)cubes.push([x,y,z]);
   cubes.sort((a,b)=>(a[0]-a[1]+a[2])-(b[0]-b[1]+b[2])||a[2]-b[2]);
-  const lw=Math.max(2.4,s*.07);
+  const lw=Math.max(3.8,s*.112);
   const PC=['#CC79A7','#009E73','#1b2230'];// along length (x), along depth (y), vertical
   const edgeCol=(a,b)=>a[2]!==b[2]?PC[2]:a[0]!==b[0]?PC[0]:PC[1];
   const face=(pts,fill)=>{if(!parMode)return poly(pts,fill,lw,'#111');poly(pts,'#ffffff',0.01,'#fff');g.lineWidth=lw*1.6;g.lineCap='round';
@@ -498,12 +498,12 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 const U=0.04,m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
 window.isoGLB=async(h,N)=>{
   const sc=new THREE.Scene(),o=m('#c9ced6');
-  const M=[o,m('#68B6E8'),m('#F7E36B'),o,m('#F29A4A'),o];// +x, -x side, +y top, -y, +z front, -z
+  const M=[o,m('#2B8CCB'),m('#F0E442'),o,m('#E69F00'),o];// +x, -x side, +y top, -y, +z front, -z
   const g=new THREE.BoxGeometry(U*.97,U*.97,U*.97),c=(N-1)/2;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++){const b=new THREE.Mesh(g,M);b.position.set(-(x-c)*U,(z+.5)*U,-(y-c)*U);sc.add(b)}
   const plate=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.1,N*U+U*.4),m('#ffffff'));plate.position.y=-U*.05;sc.add(plate);
-  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#F29A4A'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
-  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#68B6E8'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
+  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#E69F00'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
+  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#2B8CCB'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
   const ab=await new GLTFExporter().parseAsync(sc,{binary:true});
   return URL.createObjectURL(new Blob([ab],{type:'model/gltf-binary'}));
 };
