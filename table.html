@@ -130,7 +130,7 @@ function tools(){let s='';const dim=tool==='com'||tool==='rul'?' opacity=".22"':
 const bubble=(p,s)=>`<g transform="translate(${f(Math.max(12,Math.min(SW-12,p[0])))} ${f(-Math.min(SH-8,p[1]+13))})"><rect x="-10" y="-6" width="20" height="11" rx="3" fill="#2b1640"/><text y="2.400" text-anchor="middle" fill="#fff" style="font-size:8px">${s}</text></g>`;
 function draw(){const now=drag&&drag.el,end=!free()&&over&&EX[ex].end;
   $('sheet').innerHTML=`<rect width="${SW}" height="${SH}" y="${-SH}" fill="#fff" stroke="#c9b9a0" stroke-width=".6"/>${[[0,SH],[SW,SH],[0,0],[SW,0]].map(([x,y])=>`<path d="M-6 0L0 -6" transform="translate(${x} ${-y}) rotate(${x?(y?90:180):(y?0:270)})" stroke="#f3e6b0" stroke-width="5" opacity=".9"/>`).join('')}
-   ${end?end.map((v,i)=>poly(v,['#F29A4A','#68B6E8','#F7E36B'][end.length>1?i:2],'#2b1640',1.8)).join(''):''}
+   ${end?end.map((v,i)=>poly(v,['#E69F00','#2B8CCB','#F0E442'][end.length>1?i:2],'#2b1640',1.8)).join(''):''}
    ${els.map(e=>one(e,'#2b1640',e.thin?.55:1.1)).join('')}${ghost?left.map(e=>one(e,'#137a3e',1.5,'stroke-dasharray="3 3"')).join(''):''}
    <g id="tl">${tools()}</g>${pts.map(p=>label(p[1],p[0],'#dc1f38')).join('')}${now?one(now,'#dc1f38',1.5):''}`}
 function size(){const r=$('sheet').getBoundingClientRect();if(!r.width)return;let x=-24,y=-SH-8,w=SW+34,h=SH+22;const a=r.width/r.height;if(w/h<a){x-=(h*a-w)/2;w=h*a}else{y-=(w/a-h)/2;h=w/a}$('sheet').setAttribute('viewBox',[x,y,w,h].map(f).join(' '));size.v={x,y,w,h};S0(r.width/w)}

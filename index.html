@@ -209,7 +209,7 @@ const roof=(l,w,z,a,b,h,[r,s])=>{const k=P(l+a/2,w+b/2,z+h);return poly([P(l,w,z
 const onR=(l,z,a,h,w,c)=>poly([P(l,w,z),P(l+a,w,z),P(l+a,w,z+h),P(l,w,z+h)],c,1.6);
 const onS=(w,z,b,h,l,c)=>poly([P(l,w,z),P(l,w+b,z),P(l,w+b,z+h),P(l,w,z+h)],c,1.6);
 const COL={L:'#cf4300',W:'#0b62a8',Z:'#2b1640',ok:'#137a3e',bad:'#dc1f38'};
-const FACE=['#F7E36B','#F29A4A','#68B6E8'];
+const FACE=['#F0E442','#E69F00','#2B8CCB'];// the approved colours of projections.html
 
 /* ---------- saved progress ----------
    One record per lesson: s school, c cubes, t the two tracks, q best test score in %, seen questions already asked */
@@ -426,7 +426,13 @@ function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson
 
 /* cube building: the original game, in its own file */
 let cubeL=-1;
-function cubes(i){$('cub').title='بناء المكعبات';open(i<0?PLACE[1]:here(1,i));cubeL=i;$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'cubes.html#free':'cubes.html#lesson-'+(i+1);if(i>=0)cubeBtn()}
+// the cubes castle holds the lesson task (cubes.html) and Sara's original game (projections.html), which must stay byte for byte as approved
+function castleCubes(i){list('قلعة المكعبات',`<button class="row"><span><b>مكعّبات المساقط</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button><button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(i+1)}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'تفتح بعد شرح الدرس في المدرسة'}</span></button>`,'مهمة الدرس تفتح السكة. أما مكعّبات المساقط فمفتوحة دائماً.',home);
+  const[a,b]=$('list').querySelectorAll('.row');a.onclick=()=>cubes(-1,i);b.onclick=()=>cubes(i)}
+// the original game needs 780px of height on a wide screen; the castle bar takes some, so show it slightly smaller instead of touching its file
+function fit(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
+addEventListener('resize',fit);
+function cubes(i,from=S.cur){$('cub').title=i<0?'مكعّبات المساقط':'بناء المكعبات';open(i<0?'مكعّبات المساقط':here(1,i));cubeL=i;if(i<0)$('chips').replaceChildren(...acts([['القلعة',()=>castleCubes(from)]]).children);$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'projections.html':'cubes.html#lesson-'+(i+1);fit();if(i>=0)cubeBtn()}
 const cubeBtn=()=>{if(rec(cubeL).c||S.all)$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>track(cubeL,0),true]]).children)};
 addEventListener('message',e=>{if(e.source===$('cub').contentWindow&&e.data&&e.data.isoCubes==='done'&&cubeL>=0){rec(cubeL).c=1;save();sWin();cubeBtn()}});
 
@@ -533,16 +539,16 @@ const castle={
    Stars per lesson from the best test mark: 1 for passing, 2 from 75%, 3 for a full mark */
 const stars=i=>{const q=rec(i).q;return q>=100?3:q>=75?2:q>PASS?1:0};
 const starRow=n=>`<svg viewBox="0 0 96 32" role="img" aria-label="${ar(n)} من ٣ نجوم">${[2,1,0].map(k=>`<path transform="translate(${k*32+16} 17)" d="M0-14 4.1-4.7 14-4 6.4 2.6 8.8 12.4 0 7-8.8 12.4-6.4 2.6-14-4-4.1-4.7z" fill="${2-k<n?'#ffc400':'#e6dfee'}" stroke="#2b1640" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
-function show(id){stopQuiz();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').removeAttribute('src');for(const k of['start','room','list','map','play'])$(k).hidden=k!==id;scrollTo(0,0)}
+function show(id){stopQuiz();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').style.cssText='';$('cub').removeAttribute('src');for(const k of['start','room','list','map','play'])$(k).hidden=k!==id;scrollTo(0,0)}
 const starSum=()=>ar(LESSONS.reduce((a,_,i)=>a+stars(i),0))+'/'+ar(LESSONS.length*3);
 function start(){show('start');$('count').textContent=starSum();place()}
 // keep the sign and the buttons in view when a wide screen crops the picture
 function place(){const h=$('scene').offsetHeight,v=$('start').offsetHeight;if(h)$('scene').style.setProperty('--up',-Math.max(0,Math.min(h-v,h*.018))+'px')}
-function list(title,html,tip){show('list');$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent='البداية';b.onclick=start;$('list').firstChild.append(b)}
+function list(title,html,tip,to){show('list');$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent=to?'الخريطة':'البداية';b.onclick=to?()=>to():start;$('list').firstChild.append(b)}
 function games(){const i=lessonOpen(S.cur)?S.cur:0,G=[
   ['الرولر كوستر',trackOpen(i,0)?'ارسم السكة وأوصل الركاب':'يفتح بعد شرح الدرس وبناء المكعبات',trackOpen(i,0),()=>track(i,0)],
   ['بناء المكعبات',cubesOpen(i)?'ابنِ مجسّمي الدرس من الرسم':'يفتح بعد شرح الدرس في المدرسة',cubesOpen(i),()=>cubes(i)],
-  ['المساقط والرسم الحر والدائرة','العب بالمكعبات كما تريد',true,()=>cubes(-1)],
+  ['مكعّبات المساقط','١٠ مستويات، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية',true,()=>cubes(-1)],
   ['الاختبار',testOpen(i)?'أسئلة ضد الوقت':'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   list('الألعاب',G.map(([t,d,o])=>`<button class="row" ${o?'':'disabled'}><span><b>${t}</b>${d}</span></button>`).join(''),`الألعاب المفتوحة هي ألعاب الدرس ${ar(i+1)}: ${LESSONS[i].t}.`);
   $('list').querySelectorAll('.row').forEach((b,k)=>b.onclick=G[k][3])}
@@ -555,7 +561,7 @@ function home(){show('map');
   $('lname').innerHTML=`<b>${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
   const now=!r.s?0:!r.c?1:T<2?2:3;
   const L=[['school',r.s?'أنهيت الشرح':'ابدأ من هنا',true,()=>classroom(i)],
-   ['cubes',cubesOpen(i)?(r.c?'أنهيت البناء':'ابنِ مجسّمين'):'تفتح بعد الشرح',cubesOpen(i),()=>cubes(i)],
+   ['cubes',cubesOpen(i)?(r.c?'أنهيت البناء':'مكعّبات المساقط ومهمة الدرس'):'مكعّبات المساقط مفتوحة',true,()=>castleCubes(i)],
    ['track',trackOpen(i,0)?`${ar(T)} من ٢`:'تفتح بعد المكعبات',trackOpen(i,0),()=>track(i,r.t[0]&&!r.t[1]?1:0)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   $('park').querySelectorAll('.st').forEach(e=>e.remove());
