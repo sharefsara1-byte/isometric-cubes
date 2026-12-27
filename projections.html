@@ -383,7 +383,7 @@ function newQ(){
     if(seen.has(sg)||(pass===0&&opts.length&&shapes.has(sil(c))))continue;seen.add(sg);shapes.add(sil(c));opts.push({c,ok:opts.length===0})}
   opts.sort(()=>Math.random()-.5);
   $('qTitle').textContent=`أيّ رسم هو ${NAMES[k]}؟`;
-  $('qSub').textContent={front:'قف مكان السهم «انظر من هنا» وتخيّل ما تراه: الطول والارتفاع فقط.',side:'قف مكان السهم «انظر من هنا» (من اليمين): ترى العرض والارتفاع، والجهة الأمامية على يسار الرسم.',top:'انظر من الأعلى كما يشير السهم: ترى الطول والعرض، والجهة الأمامية في أسفل الرسم.'}[k];
+  $('qSub').textContent={front:'قف مكان السهم «انظر من هنا» وتخيّل ما تراه: الطول والارتفاع فقط.',side:'قف مكان السهم «انظر من هنا» (من اليسار): ترى العرض والارتفاع، والجهة الأمامية على يمين الرسم.',top:'انظر من الأعلى كما يشير السهم: ترى الطول والعرض، والجهة الأمامية في أسفل الرسم.'}[k];
   $('opts').innerHTML=opts.map((o,i)=>`<button data-ok="${o.ok}" aria-label="الخيار ${'أبجد'[i]}"><b>${'أبجد'[i]}</b><i class="mk"></i>${viewSVG(o.c,COL[k])}</button>`).join('');
   $('pmsg').className='msg';$('pmsg').textContent='اختر إجابة.';draw();
 }

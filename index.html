@@ -67,6 +67,13 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 .row b{font:400 26px/1.3 Lalezar,sans-serif;display:block}.row span{font-weight:600;font-size:17px;line-height:1.45}
 .row svg{width:clamp(96px,16vw,150px);height:auto}
 #list .tip{margin-top:16px;font-weight:600}
+/* cubes castle: Sara's picture fills the screen, the two doors stand at its foot */
+#list.city{min-height:100dvh;display:flex;flex-direction:column;background:#17324f url(art/cubes-city.webp) 50% 30%/cover;padding-bottom:clamp(12px,3vh,28px)}
+#list.city header{margin-bottom:auto}.city h1{color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+.city .row{box-shadow:0 4px 0 var(--ink)}.city .row:disabled{opacity:1;background:#d9d3e2}.city .row:first-child{background:var(--sun)}
+#list.city .tip{margin-top:10px;background:var(--ink);color:#fff;border-radius:8px;padding:5px 14px;align-self:center;text-align:center}
+@media(min-width:700px){.city .rows{grid-template-columns:1fr 1fr}}
+@media(max-height:480px){.city .row{padding:6px 14px}.city .row b{font-size:21px}.city .row span{font-size:15px}#list.city .tip{margin-top:6px;font-size:15px}}
 
 /* map */
 #map{flex:1;display:flex;flex-direction:column;position:relative;isolation:isolate}
@@ -152,7 +159,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  #panel h2{font-size:24px}#panel p{line-height:1.45}
 }
 @media(max-height:480px) and (min-aspect-ratio:1/1){#bar{padding:3px 10px}#panel{padding:8px 12px;gap:7px}#panel h2{font-size:22px}#panel p,.steps{font-size:16px;line-height:1.4}#panel .who{display:none}.steps li{padding:1px 8px}#two{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)}
- .st svg{max-height:34vh}.st:nth-of-type(n){transform:none}#map header{padding-top:8px}#map h1{font-size:28px}#less{margin:4px 0}#map footer{padding-block:4px}.face svg{height:32vh}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:80px}}
+ .st svg{max-height:31vh}#park{align-items:end;padding-bottom:6px}.st:nth-of-type(n){transform:none}#map header{padding-top:8px}#map h1{font-size:28px}#less{margin:4px 0}#map footer{padding-block:4px}.face svg{height:32vh}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:80px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -363,7 +370,7 @@ bd.addEventListener('keydown',e=>{if(!sc||!sc.draw)return;const k={ArrowUp:[0,2]
 // characters drawn by Sara, cut out and stored in art/
 const pic=(n,x,y,w,h)=>`<image href="art/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const KIDS=['boy','girl'];
-['school','boy','girl','boy-bust','girl-bust','teacher-m','teacher-f','classroom'].forEach(n=>{new Image().src=`art/${n}.webp`});
+['school','cubes-castle','cubes-city','boy','girl','boy-bust','girl-bust','teacher-m','teacher-f','classroom'].forEach(n=>{new Image().src=`art/${n}.webp`});
 const cart=kids=>`${kids?pic('girl-bust',-38,-74,45,50)+pic('boy-bust',-3,-74,40,50):''}<path d="M-36 -27H31Q43 -24 41 -9H-36Z" fill="#dc1f38" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M-36 -18H40" stroke="#ffd43b" stroke-width="4"/><circle cx="-22" cy="-6" r="7" fill="#2b1640"/><circle cx="22" cy="-6" r="7" fill="#2b1640"/><circle cx="-22" cy="-6" r="2.5" fill="#fff"/><circle cx="22" cy="-6" r="2.5" fill="#fff"/>`;
 const CS=.8;
 // images are placed once and only moved afterwards, so they never flicker
@@ -428,7 +435,7 @@ function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson
 let cubeL=-1;
 // the cubes castle holds the lesson task (cubes.html) and Sara's original game (projections.html), which must stay byte for byte as approved
 function castleCubes(i){list('قلعة المكعبات',`<button class="row"><span><b>مكعّبات المساقط</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button><button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(i+1)}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'تفتح بعد شرح الدرس في المدرسة'}</span></button>`,'مهمة الدرس تفتح السكة. أما مكعّبات المساقط فمفتوحة دائماً.',home);
-  const[a,b]=$('list').querySelectorAll('.row');a.onclick=()=>cubes(-1,i);b.onclick=()=>cubes(i)}
+  $('list').className='city';const[a,b]=$('list').querySelectorAll('.row');a.onclick=()=>cubes(-1,i);b.onclick=()=>cubes(i)}
 // the original game needs 780px of height on a wide screen; the castle bar takes some, so show it slightly smaller instead of touching its file
 function fitCub(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
 addEventListener('resize',fitCub);
@@ -534,7 +541,7 @@ const castle={
  school:()=>land('#63bd68')+pic('school',-152,-282,304,304),
  track:()=>land('#63bd68')+four('',2.4,['#ffb3a0','#f2745c','#c94a3a'],['#0b62a8','#084a80'],box(.5,.5,0,3,3,1.6,['#ffd0c2','#f58f7a','#d65e4c'])+onR(1.7,0,.8,1.1,.5,'#2b1640'))+pline([[-.6,-.6,.3],[1.2,-.6,.3],[2.2,-.6,1.9],[3.2,-.6,.8],[4.6,-.6,1.4]].map(p=>P(...p)),'#fff',10)+pline([[-.6,-.6,.3],[1.2,-.6,.3],[2.2,-.6,1.9],[3.2,-.6,.8],[4.6,-.6,1.4]].map(p=>P(...p)),COL.Z,5)+`<g transform="translate(${P(.4,-.6,.3).map(f)}) rotate(-30) scale(.62)">${cart(true)}</g>`,
  test:()=>land('#b9a3d6')+four('',2.8,['#a98bd0','#8660b8','#5f3f8c'],['#dc1f38','#a81229'],box(.5,.5,0,3,3,1.8,['#c3abe2','#9a78c8','#7350a0'])+onR(1.7,0,.8,1.2,.5,'#2b1640'))+`<g transform="translate(${P(2,2,2.3).map(f)}) translate(-38 -62) scale(1.6)">${siren(true).replace(/<\/?svg[^>]*>/g,'')}</g>`,
- cubes:()=>land('#63bd68')+[[2,2,0],[2,2,1],[2,2,2],[1,2,0],[1,2,1],[2,1,0],[2,1,1],[0,2,0],[1,1,0],[2,0,0],[1,0,0],[0,1,0]].sort((a,b)=>(b[0]+b[1]-b[2])-(a[0]+a[1]-a[2])||a[2]-b[2]).map(([l,w,z])=>box(l*1.15+.25,w*1.15+.25,z*1.15,1.15,1.15,1.15,FACE,2.5)).join('')};
+ cubes:()=>land('#63bd68')+pic('cubes-castle',-124,-280,248,302)};
 /* ---------- start screen, games, rewards ----------
    Stars per lesson from the best test mark: 1 for passing, 2 from 75%, 3 for a full mark */
 const stars=i=>{const q=rec(i).q;return q>=100?3:q>=75?2:q>PASS?1:0};
@@ -544,7 +551,7 @@ const starSum=()=>ar(LESSONS.reduce((a,_,i)=>a+stars(i),0))+'/'+ar(LESSONS.lengt
 function start(){show('start');$('count').textContent=starSum();place()}
 // keep the sign and the buttons in view when a wide screen crops the picture
 function place(){const h=$('scene').offsetHeight,v=$('start').offsetHeight;if(h)$('scene').style.setProperty('--up',-Math.max(0,Math.min(h-v,h*.018))+'px')}
-function list(title,html,tip,to){show('list');$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent=to?'الخريطة':'البداية';b.onclick=to?()=>to():start;$('list').firstChild.append(b)}
+function list(title,html,tip,to){show('list');$('list').className='';$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent=to?'الخريطة':'البداية';b.onclick=to?()=>to():start;$('list').firstChild.append(b)}
 function games(){const i=lessonOpen(S.cur)?S.cur:0,G=[
   ['الرولر كوستر',trackOpen(i,0)?'ارسم السكة وأوصل الركاب':'يفتح بعد شرح الدرس وبناء المكعبات',trackOpen(i,0),()=>track(i,0)],
   ['بناء المكعبات',cubesOpen(i)?'ابنِ مجسّمي الدرس من الرسم':'يفتح بعد شرح الدرس في المدرسة',cubesOpen(i),()=>cubes(i)],
@@ -561,7 +568,7 @@ function home(){show('map');
   $('lname').innerHTML=`<b>${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
   const now=!r.s?0:!r.c?1:T<2?2:3;
   const L=[['school',r.s?'أنهيت الشرح':'ابدأ من هنا',true,()=>classroom(i)],
-   ['cubes',cubesOpen(i)?(r.c?'أنهيت البناء':'مكعّبات المساقط ومهمة الدرس'):'مكعّبات المساقط مفتوحة',true,()=>castleCubes(i)],
+   ['cubes',cubesOpen(i)?(r.c?'أنهيت البناء':'اللعبة ومهمة الدرس'):'اللعبة مفتوحة',true,()=>castleCubes(i)],
    ['track',trackOpen(i,0)?`${ar(T)} من ٢`:'تفتح بعد المكعبات',trackOpen(i,0),()=>track(i,r.t[0]&&!r.t[1]?1:0)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   $('park').querySelectorAll('.st').forEach(e=>e.remove());
