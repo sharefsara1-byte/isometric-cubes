@@ -85,7 +85,17 @@ const EX=[
   {x:'افتح <b>الفرجار ٣٠</b>، وهو طول ضلع السداسي. ضع الإبرة على م، ثم اسحب القلم الأحمر <b>دورة كاملة</b>.',need:['com'],go:[A(hexa.m,30,0,360)],tip:'اضبط الفتحة على ٣٠ والإبرة على م، ثم اسحب طرف القلم حول الإبرة دورة كاملة.',show:[['أ',hexa.a],['د',hexa.d]]},
   {x:'بنفس الفتحة: ضع الإبرة على <b>أ</b> وارسم قوساً يقطع الدائرة من الجهتين، ثم كرّر من <b>د</b>.',need:['com'],go:[A(hexa.a,30,30,150),A(hexa.d,30,210,330)],tip:'لا تغيّر الفتحة. حرّك الإبرة إلى النقطة، ثم اسحب حتى يقطع القوس الدائرة مرتين.',show:[['ب',hexa.b],['ج',hexa.j],['هـ',hexa.h],['و',hexa.w]]},
   {x:'صِل النقاط الست على الترتيب: أ ب ج د هـ و. ضلعان رأسيان، وأربعة أضلاع تميل <b>٣٠°</b>.',need:['t','s30','pen'],go:[L(hexa.a,hexa.b),L(hexa.b,hexa.j),L(hexa.j,hexa.d),L(hexa.d,hexa.h),L(hexa.h,hexa.w),L(hexa.w,hexa.a)],tip:'حرّك مسطرة T إلى إحدى نقطتي الضلع، ثم المثلث فوقها.'}],
-  end:[[hexa.a,hexa.b,hexa.j,hexa.d,hexa.h,hexa.w]]}];
+  end:[[hexa.a,hexa.b,hexa.j,hexa.d,hexa.h,hexa.w]]},
+ {t:'المثلث المتساوي الأضلاع',pts:[['أ',[70,30]],['ب',[130,30]]],steps:[
+  {x:'ارسم القاعدة <b>أ ب</b> بمسطرة T. طولها <b>٦٠</b>.',need:['t','pen'],go:[L([70,30],[130,30])],tip:'حرّك مسطرة T حتى تمر حافتها العليا بالنقطتين.'},
+  {x:'افتح <b>الفرجار ٦٠</b>. ضع الإبرة على أ وارسم قوساً في الأعلى، ثم كرّر من ب <b>بنفس الفتحة</b>.',need:['com'],go:[A([70,30],60,45,75),A([130,30],60,105,135)],tip:'اضبط الفتحة على ٦٠، وانقل الإبرة إلى النقطة، ثم اسحب فوق منتصف القاعدة.',show:[['ج',add([70,30],60,60)]]},
+  {x:'القوسان التقيا في ج. صِل <b>أ ج</b> و<b>ب ج</b>. ميلهما <b>٦٠°</b>.',need:['t','s30','pen'],go:[L([70,30],add([70,30],60,60)),L([130,30],add([70,30],60,60))],tip:'أوقف مثلث ٣٠/٦٠ على ضلعه القصير (دوّر)، فتصير حافته المائلة ٦٠°. اقلبه للضلع الثاني.'}],
+  end:[[[70,30],[130,30],add([70,30],60,60)]]},
+ {t:'تنصيف زاوية',pts:[['ب',[50,30]],['أ',[140,30]],['ج',add([50,30],90,60)]],steps:[
+  {x:'ارسم ضلعي الزاوية: <b>ب أ</b> أفقي بمسطرة T، و<b>ب ج</b> بميل <b>٦٠°</b> بالمثلث.',need:['t','s30','pen'],go:[L([50,30],[140,30]),L([50,30],add([50,30],90,60))],tip:'أوقف مثلث ٣٠/٦٠ على ضلعه القصير (دوّر) لتحصل على ٦٠°.'},
+  {x:'افتح <b>الفرجار ٤٠</b> وضع الإبرة على رأس الزاوية ب، وارسم قوساً يقطع الضلعين.',need:['com'],go:[A([50,30],40,0,60)],tip:'اضبط الفتحة على ٤٠ والإبرة على ب.',show:[['س',[90,30]],['ص',add([50,30],40,60)]]},
+  {x:'بنفس الفتحة ارسم قوساً من <b>س</b> وقوساً من <b>ص</b> داخل الزاوية حتى يلتقيا.',need:['com'],go:[A([90,30],40,50,70),A(add([50,30],40,60),40,-10,10)],tip:'لا تغيّر الفتحة. اسحب القوس حتى يمر فوق القوس الآخر.',show:[['هـ',add([90,30],40,60)]]},
+  {x:'صِل <b>ب</b> مع <b>هـ</b>. الخط يقسم الزاوية إلى نصفين، كل واحد <b>٣٠°</b>.',need:['t','s30','pen'],go:[L([50,30],add([90,30],40,60))],tip:'ضع المثلث على ضلعه الطويل، فميل حافته ٣٠°.'}]}];
 
 /* ---------- state ---------- */
 const KEY='iso-table-1';let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -155,7 +165,7 @@ S.addEventListener('pointermove',e=>{if(!drag)return;const p=at(e);
   else if(tool==='rul'){let d=dist(RU.p,p),a=Math.atan2(p[1]-RU.p[1],p[0]-RU.p[0])/R,b=9;for(const o of els)if(o.k==='L')for(const[u,v]of[[o.p,o.q],[o.q,o.p]])if(dist(u,RU.p)<1||onLine(RU.p,o)){const t=Math.atan2(v[1]-u[1],v[0]-u[0])/R,k=Math.abs((a-t+540)%360-180);if(k<b){b=k;drag.on=t}}
     if(b<9)a=drag.on;RU.q=add(RU.p,Math.min(100,Math.round(d/5)*5),a)}
   else if(drag.m)K.c=nearPt(p,6)||p;
-  else{let a=Math.atan2(p[1]-K.c[1],p[0]-K.c[0])/R,k=(a-K.a+540)%360-180;drag.t+=k;K.a=a;let w=drag.t-drag.s;if(Math.abs(w)>350)w=Math.sign(w)*360;drag.el.b=drag.s+w}
+  else{let a=Math.atan2(p[1]-K.c[1],p[0]-K.c[0])/R,k=(a-K.a+540)%360-180;drag.t+=k;K.a=a;let w=drag.t-drag.s;if(Math.abs(w)>350)w=Math.sign(w)*360;drag.lo=Math.min(drag.lo||0,w);drag.hi=Math.max(drag.hi||0,w);if(drag.hi-drag.lo>360)drag.lo=w>0?0:-360,drag.hi=drag.lo+360;drag.el.a=drag.s+drag.lo;drag.el.b=drag.s+drag.hi} // the pencil marks everything it passed over, also when the hand goes back
   draw()});
 const onLine=(p,o)=>{const l=dist(o.p,o.q);return l&&Math.abs((o.q[0]-o.p[0])*(p[1]-o.p[1])-(o.q[1]-o.p[1])*(p[0]-o.p[0]))/l<.7&&dist(p,o.p)<=l+1&&dist(p,o.q)<=l+1};
 const up=()=>{if(!drag)return;const d=drag;drag=null;let e=d.el;
@@ -221,7 +231,7 @@ function ctl(){const c=$('ctl');c.replaceChildren();const s=document.createEleme
   else s.textContent='ضع القلم على حافة أداة واسحب.'}
 function load(i){ex=i;st=0;els=[];bad=0;ghost=false;over=false;T.on=RU.on=K.on=false;Q.on=0;Q.m=1;Q.up=0;Q.x=120;T.y=60;K.r=20;K.a=0;K.c=[60,60];tool='';pts=free()?[]:[...EX[i].pts];left=free()?[]:[...EX[i].steps[0].go];say('');board();draw()}
 new ResizeObserver(()=>{size();draw()}).observe(S);
-size();load(Math.max(0,Math.min(3,(+(location.hash.match(/^#ex-(\d)$/)||[])[1]||1)-1)));
+size();load(Math.max(0,Math.min(EX.length,(+(location.hash.match(/^#ex-(\d)$/)||[])[1]||1)-1)));
 }
 </script>
 </body>

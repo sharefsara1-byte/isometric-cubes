@@ -11,7 +11,7 @@
 - `art/`: رسومات Sara (المدرسة، المعلمة والأستاذ، الطالب والطالبة) بعد إزالة الخلفية.
 
 ## طاولة الرسم
-`table.html`: طاولة رسم داخل الصف (مسطرة T، مثلثا ٣٠/٦٠ و٤٥، مسطرة قياس، فرجار، قلم) مع ثلاثة تمارين خطوة بخطوة ورسم حر. لإضافة تمرين عدّل المصفوفة `EX`.
+`table.html`: طاولة رسم داخل الصف (مسطرة T، مثلثا ٣٠/٦٠ و٤٥، مسطرة قياس، فرجار، قلم) مع خمسة تمارين خطوة بخطوة ورسم حر. لإضافة تمرين عدّل المصفوفة `EX`.
 
 ## القلاع
 صور القلاع الأربع من رسم سارة، في `art/`: نسخة مقصوصة للخريطة (`school`، `cubes-castle`، `coaster-castle`، `clock-castle`) ونسخة كاملة لشاشة الدخول (`cubes-park`، `coaster-park`، `clock-park`). قلعة الاختبار تبدأ من `clock-plan` (مخطط أبيض) ثم يظهر كل جزء من `clock-castle` حسب حدوده في `PARTS` داخل `index.html`. لتبديل صورة الساعة يجب ضبط `PARTS` ومركز الساعة `CK`.
@@ -21,3 +21,7 @@ On phones, `projections.html` and `cubes.html` carry one extra style block (mark
 Figures come from the book, redrawn in code: `BOOK` in `index.html` (exercise 2 figures 1, 2, 6, 7, 10; p. 57 step; p. 61 letter; p. 67 slope; p. 75 exercise 1). In each lesson the first two tracks open the test; the rest are optional book exercises. `mm` on a track is the size of one grid step.
 
 - `world.js`: القلاع الأربع 3D والرولر كوستر 3D. `three.min.js`: نسخة مصغّرة من three.js r170 (رخصة MIT) فيها ما نحتاجه فقط، من `three@0.170.0` عبر esbuild. إذا لم يدعم الجهاز 3D تبقى الصور والرسم كما هي.
+
+## المدينتان
+- `unit1.js`: مدينة الوحدة الأولى (2D، ص ٥–٥٠): ستة دروس، ولكل درس شرح (`steps`) ومهمتان في ورشة الرسم (`shop`) وسكك (`tracks`) وأسئلة (`quiz`). الأطوال فيه بالملم على ورقة مسطحة، وكل نقطة `[x,z]`. `snap` هي الخطوط التي يقف عليها القلم.
+- الوحدة الثانية (3D) دروسها في `LESSONS` داخل `index.html`. دروس الوحدة الأولى تُضاف بعدها في المصفوفة نفسها حتى يبقى تقدّم الطلاب المحفوظ صحيحاً. كل مدينة تفتح من درسها الأول.

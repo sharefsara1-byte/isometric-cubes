@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>عالم التعلم</title>
-<meta name="claude:search" content="لعبة تعليمية عربية للرسم الصناعي على شكل مدينة ملاهٍ. لكل درس أربع محطات: المدرسة للشرح، وبناء المكعبات، ورولر كوستر يرسم الطالب سكته على شبكة أيزومترية فتسير العربة أو تقع عند مكان الخطأ، ثم الاختبار بمؤقت ومنبه خطر. النجاح بأكثر من ٥٠٪ يفتح الدرس التالي. Isometric drawing roller coaster game with lessons, cube building and a timed quiz.">
+<meta name="claude:search" content="لعبة تعليمية عربية لمنهاج الرسم الصناعي: مدينتان. الأولى رسم ثنائي الأبعاد (الأدوات، المقياس، الخطوط، الأبعاد، العمليات الهندسية، اليد الحرة) والثانية منظور أيزومتري 3D. لكل درس مدرسة ومهمة ورولر كوستر واختبار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +64,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 #list header{display:flex;align-items:center;gap:14px;margin-bottom:16px}#list h1{font-size:clamp(32px,5vw,52px);flex:1}
 .rows{display:grid;gap:12px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:var(--paper);border:2.5px solid var(--ink);border-radius:12px;padding:12px 18px;text-align:start;width:100%}
+.tgt{cursor:pointer}.tgt:focus-visible{outline:none}.tgt:focus-visible circle{stroke:#cf4300;stroke-width:7}.opts button[aria-pressed=true]{background:var(--sun);border-width:4px}
 .row b{font:400 26px/1.3 Lalezar,sans-serif;display:block}.row span{font-weight:600;font-size:17px;line-height:1.45}
 .row svg{width:clamp(96px,16vw,150px);height:auto}
 #list .tip{margin-top:16px;font-weight:600}
@@ -92,6 +93,10 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 .sign b{display:block;font:400 clamp(20px,2vw,28px)/1.25 Lalezar,sans-serif}
 .sign span{font-size:16px;font-weight:600;line-height:1.35;display:block}
 .st.now .sign{background:var(--sun)}
+#city{display:flex;gap:8px;margin-top:8px}#city button{flex:1;max-width:260px;padding:6px 10px}#city button[aria-pressed=true]{background:var(--red);color:#fff}
+/* the unit 1 city stands on a drawing sheet: squared paper with its frame */
+#map.paper{background:#eef7fb linear-gradient(#cfe6f0 1.5px,transparent 1.5px) 0 0/26px 26px;background-image:linear-gradient(#cfe6f0 1.5px,transparent 1.5px),linear-gradient(90deg,#cfe6f0 1.5px,transparent 1.5px)}
+#map.paper::before{content:"";position:absolute;inset:8px 8px 0;border:4px solid var(--ink);border-bottom:0;pointer-events:none;z-index:-2}
 #map footer{background:var(--grass);padding:10px clamp(16px,4vw,56px) 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:2.5px solid var(--ink)}
 #map footer p{flex:1 1 280px;font-size:16px;font-weight:600}
 #map footer button{font-size:16px;min-height:44px}
@@ -166,8 +171,9 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  .steps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));font-size:17px;gap:4px}.steps li{padding:3px 8px;gap:6px;line-height:1.35}.steps svg{width:24px;height:24px}
  #panel h2{font-size:24px}#panel p{line-height:1.45}
 }
-@media(max-height:480px) and (min-aspect-ratio:1/1){#bar{padding:3px 10px}#panel{padding:8px 12px;gap:7px}#panel h2{font-size:22px}#panel p,.steps{font-size:16px;line-height:1.4}#panel .who{display:none}.steps li{padding:1px 8px}#two{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)}
- .st svg{max-height:31vh}#park{align-items:end;padding-bottom:6px}.st:nth-of-type(n){transform:none}#map header{padding-top:8px}#map h1{font-size:28px}#less{margin:4px 0}#map footer{padding-block:4px}.face svg{height:32vh}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:80px}.fig.solid{height:104px}}
+@media(max-height:660px) and (max-aspect-ratio:1/1){.face svg{height:16vh!important}.opts{gap:5px}.opts button{min-height:42px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#timer{height:14px}#panel{gap:5px!important}#city button{min-height:36px;padding:2px 10px}#bar{padding:3px 10px}#panel{padding:8px 12px;gap:7px}#panel h2{font-size:22px}#panel p,.steps{font-size:16px;line-height:1.4}#panel .who{display:none}.steps li{padding:1px 8px}#two{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)}
+ .st svg{max-height:31vh}#park{align-items:end;padding-bottom:6px}.st:nth-of-type(n){transform:none}#map header{padding-top:8px}#map h1{font-size:28px}#less{margin:4px 0}#map footer{padding-block:4px}.face svg{height:32vh}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:80px}.fig.solid{height:78px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -180,7 +186,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
   <button id="cGo" class="pri">ابدأ الشرح</button><button id="cTab">طاولة الرسم</button><p id="cCount"></p></div><button id="cMap">الخريطة</button></section>
  <section id="list" hidden></section>
  <section id="map" hidden>
-  <header><h1>مدينة الرسم الصناعي</h1><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p><p id="next" role="status"></p></header>
+  <header><h1>مدينة الرسم الصناعي</h1><div id="city" role="group" aria-label="الوحدات"></div><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p><p id="next" role="status"></p></header>
   <div id="park"><svg id="rail" aria-hidden="true"></svg></div>
   <footer><p id="rule">تنجح في الاختبار بأكثر من ٥٠٪، فيفتح الدرس التالي. اسحب أي قلعة بإصبعك لتلفّها.</p>
    <button id="all" hidden>للمعلّم: افتح كل المراحل</button><button id="toStart">البداية</button><button id="reset">ابدأ من جديد</button></footer>
@@ -194,6 +200,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
   <iframe id="cub" title="بناء المكعبات" allow="xr-spatial-tracking; camera; fullscreen" hidden></iframe>
  </section>
 </div>
+<script src="unit1.js"></script>
 <script>
 {
 'use strict';
@@ -201,8 +208,10 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 const $=id=>document.getElementById(id);
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 let mm=0; // millimetres per grid step in figures taken from the book, 0 when we only count steps
-const amount=n=>mm?ar(n*mm)+' ملم':ar(n);
-const units=n=>mm?amount(n):n===1?'وحدة واحدة':n===2?'وحدتان':ar(n)+' وحدات';
+// flat paper (unit 1): lengths are in mm, or in what unit says; x and z are the lines the pencil snaps to, a step or a list
+let flat=null;
+const amount=n=>flat?ar(+n.toFixed(1))+' '+flat.unit:mm?ar(n*mm)+' ملم':ar(n);
+const units=n=>mm||flat?amount(n):n===1?'وحدة واحدة':n===2?'وحدتان':ar(n)+' وحدات';
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -211,8 +220,12 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
    On paper every grid node is an integer pair (x,y): x=l-w, y=l+w+2z, and x+y is always even. */
 let U=40,CX=U*Math.sqrt(3)/2,CY=U/2;
 // k shrinks the grid for book figures measured in 5 or 7 mm steps, so lines and the cart keep their size
-const scale=(k=1,m=0)=>{U=40*k;CX=U*Math.sqrt(3)/2;CY=U/2;mm=m};
-const node=p=>[p[0]-p[1],p[0]+p[1]+2*p[2]];
+let now=[1,0,null];
+const scale=(k=1,m=0,fl=null)=>{now=[k,m,fl];flat=fl&&{unit:'ملم',x:10,z:10,...fl};U=40*k;CX=U*Math.sqrt(3)/2;CY=U/2;mm=m;if(flat)CX=CY=k};
+// draw something at another flat scale and come back
+const scaled=(k,fn)=>{const o=now;scale(k,0,{});try{return fn()}finally{scale(...o)}};
+const snap=(v,s)=>typeof s==='number'?Math.round(v/s)*s:s.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
+const node=p=>flat?[p[0],p[2]]:[p[0]-p[1],p[0]+p[1]+2*p[2]];
 const px=n=>[n[0]*CX,-n[1]*CY];
 const P=(l,w,z)=>px(node([l,w,z]));
 const pathOf=(start,steps)=>steps.reduce((a,s)=>{const q=a[a.length-1];a.push(q.map((v,i)=>v+s[i]));return a},[start]);
@@ -226,18 +239,18 @@ const arrow=(a,b,c,w=5)=>{const t=Math.atan2(b[1]-a[1],b[0]-a[0]),h=w*2.8,q=k=>[
 const box=(l,w,z,a,b,h,[t,r,s],sw)=>poly([P(l,w,z),P(l+a,w,z),P(l+a,w,z+h),P(l,w,z+h)],r,sw)+poly([P(l,w,z),P(l,w+b,z),P(l,w+b,z+h),P(l,w,z+h)],s,sw)+poly([P(l,w,z+h),P(l+a,w,z+h),P(l+a,w+b,z+h),P(l,w+b,z+h)],t,sw);
 const onS=(w,z,b,h,l,c)=>poly([P(l,w,z),P(l,w+b,z),P(l,w+b,z+h),P(l,w,z+h)],c,1.6);
 const pic=(n,x,y,w,h)=>`<image href="art/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-const COL={L:'#cf4300',W:'#0b62a8',Z:'#2b1640',ok:'#137a3e',bad:'#dc1f38'};
+const COL={L:'#cf4300',W:'#0b62a8',H:'#cf4300',V:'#0b62a8',Z:'#2b1640',ok:'#137a3e',bad:'#dc1f38'};
 const FACE=['#F0E442','#E69F00','#2B8CCB'];// the approved colours of projections.html
 
 /* ---------- saved progress ----------
    One record per lesson: s school, c cubes, t the two tracks, q best test score in %, seen questions already asked */
 const KEY='iso-park-2',PASS=50;
-const fresh=()=>({cur:0,L:[],all:false,sound:true,pace:25});
+const fresh=()=>({cur:3,L:[],all:false,sound:true,pace:25});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const rec=i=>S.L[i]=S.L[i]||{s:0,c:0,t:[0,0],q:0,seen:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const lessonOpen=i=>S.all||i===0||rec(i-1).q>PASS;
+const lessonOpen=i=>S.all||no(i)===1||rec(i-1).q>PASS; // each city opens from its first lesson
 const cubesOpen=i=>S.all||!!rec(i).s;
 const trackOpen=(i,k)=>S.all||(!!rec(i).c&&(k===0||!!rec(i).t[0]));
 const MAIN=2,mainDone=i=>rec(i).t.slice(0,MAIN);
@@ -338,6 +351,12 @@ const LESSONS=[
    {q:'نهاية خط مائل على بُعد ٣ على الطول و٢ إلى الأعلى. كيف نصل إليها؟',o:['نمشي على المحاور','نستخدم المنقلة','نرسم دائرة','نقدّرها بالنظر'],h:'العددان ٣ و٢ على أي خطوط يُقاسان؟',w:'نمشي ٣ على محور الطول ثم ٢ رأسياً، فنصل إلى النهاية.'},
    {q:'كم مجموعة من الخطوط المتوازية للمحاور في المنظور الأيزومتري؟',o:['ثلاث','اثنتان','أربع','واحدة'],h:'عدد المحاور نفسه.',w:'الطول والعرض والارتفاع، وكل خط غيرها مائل.'}]}];
 
+/* Two cities. Unit 2 was built first and its progress is saved under lessons 0 to 2, so unit 1 comes after it in the list. */
+const FLAT=UNIT1({COL,ar,px:n=>px(n),line,pline,poly,text,arrow,num:(p,s)=>num(p,s),scale,scaled});
+const CITY=[{t:'الوحدة الأولى: 2D',h:'مدينة الرسم على الورق',from:LESSONS.length},{t:'الوحدة الثانية: 3D',h:'مدينة المجسّمات',from:0,to:LESSONS.length}];
+LESSONS.push(...FLAT.lessons);CITY[0].to=LESSONS.length;
+const cityOf=i=>i>=CITY[0].from?0:1,no=i=>i-CITY[cityOf(i)].from+1,is2=i=>cityOf(i)===0,hasNext=i=>i+1<CITY[cityOf(i)].to;
+
 /* ---------- figures redrawn from the book ----------
    Each one is measured in grid steps; the lesson entry says how many mm one step is. */
 // vox: a solid of unit cells. Cells are painted far to near and an edge appears only where the surface turns.
@@ -374,13 +393,18 @@ const D57=t=>(t.includes('l')?dim([0,0,0],[12,0,0],[0,-2.2,0],60):'')+(t.include
 const num=(p,s)=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="13" fill="#fff" stroke="#2b1640" stroke-width="2.5"/><text x="${f(p[0])}" y="${f(p[1]+6)}" text-anchor="middle" fill="#2b1640">${typeof s==='number'?ar(s):s}</text>`;
 
 /* ---------- describing and checking a drawn segment ---------- */
-const axisOf=([dx,dy])=>dx===0?{a:'Z',n:Math.abs(dy)/2,s:Math.sign(dy)}:dx===dy?{a:'L',n:Math.abs(dx),s:Math.sign(dx)}:dx===-dy?{a:'W',n:Math.abs(dx),s:Math.sign(dy)}:null;
+const axisOf=([dx,dy])=>flat?(Math.abs(dx)<.01?{a:'V',n:Math.abs(dy),s:Math.sign(dy)}:Math.abs(dy)<.01?{a:'H',n:Math.abs(dx),s:Math.sign(dx)}:null):dx===0?{a:'Z',n:Math.abs(dy)/2,s:Math.sign(dy)}:dx===dy?{a:'L',n:Math.abs(dx),s:Math.sign(dx)}:dx===-dy?{a:'W',n:Math.abs(dx),s:Math.sign(dy)}:null;
 const AX={L:'الطول',W:'العرض',Z:'الارتفاع'};
-const single=v=>v.filter(Boolean).length===1;
-const say=v=>{if(!single(v)){const q=[];if(v[0])q.push(amount(Math.abs(v[0]))+' على الطول');if(v[1])q.push(amount(Math.abs(v[1]))+' على العرض');if(v[2])q.push(amount(Math.abs(v[2]))+(v[2]>0?' إلى الأعلى':' إلى الأسفل'));return q.join(' و')}
+const single=v=>!(v[3]&&v[3].c)&&v.slice(0,3).filter(Boolean).length===1;
+const sayFlat=(x,z)=>[x&&amount(Math.abs(x))+(x>0?' نحو اليمين':' نحو اليسار'),z&&amount(Math.abs(z))+(z>0?' إلى الأعلى':' إلى الأسفل')].filter(Boolean).join(' و');
+const say=v=>{if(flat)return(v[3]&&v[3].c?'قوس ينتهي على بُعد ':'')+sayFlat(v[0],v[2]);if(!single(v)){const q=[];if(v[0])q.push(amount(Math.abs(v[0]))+' على الطول');if(v[1])q.push(amount(Math.abs(v[1]))+' على العرض');if(v[2])q.push(amount(Math.abs(v[2]))+(v[2]>0?' إلى الأعلى':' إلى الأسفل'));return q.join(' و')}
   const x=axisOf(node(v));return units(x.n)+(x.a==='Z'?(x.s>0?' إلى الأعلى':' إلى الأسفل'):(x.s>0?' باتجاه ':' عكس اتجاه ')+AX[x.a])};
 const stepColor=v=>single(v)?COL[axisOf(node(v)).a]:COL.bad;
 function why(v,u){ // v wanted 3D step, u drawn 2D vector
+  if(flat){const[x,z]=node(v),h=!z,one=!x||!z;
+    if(!one)return `${v[3]?'هذه القطعة قوس':'هذه القطعة مائلة'}. نهايتها على بُعد ${sayFlat(x,z)}.`;
+    if((h?u[1]:u[0])!==0)return(h?u[0]:u[1])?`رسمت خطاً مائلاً، والمطلوب خط ${h?'أفقي':'رأسي'}.`:`رسمت خطاً ${h?'رأسياً':'أفقياً'}، والمطلوب خط ${h?'أفقي':'رأسي'}.`;
+    const a=h?u[0]:u[1],w=h?x:z;return a*w<0?`الخط ${h?'أفقي':'رأسي'} وصحيح، لكنك مشيت بالعكس: المطلوب ${sayFlat(x,z)}.`:`الاتجاه صحيح، لكن الطول ${amount(Math.abs(a))} بدل ${amount(Math.abs(w))}.`}
   const w=node(v),wa=single(v)&&axisOf(w),ua=axisOf(u);
   if(!wa)return `هذه القطعة مائلة. ابحث عن نهايتها على المحاور: ${say(v)}، ثم صِل.`;
   if(!ua)return `الخط لا يوازي أي محور. المطلوب خط يوازي محور ${AX[wa.a]}.`;
@@ -392,36 +416,44 @@ function why(v,u){ // v wanted 3D step, u drawn 2D vector
 const bd=$('board');let sc=null,anim=0;
 const stopAnim=()=>{cancelAnimationFrame(anim);anim=0};
 // sc: {see:[3D pts], under:svg, user:[nodes], draw:bool, onDraw:fn, grid:bool, over:svg}
-function setScene(o){stopAnim();end3();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);bd.style.touchAction=sc.draw?'none':'';
-  $('comp').style.display=sc.grid?'':'none';$('comp').setAttribute('class',sc.comp||'r');bd.setAttribute('aria-label',sc.draw?'شبكة الرسم: اسحب أو اضغط على نقطة، أو استخدم الأسهم ثم Enter':'رسم توضيحي');draw()}
+function setScene(o){stopAnim();end3();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);bd.style.touchAction=sc.draw||sc.pick?'none':'';
+  $('comp').style.display=sc.grid&&!flat?'':'none';$('comp').setAttribute('class',sc.comp||'r');bd.setAttribute('aria-label',sc.draw?'شبكة الرسم: اسحب أو اضغط على نقطة، أو استخدم الأسهم ثم Enter':'رسم توضيحي');draw()}
 function fit(){if(sc.box){const r=$('boardBox').getBoundingClientRect(),a=(r.width||4)/(r.height||3);let[x,y,w,h]=sc.box;if(w/h<a){x-=(h*a-w)/2;w=h*a}else{y-=(w/a-h)/2;h=w/a}return sc.vb={x,y,w,h}}const q=sc.see.map(p=>P(...p));let x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0])),y0=Math.min(...q.map(p=>p[1])),y1=Math.max(...q.map(p=>p[1]));
   const m=sc.pad||[45,76,68];x0-=m[0];x1+=m[0];y0-=m[1];y1+=m[2];
   const r=$('boardBox').getBoundingClientRect(),a=(r.width||4)/(r.height||3);let w=x1-x0,h=y1-y0;
   if(w/h<a){x0-=(h*a-w)/2;w=h*a}else{y0-=(w/a-h)/2;h=w/a}
   return sc.vb={x:x0,y:y0,w,h}}
 function draw(){if(!sc)return;const v=fit();bd.setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(f).join(' '));let g='';
-  if(sc.grid)for(let x=Math.ceil(v.x/CX);x*CX<v.x+v.w;x++)for(let y=Math.ceil(-(v.y+v.h)/CY);-y*CY>v.y;y++)if(!((x+y)&1))g+=`<circle cx="${f(x*CX)}" cy="${f(-y*CY)}" r="2.6"/>`;
+  if(sc.grid&&flat){const run=(s,a,b)=>{if(typeof s!=='number')return s;const q=[];for(let t=Math.ceil(a/s)*s;t<=b;t+=s)q.push(t);return q},L=typeof flat.x!=='number'?20:1e9,c='#b9dcea',X=run(flat.x,v.x/CX,(v.x+v.w)/CX),Z=run(flat.z,-(v.y+v.h)/CY,-v.y/CY);
+    for(const x of X)g+=line([x*CX,Math.max(v.y,-Z[Z.length-1]*CY-L)],[x*CX,Math.min(v.y+v.h,-Z[0]*CY+L)],c,1.6);for(const z of Z)g+=line([Math.max(v.x,X[0]*CX-L),-z*CY],[Math.min(v.x+v.w,X[X.length-1]*CX+L),-z*CY],c,1.6);
+    if(sc.draw||sc.pick)for(const x of X)for(const z of Z)g+=`<circle cx="${f(x*CX)}" cy="${f(-z*CY)}" r="3"/>`}
+  else if(sc.grid)for(let x=Math.ceil(v.x/CX);x*CX<v.x+v.w;x++)for(let y=Math.ceil(-(v.y+v.h)/CY);-y*CY>v.y;y++)if(!((x+y)&1))g+=`<circle cx="${f(x*CX)}" cy="${f(-y*CY)}" r="2.6"/>`;
   bd.innerHTML=`<g fill="#9a8fae">${g}</g><g>${sc.under}</g><g id="gU"></g><g id="gO">${sc.over}</g><g id="gC"></g>`;drawUser()}
-function drawUser(){const u=sc.user.map(px);let s='';
-  if(u.length>1){s+=pline(u,'#a8794f',17,'').replace('stroke-linecap="round"','stroke-linecap="butt" stroke-dasharray="4 11"')+pline(u,COL.Z,6);if(sc.bad!=null&&u[sc.bad+1])s+=line(u[sc.bad],u[sc.bad+1],'#fff',12)+line(u[sc.bad],u[sc.bad+1],COL.bad,8,'stroke-dasharray="14 13"')}
+function drawUser(){const u=sc.user.map(px);let s='',b=sc.bend?sc.bend(sc.user).map(px):u;
+  if(u.length>1){s+=pline(b,'#a8794f',17,'').replace('stroke-linecap="round"','stroke-linecap="butt" stroke-dasharray="4 11"')+pline(b,COL.Z,6);if(sc.bad!=null&&u[sc.bad+1])s+=line(u[sc.bad],u[sc.bad+1],'#fff',12)+line(u[sc.bad],u[sc.bad+1],COL.bad,8,'stroke-dasharray="14 13"')}
   s+=u.slice(0,-1).map(p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="6" fill="#2b1640"/>`).join('');
   if(sc.draw&&u.length){const e=u[u.length-1];if(sc.cur&&(sc.cur+''!==sc.user[u.length-1]+'')){const c=px(sc.cur);s+=line(e,c,COL.bad,6,'opacity=".6"')+`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="12" fill="none" stroke="${COL.bad}" stroke-width="4"/>`;
-      const a=mm&&axisOf([sc.cur[0]-sc.user[u.length-1][0],sc.cur[1]-sc.user[u.length-1][1]]);if(a)s+=text([Math.max(sc.vb.x+60,Math.min(sc.vb.x+sc.vb.w-60,c[0])),Math.max(sc.vb.y+30,c[1]-44)],amount(a.n),COL.bad,'class="len"')}
+      const a=(mm||flat)&&axisOf([sc.cur[0]-sc.user[u.length-1][0],sc.cur[1]-sc.user[u.length-1][1]]);if(a)s+=text([Math.max(sc.vb.x+60,Math.min(sc.vb.x+sc.vb.w-60,c[0])),Math.max(sc.vb.y+30,c[1]-44)],amount(a.n),COL.bad,'class="len"')}
     s+=`<circle cx="${f(e[0])}" cy="${f(e[1])}" r="11" fill="${COL.bad}" stroke="#fff" stroke-width="3"/>`}
+  if(sc.pick&&sc.cur){const c=px(sc.cur);s+=`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(sc.R*CX)}" fill="none" stroke="${COL.L}" stroke-width="3" stroke-dasharray="9 8"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="9" fill="${COL.bad}" stroke="#fff" stroke-width="3"/>`}
   $('gU').innerHTML=s}
-function near(ev){const r=bd.getBoundingClientRect(),v=sc.vb,X=v.x+(ev.clientX-r.left)/r.width*v.w,Y=v.y+(ev.clientY-r.top)/r.height*v.h;let best,bd2=1e9;
+function near(ev){const r=bd.getBoundingClientRect(),v=sc.vb,X=v.x+(ev.clientX-r.left)/r.width*v.w,Y=v.y+(ev.clientY-r.top)/r.height*v.h;let best,bd2=1e9;if(flat)return[snap(X/CX,flat.x),snap(-Y/CY,flat.z)];
   for(const x of[Math.floor(X/CX),Math.ceil(X/CX)]){const y=2*Math.round((-Y/CY-x)/2)+x,p=px([x,y]),d=(p[0]-X)**2+(p[1]-Y)**2;if(d<bd2){bd2=d;best=[x,y]}}return best}
 function commit(n){const u=sc.user,e=u[u.length-1];if(n+''===e+'')return;const b=u[u.length-2];
   if(b&&n+''===b+'')u.pop();
-  else{if(b){const a=[e[0]-b[0],e[1]-b[1]],c=[n[0]-e[0],n[1]-e[1]];if(a[0]*c[1]===a[1]*c[0]&&a[0]*c[0]+a[1]*c[1]>0)u.pop()}u.push(n)}
+  else{if(b){const a=[e[0]-b[0],e[1]-b[1]],c=[n[0]-e[0],n[1]-e[1]];if(Math.abs(a[0]*c[1]-a[1]*c[0])<1e-6&&!(sc.arcAt&&(sc.arcAt(u.length-2)||sc.arcAt(u.length-1)))&&a[0]*c[0]+a[1]*c[1]>0)u.pop()}u.push(n)}
   beep(420+u.length*60,.07,'triangle');sc.cur=null;drawUser();sc.onDraw&&sc.onDraw()}
 let down=false;
-bd.addEventListener('pointerdown',e=>{if(!sc||!sc.draw)return;e.preventDefault();bd.focus({preventScroll:true});down=true;try{bd.setPointerCapture(e.pointerId)}catch(_){}sc.cur=near(e);drawUser()});
-bd.addEventListener('pointermove',e=>{if(!sc||!sc.draw||(!down&&e.pointerType==='touch'))return;sc.cur=near(e);drawUser()});
-bd.addEventListener('pointerup',e=>{if(!down)return;down=false;if(sc.draw)commit(near(e))});
+bd.addEventListener('pointerdown',e=>{if(!sc||!(sc.draw||sc.pick))return;e.preventDefault();bd.focus({preventScroll:true});down=true;try{bd.setPointerCapture(e.pointerId)}catch(_){}sc.cur=near(e);drawUser()});
+bd.addEventListener('pointermove',e=>{if(!sc||!(sc.draw||sc.pick&&down)||(!down&&e.pointerType==='touch'))return;sc.cur=near(e);drawUser()});
+bd.addEventListener('pointerup',e=>{if(!down)return;down=false;if(sc.draw)commit(near(e));else if(sc.pick){sc.cur=near(e);drawUser();sc.pick(sc.cur)}});
+bd.addEventListener('click',e=>{const t=sc&&sc.tap&&e.target.closest('.tgt');if(t)sc.tap(+t.dataset.k)});
 bd.addEventListener('pointercancel',()=>{down=false;if(sc){sc.cur=null;drawUser()}});
 bd.addEventListener('pointerleave',()=>{if(!down&&sc&&sc.draw){sc.cur=null;drawUser()}});
-bd.addEventListener('keydown',e=>{if(!sc||!sc.draw)return;const k={ArrowUp:[0,2],ArrowDown:[0,-2],ArrowRight:[1,1],ArrowLeft:[-1,1]}[e.key],l=sc.user[sc.user.length-1],c=sc.cur||l;
+bd.addEventListener('keydown',e=>{if(sc&&sc.tap&&(e.key==='Enter'||e.key===' ')&&e.target.closest('.tgt')){e.preventDefault();return sc.tap(+e.target.closest('.tgt').dataset.k)}
+  if(sc&&flat&&(sc.draw||sc.pick)){const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key],u=sc.user,c=sc.cur||u[u.length-1]||[snap(0,flat.x),snap(0,flat.z)],mv=(v,s,k)=>{if(!k)return v;if(typeof s==='number')return v+k*s;const i=s.indexOf(snap(v,s))+k;return s[Math.max(0,Math.min(s.length-1,i))]};
+    if(d){sc.cur=[mv(c[0],flat.x,d[0]),mv(c[1],flat.z,d[1])];drawUser();e.preventDefault()}else if(e.key==='Enter'&&sc.cur){sc.draw?commit(sc.cur):sc.pick(sc.cur);e.preventDefault()}return}
+  if(!sc||!sc.draw)return;const k={ArrowUp:[0,2],ArrowDown:[0,-2],ArrowRight:[1,1],ArrowLeft:[-1,1]}[e.key],l=sc.user[sc.user.length-1],c=sc.cur||l;
   if(k){sc.cur=[c[0]+k[0],c[1]+k[1]];drawUser();e.preventDefault()}else if(e.key==='Enter'&&sc.cur){commit(sc.cur);e.preventDefault()}});
 {const o=[0,0],c=P(1.6,0,0),w=P(0,1.6,0),z=P(0,0,1.75);$('comp').innerHTML=`<rect x="-102" y="-110" width="204" height="148" rx="12" fill="#fff" opacity=".88"/>`+arrow(o,c,COL.L)+arrow(o,w,COL.W)+arrow(o,z,COL.Z)+text([66,20],'الطول',COL.L)+text([-62,20],'العرض',COL.W)+text([0,-88],'الارتفاع',COL.Z)}
 
@@ -471,20 +503,19 @@ const acts=l=>{const d=document.createElement('div');d.className='acts';l.filter
 const fill=(html,buttons,who)=>{panel.innerHTML=html;if(buttons)panel.append(acts(buttons));if(who){const m=new Image();m.src=`art/${who}.webp`;m.alt='';m.className='who';if(matchMedia('(max-width:820px) and (max-aspect-ratio:1/1)').matches)panel.prepend(m);else panel.append(m)}panel.scrollTop=0};
 
 /* school */
-const PLACE=['المدرسة','بناء المكعبات','الرولر كوستر','الاختبار'];
-const here=(k,i)=>`${PLACE[k]}: الدرس ${ar(i+1)}`;
+const PLACE=['المدرسة','بناء المكعبات','الرولر كوستر','الاختبار'],place2=(k,i)=>k===1&&is2(i)?'ورشة الرسم':PLACE[k];
+const here=(k,i)=>`${place2(k,i)}: الدرس ${ar(no(i))}`;
 const TRIES=3; // wrong tries before the right answer is shown, everywhere in the game
 const ghost=(a,b)=>{$('gO').innerHTML=line(px(a),px(b),'#fff',13)+line(px(a),px(b),COL.ok,7,'stroke-dasharray="4 12"')+num(px(b),'✓')};
 let bad3=0;
-function classroom(i){show('room');$('cTitle').textContent='الدرس '+ar(i+1);$('cSub').textContent=LESSONS[i].t;$('cCount').textContent=starSum();$('cGo').textContent=rec(i).s?'أعد الشرح':'ابدأ الشرح';$('cGo').onclick=()=>school(i);$('cTab').onclick=()=>table(i)}
-function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson');bad3=0;
+function classroom(i){show('room');$('cTitle').textContent='الدرس '+ar(no(i));$('cSub').textContent=LESSONS[i].t;$('cCount').textContent=starSum();$('cGo').textContent=rec(i).s?'أعد الشرح':'ابدأ الشرح';$('cGo').onclick=()=>school(i);$('cTab').onclick=()=>table(i)}
+function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson');bad3=0;scale(s.k,s.mm,is2(i)?{unit:s.unit||'ملم',...s.snap}:null);
   const who='teacher-m',from=[0,0,0],goal=s.go&&node(s.go);
   const last=k===L.steps.length-1,next=()=>{if(!last)return school(i,k+1);rec(i).s=1;save();sWin();
-    fill(`<h2>انتهى الشرح</h2><p>الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات، وبعدها تنتظرك السكة.</p>`,[['إلى بناء المكعبات',()=>cubes(i),true],['ارسم بالأدوات',()=>table(i,i?3:2)],['أعد الشرح',()=>school(i)]],who)};
+    fill(`<h2>انتهى الشرح</h2><p>${is2(i)?'الآن طبّق ما تعلمته في ورشة الرسم':'الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات'}، وبعدها تنتظرك السكة.</p>`,[['إلى '+place2(1,i),()=>is2(i)?shop(i,0):cubes(i),true],['ارسم بالأدوات',()=>table(i,LESSONS[i].tab||(i?3:2))],['أعد الشرح',()=>school(i)]],who)};
   const show=(msg,cls,ok)=>fill(`<h2>${L.t}</h2><p>${s.p}</p>${msg?`<div class="say ${cls}">${msg}</div>`:''}<p class="pg">${ar(k+1)} من ${ar(L.steps.length)}</p>`,
     [[last?'أنهيت الشرح':'التالي',next,true,s.go&&!ok],k>0&&['السابق',()=>school(i,k-1)]],who);
-  scale(s.k,s.mm);
-  setScene({see:s.see.concat([from]),under:s.svg?s.svg():'',user:s.go?[node(from)]:[],draw:!!s.go,onDraw(){const a=sc.user[0],b=sc.user[sc.user.length-1];if(sc.user.length<2)return;
+  setScene({grid:!is2(i)||!!s.go,see:s.see.concat([from]),under:s.svg?s.svg():'',user:s.go?[node(from)]:[],draw:!!s.go,onDraw(){const a=sc.user[0],b=sc.user[sc.user.length-1];if(sc.user.length<2)return;
     if(b+''===goal+''&&sc.user.length===2){sc.draw=false;drawUser();beep(880,.2,'triangle');show('صحيح! '+say(s.go)+'.','good',true)}
     else{const u=[b[0]-a[0],b[1]-a[1]];sc.user=[a];drawUser();beep(200,.2,'square',.05);bad3++;if(bad3>=TRIES)ghost(a,goal);
       show(why(s.go,u)+(bad3>=TRIES?' هذا هو الخط الصحيح بالأخضر، ارسم فوقه.':' جرّب مرة ثانية.'),'bad',false)}}});
@@ -493,7 +524,9 @@ function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson
 /* cube building: the original game, in its own file */
 let cubeL=-1;
 // the cubes castle holds the lesson task (cubes.html) and Sara's original game (projections.html), which must stay byte for byte as approved
-function castleCubes(i){list('قلعة المكعبات',`<button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(i+1)}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'مقفلة: احضر شرح الدرس في المدرسة أولاً'}</span></button><button class="row"><span><b>مكعّبات المساقط: لعب حر</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button>`,'مهمة الدرس وحدها تفتح المحطة التالية. مكعّبات المساقط تدريب مفتوح دائماً.',home);
+function castleCubes(i){if(is2(i)){list('ورشة الرسم',`<button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(no(i))}</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'لعبتان قصيرتان تفتحان الرولر كوستر'):'مقفلة: احضر شرح الدرس في المدرسة أولاً'}</span></button><button class="row"><span><b>طاولة الرسم</b>ارسم مع المعلم بمسطرة T والمثلثات والفرجار</span></button>`,'مهمة الدرس وحدها تفتح المحطة التالية. طاولة الرسم تدريب مفتوح دائماً.',home);
+    $('list').className='city';const[a,b]=$('list').querySelectorAll('.row');a.onclick=()=>shop(i,0);b.onclick=()=>table(i,LESSONS[i].tab);return}
+  list('قلعة المكعبات',`<button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(no(i))}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'مقفلة: احضر شرح الدرس في المدرسة أولاً'}</span></button><button class="row"><span><b>مكعّبات المساقط: لعب حر</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button>`,'مهمة الدرس وحدها تفتح المحطة التالية. مكعّبات المساقط تدريب مفتوح دائماً.',home);
   $('list').className='city';const[a,b]=$('list').querySelectorAll('.row');b.onclick=()=>cubes(-1,i);a.onclick=()=>cubes(i)}
 // the original game needs 780px of height on a wide screen; the castle bar takes some, so show it slightly smaller instead of touching its file
 function fitCub(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
@@ -502,14 +535,36 @@ function cubes(i,from=S.cur){$('cub').title=i<0?'مكعّبات المساقط':
 const cubeBtn=()=>{if(rec(cubeL).c||S.all)$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>castleTrack(cubeL),true]]).children)};
 addEventListener('message',e=>{if(e.source===$('cub').contentWindow&&e.data&&e.data.isoCubes==='done'&&cubeL>=0){rec(cubeL).c=1;save();sWin();cubeBtn()}});
 
+/* the workshop of unit 1: pick a label in the panel, then tap its place on the drawing. Two short rounds per lesson */
+function shop(i,k){const W=LESSONS[i].shop[k],left=shuffle(W.items.map((_,n)=>n)),done=new Set(),miss={};let on=left[0];
+  open(here(1,i),LESSONS[i].shop.map((w,n)=>({n:ar(n+1),t:w.t,open:n<=k||rec(i).c||S.all,on:n===k,go:()=>shop(i,n)})));scale(W.k,0,{});
+  const at=n=>{const[x,y]=W.items[n][1];return W.box?[x,-y]:P(x,0,y)},R=17;
+  const marks=()=>W.items.map((t,n)=>{const p=at(n);const l=t[4]?P(t[4][0],0,t[4][1]):p;if(done.has(n))return t[3]?t[3]()+num([p[0],p[1]],'✓').replace('r="13"','r="11"'):text([l[0],l[1]+7],short(t[0]),COL.ok,'style="font-size:22px"');
+    const hot=on!=null&&miss[on]>=TRIES&&t[0]===W.items[on][0];return `<g class="tgt" data-k="${n}" tabindex="0" role="button" aria-label="مكان ${ar(n+1)}"><circle cx="${f(p[0])}" cy="${f(p[1])}" r="34" fill="transparent"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${R}" fill="${hot?'#bfeecb':'#ffd43b'}" stroke="${hot?COL.ok:'#2b1640'}" stroke-width="${hot?5:3}"/><text x="${f(p[0])}" y="${f(p[1]+7)}" text-anchor="middle" fill="#2b1640" style="font-size:20px;pointer-events:none">؟</text></g>`}).join('');
+  const short=t=>t.length>12||/R/.test(t)?'✓':t.replace(/^.*: /,'');
+  const ui=(msg,cls)=>{fill(`<h2>${W.t}</h2>${cls==='bad'?'':`<p>${W.p}</p>`}${msg?`<div class="say ${cls}">${msg}</div>`:''}<div class="opts"></div>`);const b=panel.querySelector('.opts');
+    left.filter(n=>!done.has(n)).forEach(n=>{const e=document.createElement('button');e.textContent=W.items[n][0];e.setAttribute('aria-pressed',n===on);e.onclick=()=>{on=n;ui();paint()};b.append(e)})};
+  const paint=()=>{$('gO').innerHTML=marks()};
+  setScene({see:W.see||[],box:W.box,pad:[24,24,24],under:W.svg(),grid:false,tap(n){if(on==null||done.has(n))return;const a=W.items[on];
+    if(W.items[n][0]!==a[0]){miss[on]=(miss[on]||0)+1;beep(200,.2,'square',.05);ui(`ليس هذا مكان «${a[0]}». <b>تلميح:</b> ${a[2]}${miss[on]>=TRIES?' مكانه الصحيح صار أخضر.':''}`,'bad');return paint()}
+    done.add(n);if(n!==on){const j=left.indexOf(n);left[left.indexOf(on)]=n;left[j]=on} // two labels may read the same
+    beep(620+done.size*50,.15,'triangle');on=left.find(m=>!done.has(m));paint();
+    if(on!=null)return ui('صحيح!','good');sc.tap=null;sWin();
+    if(k+1<LESSONS[i].shop.length)return fill(`<h2>أحسنت!</h2><div class="say good">كل شيء في مكانه.</div>`,[['اللعبة الثانية',()=>shop(i,k+1),true]],'girl');
+    rec(i).c=1;save();fill('<h2>انتهت المهمة!</h2><div class="say good">فُتح الرولر كوستر.</div>',[['إلى الرولر كوستر',()=>castleTrack(i),true],['ارسم بالأدوات',()=>table(i,LESSONS[i].tab)],['أعد المهمة',()=>shop(i,0)]],'boy')}});
+  paint();ui()}
+
 /* drawing table with real instruments, in its own file */
 function table(i,k=1){open('طاولة الرسم',[],'');$('two').hidden=true;const c=$('cub');c.hidden=false;c.title='طاولة الرسم';c.src='table.html#ex-'+k;const b=acts([['الصف',()=>classroom(i)]]).children;$('chips').replaceChildren(...b)}
 addEventListener('message',e=>{if(e.source!==$('cub').contentWindow||!e.data)return;const m=e.data.isoTable;if(m==='ok')beep(880,.15,'triangle');if(m==='bad')beep(200,.2,'square',.05);if(m==='done')sWin()});
 
 // the coaster castle: Sara's picture with the two tracks of the lesson at its foot
-function castleTrack(i){const Tr=LESSONS[i].tracks,row=(t,k)=>`<button class="row" ${trackOpen(i,k)?'':'disabled'}><span><b>${k<MAIN?'السكة '+ar(k+1)+': ':''}${t.t}</b>${t.bk}${!trackOpen(i,k)?(k?'. تفتح بعد السكة الأولى':'. تفتح بعد مهمة الدرس في قلعة المكعبات'):rec(i).t[k]?' ✓ وصل الركاب':''}</span></button>`;
-  list('قلعة الرولر كوستر',Tr.map(row).join(''),`السكتان ١ و٢ تفتحان الاختبار، والباقي تمارين إضافية من الكتاب.`,home);
+function castleTrack(i){const Tr=LESSONS[i].tracks,row=(t,k)=>`<button class="row" ${trackOpen(i,k)?'':'disabled'}><span><b>${k<MAIN?'السكة '+ar(k+1)+': ':''}${t.t}</b>${t.bk}${!trackOpen(i,k)?(k?'. تفتح بعد السكة الأولى':'. تفتح بعد مهمة الدرس في '+(is2(i)?'ورشة الرسم':'قلعة المكعبات')):rec(i).t[k]?' ✓ وصل الركاب':''}</span></button>`;
+  list('قلعة الرولر كوستر',Tr.map(row).join(''),'السكتان ١ و٢ تفتحان الاختبار'+(Tr[MAIN]?'، والباقي تمارين إضافية من الكتاب.':'.'),home);
   $('list').className='city coaster';const r=[...$('list').querySelectorAll('.row')];r.forEach((b,k)=>{b.onclick=()=>track(i,k);if(k>=MAIN)b.classList.add('more')});const n=r.findIndex((b,k)=>k<MAIN&&!rec(i).t[k]);r[n<0?0:n].classList.add('next')}
+
+// the figure as the book gives it, with its dimensions
+const planHTML=T=>{const[g,b]=FLAT.plan(T);return `<figure class="face"><figcaption>${T.unit==='مربع'?'العدّ بالمربعات':T.unit==='سم'?'الأبعاد بالسنتمتر':'الأبعاد بالملم'}. ابدأ من النقطة الحمراء</figcaption><svg viewBox="${b.map(f).join(' ')}" direction="ltr" role="img" aria-label="الشكل وأبعاده">${g}</svg></figure>`};
 
 /* the flat front face, points numbered in drawing order */
 function faceHTML(T,pts){const side=!pts.some(p=>p[0]!==pts[0][0]),K=mm?34*Math.min(1,U/34):34,q=pts.map(p=>[(side?-p[1]:p[0])*K,-p[2]*K]),X=q.map(p=>p[0]),A=Math.min(...X),M=Math.max(...X),H=Math.max(...q.map(p=>-p[1])),e=mm?32:16;let s='';
@@ -522,30 +577,33 @@ function faceHTML(T,pts){const side=!pts.some(p=>p[0]!==pts[0][0]),K=mm?34*Math.
 /* roller coaster */
 const HOW={steps:'اسحب من النقطة الحمراء وارسم السكة قطعة قطعة، كما في الخطوات.',rail:'القضيب الأول جاهز. ارسم الثاني من النقطة الحمراء: كل قطعة موازية لأختها ومساوية لها.',face:'ارسم هذه الواجهة أيزومترياً بأبعادها. ابدأ من ١ واتبع الأرقام.'};
 const icon=v=>{const a=px(node(v)),m=Math.hypot(...a),d=a.map(x=>x/m*12);return `<svg viewBox="-16 -16 32 32" aria-hidden="true">${arrow([-d[0],-d[1]],d,stepColor(v),4)}</svg>`};
-function track(i,j){const T=LESSONS[i].tracks[j];
-  const chips=()=>open(here(2,i),LESSONS[i].tracks.slice(0,MAIN).map((t,k)=>({n:ar(k+1),t:'السكة '+ar(k+1)+': '+t.t,open:trackOpen(i,k),done:rec(i).t[k],on:k===j,go:()=>track(i,k)})));chips();scale(T.k,T.mm);
+function track(i,j){const T=LESSONS[i].tracks[j];if(T.m==='arc')return trackArc(i,j);const two=is2(i),shape=()=>T.m==='face'?two?planHTML(T):faceHTML(T,base):'';
+  const chips=()=>open(here(2,i),LESSONS[i].tracks.slice(0,MAIN).map((t,k)=>({n:ar(k+1),t:'السكة '+ar(k+1)+': '+t.t,open:trackOpen(i,k),done:rec(i).t[k],on:k===j,go:()=>track(i,k)})));chips();
+  const size=()=>{if(!two)return scale(T.k,T.mm);const q=FLAT.outline(T),X=q.map(p=>p[0]),Z=q.map(p=>p[1]);scale(Math.min(470/(Math.max(...X)-Math.min(...X)),330/(Math.max(...Z)-Math.min(...Z))),0,{unit:T.unit||'ملم',...T.snap})};size();
   const base=pathOf(T.at||[0,0,0],T.s),want3=T.off?base.map(p=>p.map((v,m)=>v+T.off[m])):base,want=want3.map(node),shut=want[0]+''===want[want.length-1]+'';let tries=0;
-  const under=()=>T.off?pline(base.map(p=>P(...p)),COL.L,6):'';
-  const start=user=>{setScene({see:base.concat(want3),comp:T.comp,under:under(),user,draw:true,onDraw:ui});ui()};
+  const under=()=>T.off?pline(base.map(p=>P(...p)),COL.L,6):T.ring?poly(T.ring.map(px),'none',4):'';
+  const bend=u=>two?FLAT.bent(u,T.s):u,arcAt=n=>!!(two&&T.s[n]&&T.s[n][3]);
+  const start=user=>{setScene({see:base.concat(want3,(T.ring||[]).map(([x,z])=>[x,0,z])),bend,arcAt,comp:T.comp,under:under(),user,draw:true,onDraw:ui});ui()};
   const ui=()=>{const n=sc.user.length-1;
-    fill(`<h2>${T.t}</h2><p><b>${T.bk}.</b> ${HOW[T.m]}</p>${T.m==='steps'?`<ol class="steps">${T.s.map((v,k)=>`<li class="${k<n?'past':k===n?'cur':''}">${icon(v)}${say(v)}</li>`).join('')}</ol>`:T.m==='face'?faceHTML(T,base):''}`,
+    fill(`<h2>${T.t}</h2><p><b>${T.bk}.</b> ${T.note||(two&&T.m==='face'?'ارسم هذا الشكل بأبعاده من النقطة الحمراء، وابدأ نحو '+'اليمين.'+(T.s.some(v=>v[3])?' القطعة المنحنية: حدّد نهايتها واللعبة ترسم القوس.':''):HOW[T.m])}</p>${T.m==='steps'?`<ol class="steps">${T.s.map((v,k)=>`<li class="${k<n?'past':k===n?'cur':''}">${icon(v)}${say(v)}</li>`).join('')}</ol>`:shape()}`,
      [['شغّل العربة',go,true,n<1],['تراجع',()=>{sc.user.pop();$('gO').innerHTML='';drawUser();ui()},false,n<1],['امسح',()=>{sc.user.length=1;drawUser();ui()},false,n<1]])};
   const go=()=>{const u=sc.user;$('comp').style.display='none';sc.draw=false;sc.cur=null;drawUser();panel.querySelectorAll('button').forEach(b=>b.disabled=true);
     let k=0;while(k<T.s.length&&u[k+1]&&u[k+1]+''===want[k+1]+'')k++;
-    const len=(a,b)=>Math.hypot(...px(a).map((v,j)=>v-px(b)[j])),ok=k===T.s.length&&u.length===want.length;
-    let d=0;for(let j=0;j<k;j++)d+=len(u[j],u[j+1]);
+    const len=(a,b)=>Math.hypot(...px(a).map((v,j)=>v-px(b)[j])),run=q=>q.slice(1).reduce((s,p,j)=>s+len(q[j],p),0),ok=k===T.s.length&&u.length===want.length;
+    let d=run(bend(u.slice(0,k+1)));
     let msg='';const missing=k<T.s.length&&!u[k+1],extra=k===T.s.length&&!ok;
     if(!ok){if(missing)msg=`السكة ناقصة! بعد القطعة ${ar(k)} لا يوجد شيء تسير عليه العربة.`;
       else if(extra)msg='السكة أطول من اللازم: احذف ما بعد القطعة الأخيرة.';
-      else{const a=[u[k+1][0]-u[k][0],u[k+1][1]-u[k][1]],w=node(T.s[k]),L=len(u[k],u[k+1]),same=a[0]*w[1]===a[1]*w[0]&&a[0]*w[0]+a[1]*w[1]>0;d+=same?Math.min(L,len(want[k],want[k+1])):L*.45;msg=`الخطأ في القطعة ${ar(k+1)}: ${why(T.s[k],a)}`}}
+      else{const a=[u[k+1][0]-u[k][0],u[k+1][1]-u[k][1]],w=node(T.s[k]),L=len(u[k],u[k+1]),same=Math.abs(a[0]*w[1]-a[1]*w[0])<1e-6&&!arcAt(k)&&a[0]*w[0]+a[1]*w[1]>0;d+=same?Math.min(L,len(want[k],want[k+1])):L*.45;msg=`الخطأ في القطعة ${ar(k+1)}: ${why(T.s[k],a)}`}}
     // the cart rides between the two rails when there are two
-    const mid=T.off?px(node(T.off)).map(v=>-v/2):[0,0],line2=u.map(px).map(p=>[p[0]+mid[0],p[1]+mid[1]]);
+    const mid=T.off?px(node(T.off)).map(v=>-v/2):[0,0],line2=bend(u).map(px).map(p=>[p[0]+mid[0],p[1]+mid[1]]);
     ride(line2,d,(p,deg,fl)=>{if(ok){rec(i).t[j]=1;save();sWin();win()}else{tries++;sc.bad=missing?null:k;drawUser();fall(p,deg,fl,()=>lose(k,msg))}})};
   // a wrong stroke on paper as a 3D step: along its axis, or within the face being drawn
   const to3=(x,y,pts)=>{const a=axisOf([x,y]);if(a)return a.a==='L'?[a.n*a.s,0,0]:a.a==='W'?[0,a.n*a.s,0]:[0,0,a.n*a.s];return pts.every(p=>p[0]===pts[0][0])?[0,-x,(y+x)/2]:[x,0,(y-x)/2]};
   const lose=(k,msg)=>{const shown=tries>=TRIES&&k<T.s.length;if(shown)ghost(want[k],want[k+1]);
-    fill(`<h2>وقعت العربة!</h2><div class="say bad">${msg}</div><p>${shown?'هذه القطعة الصحيحة بالأخضر. ارسم مثلها وأكمل.':'الركاب بخير على شبكة الأمان. ما قبل الخطأ صحيح وسيبقى كما هو.'}</p>${T.m==='face'?faceHTML(T,base):''}`,[['أصلح السكة',()=>{end3();start(sc.user.slice(0,k+1));if(shown)ghost(want[k],want[k+1])},true],window.World&&World.ok()&&k+sc.user.length>1&&['شاهد الوقعة من العربة',()=>{const p=pathOf(base[0],T.s.slice(0,k)),a=sc.user[k],b=sc.user[k+1];let cut=T.s.slice(0,k).reduce((n,v)=>n+Math.hypot(...v),0);if(b&&k<T.s.length){const v=to3(b[0]-a[0],b[1]-a[1],base);p.push(p[k].map((x,m)=>x+v[m]));cut+=Math.hypot(...v)*.6}show3('in',cut,p)}]])};
-  const win=()=>{chips();scale(T.k,T.mm);$('gO').innerHTML='';
+    fill(`<h2>وقعت العربة!</h2><div class="say bad">${msg}</div><p>${shown?'هذه القطعة الصحيحة بالأخضر. ارسم مثلها وأكمل.':'الركاب بخير على شبكة الأمان. ما قبل الخطأ صحيح وسيبقى كما هو.'}</p>${two?'':shape()}`,[['أصلح السكة',()=>{end3();start(sc.user.slice(0,k+1));if(shown)ghost(want[k],want[k+1])},true],!two&&window.World&&World.ok()&&k+sc.user.length>1&&['شاهد الوقعة من العربة',()=>{const p=pathOf(base[0],T.s.slice(0,k)),a=sc.user[k],b=sc.user[k+1];let cut=T.s.slice(0,k).reduce((n,v)=>n+Math.hypot(...v),0);if(b&&k<T.s.length){const v=to3(b[0]-a[0],b[1]-a[1],base);p.push(p[k].map((x,m)=>x+v[m]));cut+=Math.hypot(...v)*.6}show3('in',cut,p)}]])};
+  const win=()=>{chips();size();$('gO').innerHTML='';
+    if(two){const kids=$('gC').innerHTML,m=T.mirror?FLAT.outline(T).map(([x,z])=>px([x,-z])):null;sc.under=(T.ring?poly(T.ring.map(px),'#dcecf5',4):'')+FLAT.figure(m?{...T,d:[]}:T,34,24)+(m?poly(m,'#fff3d6',5)+line(px([-1,0]),px([25,0]),COL.W,3,'stroke-dasharray="26 6 6 6"'):'');sc.grid=false;draw();const b=bd.children[1].getBBox();sc.box=[b.x-34,b.y-64,b.width+76,b.height+84];draw();$('gC').innerHTML=kids;return wonText(i,j,tries,T.s.length,m?'النصف الآخر اكتمل بالتناظر.':'انظر: سكتك هي الشكل نفسه بأبعاده.')}
     const pil=T.fig?BOOK[T.fig]():want3.map(p=>{const g=P(p[0],p[1],0);return p[2]>0?line(P(...p),g,'#8d80a0',4)+`<circle cx="${f(g[0])}" cy="${f(g[1])}" r="6" fill="#8d80a0"/>`:''}).join('');
     sc.under=pil+(T.off?base.slice(0,-1).map((p,n)=>{let s='';for(let t=0;t<4;t++){const a=p.map((v,m)=>v+T.s[n][m]*t/4);s+=line(P(...a),P(...a.map((v,m)=>v+T.off[m])),'#a8794f',4)}return s}).join(''):'')+(T.fig?'':under());
     fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح: ${ar(T.s.length)} قطع في مكانها${tries?'':' ومن أول محاولة'}.</div><p>${T.fig?'انظر: سكتك رسمت حواف المجسّم. ':''}${j>=MAIN?'هذا هو الشكل كاملاً كما في الكتاب.':j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
@@ -556,6 +614,23 @@ function track(i,j){const T=LESSONS[i].tracks[j];
   // after a right drawing the figure rises from the paper; after a wrong one the fall can be watched from the cart
   const show3=(view,cut,pts)=>ride3({fig:FIG[T.fig],size:T.fig?FIG[T.fig].size:null,pts:pts||base,ref:base,closed:shut,shift:T.off&&T.off.map(v=>v/2),gauge:T.off&&Math.hypot(...T.off)/2,view,cut});
   start([want[0]])}
+const wonText=(i,j,tries,n,extra)=>fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح${n?`: ${ar(n)} قطع في مكانها`:''}${tries?'':' ومن أول محاولة'}.</div><p>${extra} ${j>=MAIN?'':j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
+     [j>=MAIN?['السكك',()=>castleTrack(i),true]:j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)],j===MAIN-1&&LESSONS[i].tracks[MAIN]&&['تمارين الكتاب',()=>castleTrack(i)]],j?'boy':'girl');
+/* a track with a missing arc: the student sets the compass needle on its centre. need lists the distances that make it touch */
+function trackArc(i,j){const T=LESSONS[i].tracks[j],K=4.6;let c=null,tries=0;
+  open(here(2,i),LESSONS[i].tracks.slice(0,MAIN).map((t,k)=>({n:ar(k+1),t:'السكة '+ar(k+1)+': '+t.t,open:trackOpen(i,k),done:rec(i).t[k],on:k===j,go:()=>track(i,k)})));
+  const sz=()=>scale(K,0,{});sz();
+  const off=(n,p)=>n.p?Math.hypot(p[0]-n.p[0],p[1]-n.p[1]):n.z!=null?Math.abs(p[1]-n.z):Math.abs(p[0]-n.x);
+  const locus=n=>n.p?pline(FLAT.arcPts(n.p,n.d,0,360).map(px),COL.ok,3,'stroke-dasharray="10 8"'):n.z!=null?line(px([-40,n.z+n.d]),px([130,n.z+n.d]),COL.ok,3,'stroke-dasharray="10 8"'):line(px([n.x-n.d,-20]),px([n.x-n.d,100]),COL.ok,3,'stroke-dasharray="10 8"');
+  const rails=(q,x='')=>q.map(p=>pline(p.map(px),'#a8794f',17).replace('stroke-linecap="round"','stroke-linecap="butt" stroke-dasharray="4 11"')+pline(p.map(px),COL.Z,6)).join('');
+  const ui=msg=>fill(`<h2>${T.t}</h2><p><b>${T.bk}.</b> في السكة قوس ناقص نصف قطره <b><bdi dir="ltr">R = ${ar(T.R)}</bdi></b>. ضع إبرة الفرجار على <b>مركزه</b> حتى يمسّ الطرفين. كل مربع ١٠ ملم.</p>${msg?`<div class="say bad">${msg}</div>`:''}${tries?'<p>الخط الأخضر المتقطع هو كل الأماكن التي على البُعد الصحيح.</p>':''}`,[['شغّل العربة',go,true,!c],['امسح',()=>{c=sc.cur=null;drawUser();ui()},false,!c]]);
+  const start=msg=>{setScene({see:T.see.map(([x,z])=>[x,0,z]),under:T.under(),R:T.R,pick(n){c=n;beep(520,.08,'triangle');ui()}});if(tries)$('gO').innerHTML=(tries>=TRIES?T.need:T.need.filter(n=>Math.abs(off(n,lastC)-n.d)>1).slice(0,1)).map(locus).join('')+(tries>=TRIES?num(px(T.c),'✓'):'');c=null;ui(msg)};
+  let lastC=null;
+  const go=()=>{const p=T.path(T.c),ok=c+''===T.c+'';lastC=c;sc.pick=null;panel.querySelectorAll('button').forEach(b=>b.disabled=true);const len=q=>q.slice(1).reduce((s,v,k)=>s+Math.hypot(v[0]-q[k][0],v[1]-q[k][1])*K,0);
+    if(ok){sc.cur=null;drawUser();$('gO').innerHTML=rails(p)+num(px(T.c),'م');const all=p.flat();return ride(all.map(px),len(all),()=>{rec(i).t[j]=1;save();sWin();$('chips').children[j]&&($('chips').children[j].className='done');if(j===0&&$('chips').children[1])$('chips').children[1].disabled=false;wonText(i,j,tries,0,'القوس يمسّ الطرفين، لذلك مشت العربة عليه بنعومة.')},140)}
+    const bad=T.need.find(n=>Math.abs(off(n,c)-n.d)>1);tries++;$('gO').innerHTML=rails([p[0]])+pline(FLAT.arcPts(c,T.R,0,360).map(px),COL.bad,5,'stroke-dasharray="14 11"');
+    ride(p[0].map(px),len(p[0]),(q,deg,fl)=>fall(q,deg,fl,()=>{const d=bad&&Math.round(off(bad,c));fill(`<h2>وقعت العربة!</h2><div class="say bad">${bad?`القوس لا يمسّ ${bad.n.replace('مركز ','')}. المركز الذي اخترته يبعد عن ${bad.n} ${ar(d)}، ويجب أن يبعد ${ar(bad.d)}${bad.why?` (${bad.why})`:` (R)`}.`:'المسافات صحيحة، لكن المركز في الجهة الأخرى من السكة.'}</div><p>${tries>=TRIES?'المركز الصحيح صار مكتوباً على الرسم.':'الركاب بخير على شبكة الأمان.'}</p>`,[['حرّك الإبرة',()=>start(),true]])}),140)};
+  start()}
 // the 3D view sits over the drawing board, with its own two buttons
 function ride3(o){if(!window.World||!World.ok())return false;const b=$('boardBox');$('v3').hidden=false;if(!World.ride.start(b,o)){$('v3').hidden=true;return false}
   const lab=()=>{$('vIn').textContent=World.ride.on.view==='in'?'شاهد من الخارج':'اركب العربة'};lab();$('vIn').onclick=()=>{World.ride.view(World.ride.on.view==='in'?'out':'in');lab()};$('vAgain').onclick=()=>World.ride.again();$('vBack').onclick=end3;return true}
@@ -629,8 +704,8 @@ function ask(){const me=Q,q=me.list[me.n],gone=new Set();let miss=0;
       if(left<=0){stop();wrong('انتهى الوقت!',true)}else me.raf=requestAnimationFrame(tick)};
     me.raf=requestAnimationFrame(tick)};
   round('')}
-function result(){const i=Q.i,pc=Math.round(Q.score/SPANS*100),ok=pc>PASS,r=rec(i),more=i+1<LESSONS.length;r.q=Math.max(r.q,pc);save();const built=Q.won.filter(Boolean).length;if(ok){sWin();Q.won=PARTS.map(()=>true);$('play').classList.add('built')}quizScene(SPANS,false,-1,ok);
-  fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?'اكتملت قلعة الساعة وفُتحت بوابتها.':`بنيت ${ar(built)} من ${ar(SPANS)} أجزاء من القلعة.`}</p><p>${ok?(more?`فُتح الدرس ${ar(i+2)}: ${LESSONS[i+1].t}.`:'أنهيت كل الدروس الموجودة الآن.'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
+function result(){const i=Q.i,pc=Math.round(Q.score/SPANS*100),ok=pc>PASS,r=rec(i),more=hasNext(i);r.q=Math.max(r.q,pc);save();const built=Q.won.filter(Boolean).length;if(ok){sWin();Q.won=PARTS.map(()=>true);$('play').classList.add('built')}quizScene(SPANS,false,-1,ok);
+  fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?'اكتملت قلعة الساعة وفُتحت بوابتها.':`بنيت ${ar(built)} من ${ar(SPANS)} أجزاء من القلعة.`}</p><p>${ok?(more?`فُتح الدرس ${ar(no(i)+1)}: ${LESSONS[i+1].t}.`:is2(i)?'أنهيت المدينة الأولى! مدينة المجسّمات بانتظارك.':'أنهيت مدينة المجسّمات!'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
    ok?[more?['إلى الدرس التالي',()=>{S.cur=i+1;save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]],ok?'girl':'teacher-f')}
 
 /* ---------- castles: Sara's pictures, each on a grass mound ---------- */
@@ -647,29 +722,31 @@ function start(){show('start');$('count').textContent=starSum();place()}
 function place(){const h=$('scene').offsetHeight,v=$('start').offsetHeight;if(h)$('scene').style.setProperty('--up',-Math.max(0,Math.min(h-v,h*.018))+'px')}
 function list(title,html,tip,to){show('list');$('list').className='';$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent=to?'الخريطة':'البداية';b.onclick=to?()=>to():start;$('list').firstChild.append(b)}
 function games(){const i=lessonOpen(S.cur)?S.cur:0,G=[
-  ['الرولر كوستر',trackOpen(i,0)?'ارسم السكة وأوصل الركاب':'يفتح بعد شرح الدرس وبناء المكعبات',trackOpen(i,0),()=>castleTrack(i)],
-  ['بناء المكعبات',cubesOpen(i)?'ابنِ مجسّمي الدرس من الرسم':'يفتح بعد شرح الدرس في المدرسة',cubesOpen(i),()=>cubes(i)],
+  ['الرولر كوستر',trackOpen(i,0)?'ارسم السكة وأوصل الركاب':'يفتح بعد شرح الدرس ومهمة الدرس',trackOpen(i,0),()=>castleTrack(i)],
+  [place2(1,i),cubesOpen(i)?(is2(i)?'لعبتان قصيرتان عن الدرس':'ابنِ مجسّمي الدرس من الرسم'):'يفتح بعد شرح الدرس في المدرسة',cubesOpen(i),()=>is2(i)?shop(i,0):cubes(i)],
   ['مكعّبات المساقط','١٠ مستويات، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية',true,()=>cubes(-1)],
   ['الاختبار',testOpen(i)?'أسئلة ضد الوقت':'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
-  list('الألعاب',G.map(([t,d,o])=>`<button class="row" ${o?'':'disabled'}><span><b>${t}</b>${d}</span></button>`).join(''),`الألعاب المفتوحة هي ألعاب الدرس ${ar(i+1)}: ${LESSONS[i].t}.`);
+  list('الألعاب',G.map(([t,d,o])=>`<button class="row" ${o?'':'disabled'}><span><b>${t}</b>${d}</span></button>`).join(''),`الألعاب المفتوحة هي ألعاب الدرس ${ar(no(i))} من ${CITY[cityOf(i)].h}: ${LESSONS[i].t}.`);
   $('list').querySelectorAll('.row').forEach((b,k)=>b.onclick=G[k][3])}
-const rewards=()=>list('المكافآت',LESSONS.map((l,i)=>`<div class="row"><span><b>الدرس ${ar(i+1)}: ${l.t}</b>${rec(i).q?`أفضل علامة ${ar(rec(i).q)}٪`:'لم تقدّم الاختبار بعد'}</span>${starRow(stars(i))}</div>`).join(''),'نجمة للنجاح بأكثر من ٥٠٪، ونجمتان من ٧٥٪، وثلاث نجوم للعلامة الكاملة.');
+const rewards=()=>list('المكافآت',CITY.flatMap(c=>LESSONS.slice(c.from,c.to).map((l,k)=>[l,c.from+k])).map(([l,i])=>`<div class="row"><span><b>${is2(i)?'الوحدة ١':'الوحدة ٢'}، الدرس ${ar(no(i))}: ${l.t}</b>${rec(i).q?`أفضل علامة ${ar(rec(i).q)}٪`:'لم تقدّم الاختبار بعد'}</span>${starRow(stars(i))}</div>`).join(''),'نجمة للنجاح بأكثر من ٥٠٪، ونجمتان من ٧٥٪، وثلاث نجوم للعلامة الكاملة.');
 $('bLes').onclick=()=>home();$('bGam').onclick=games;$('bRew').onclick=rewards;$('toStart').onclick=start;$('cMap').onclick=()=>home();addEventListener('resize',()=>{if(!$('start').hidden)place()});
 
-const TODO=['احضر شرح الدرس لتفتح مهمة المكعبات.','اختر «مهمة الدرس» وابنِ المجسّمين لتفتح الرولر كوستر.','ارسم السكتين بشكل صحيح ليفتح الاختبار.','أجب عن أكثر من ٥٠٪ ليفتح الدرس التالي.'],
- NEED=['','','تفتح بعد أن تنهي «مهمة الدرس» في قلعة المكعبات.','تفتح بعد أن ترسم سكتي الرولر كوستر.'];
+const TODO=['احضر شرح الدرس لتفتح مهمة المكعبات.','اختر «مهمة الدرس» وابنِ المجسّمين لتفتح الرولر كوستر.','ارسم السكتين بشكل صحيح ليفتح الاختبار.','أجب عن أكثر من ٥٠٪ ليفتح الدرس التالي.'],TODO2=['احضر شرح الدرس لتفتح مهمة الورشة.','أنهِ «مهمة الدرس» لتفتح الرولر كوستر.'],
+ NEED=['','','تفتح بعد أن تنهي «مهمة الدرس» في المحطة الثانية.','تفتح بعد أن ترسم سكتي الرولر كوستر.'];
 function home(){show('map');
   if(!lessonOpen(S.cur))S.cur=0;const i=S.cur,r=rec(i),T=mainDone(i).filter(Boolean).length;
-  $('less').replaceChildren(...LESSONS.map((l,k)=>{const b=document.createElement('button');b.textContent='الدرس '+ar(k+1)+(rec(k).q>PASS?' ✓':'');b.disabled=!lessonOpen(k);b.setAttribute('aria-pressed',k===i);b.title=l.t;b.onclick=()=>{S.cur=k;save();home()};return b}));
-  $('lname').innerHTML=`<b>${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
+  const C=cityOf(i),Y=CITY[C];document.querySelector('#map h1').textContent=Y.h;$('map').classList.toggle('paper',C===0);
+  $('city').replaceChildren(...CITY.map((y,k)=>{const b=document.createElement('button');b.textContent=y.t;b.setAttribute('aria-pressed',k===C);b.onclick=()=>{if(k===C)return;let n=y.from;while(n+1<y.to&&rec(n).q>PASS)n++;S.cur=n;save();home()};return b}));
+  $('less').replaceChildren(...LESSONS.slice(Y.from,Y.to).map((l,n)=>{const k=Y.from+n,b=document.createElement('button');b.setAttribute('aria-label','الدرس '+ar(n+1)+': '+l.t);b.textContent=(Y.to-Y.from>3?'':'الدرس ')+ar(n+1)+(rec(k).q>PASS?' ✓':'');b.disabled=!lessonOpen(k);b.setAttribute('aria-pressed',k===i);b.title=l.t;b.onclick=()=>{S.cur=k;save();home()};return b}));
+  $('lname').innerHTML=`<b>الدرس ${ar(no(i))}: ${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
   const now=!r.s?0:!r.c?1:T<2?2:3;
-  $('next').innerHTML=r.q>PASS?(LESSONS[i+1]?'<b>أحسنت!</b> نجحت، والدرس التالي مفتوح. اختره من الأعلى.':'<b>أحسنت!</b> نجحت في آخر درس.'):`<b>خطوتك الآن: ${PLACE[now]}</b> ${TODO[now]}`;
+  $('next').innerHTML=r.q>PASS?(hasNext(i)?'<b>أحسنت!</b> نجحت، والدرس التالي مفتوح. اختره من الأعلى.':'<b>أحسنت!</b> نجحت في آخر درس من هذه المدينة.'):`<b>خطوتك الآن: ${place2(now,i)}</b> ${C===0&&TODO2[now]||TODO[now]}`;
   const L=[['school',r.s?'أنهيت الشرح':'ابدأ من هنا',true,()=>classroom(i)],
-   ['cubes',cubesOpen(i)?(r.c?'أنهيت البناء':'اللعبة ومهمة الدرس'):'اللعبة مفتوحة',true,()=>castleCubes(i)],
-   ['track',trackOpen(i,0)?`${ar(T)} من ٢`:'تفتح بعد المكعبات',trackOpen(i,0),()=>castleTrack(i)],
+   ['cubes',cubesOpen(i)?(r.c?'أنهيت المهمة':C?'اللعبة ومهمة الدرس':'مهمة الدرس'):C?'اللعبة مفتوحة':'طاولة الرسم مفتوحة',true,()=>castleCubes(i)],
+   ['track',trackOpen(i,0)?`${ar(T)} من ٢`:C?'تفتح بعد المكعبات':'تفتح بعد الورشة',trackOpen(i,0),()=>castleTrack(i)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   $('park').querySelectorAll('.st').forEach(e=>e.remove());
-  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'')+(o?'':' shut');b.setAttribute('aria-disabled',!o);b.onclick=o?go:()=>{$('next').innerHTML=`<b>${PLACE[n]} مقفلة الآن.</b> ${NEED[n]}`;$('next').scrollIntoView({block:'nearest'})};b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${PLACE[n]}</b><span>${s}</span></span>`;$('park').append(b)});rails();towers()}
+  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'')+(o?'':' shut');b.setAttribute('aria-disabled',!o);b.onclick=o?go:()=>{$('next').innerHTML=`<b>${place2(n,i)} مقفلة الآن.</b> ${NEED[n]}`;$('next').scrollIntoView({block:'nearest'})};b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${place2(n,i)}</b><span>${s}</span></span>`;$('park').append(b)});rails();towers()}
 // the pictures stand on the map until the 3D castles are ready, and stay if the phone cannot draw them
 function towers(){const p=$('park');if($('map').hidden||!window.World)return;const n=['school','cubes','track','test'];
   p.classList.toggle('d3',!!World.map(p,[...p.querySelectorAll('.st')].map((b,i)=>({el:b.querySelector('svg'),btn:b,n:n[i],shut:b.classList.contains('shut'),now:b.classList.contains('now')}))))}
