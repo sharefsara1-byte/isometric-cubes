@@ -254,11 +254,13 @@ let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const rec=i=>S.L[i]=S.L[i]||{s:0,c:0,t:[0,0],q:0,seen:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const lessonOpen=i=>S.all||no(i)===1||rec(CITY[cityOf(i)].ids[no(i)-2]).q>PASS; // each city opens from its first lesson
-const cubesOpen=i=>S.all||!!rec(i).s;
-const trackOpen=(i,k)=>S.all||(!!rec(i).c&&(k===0||!!rec(i).t[0]));
+// REVIEW: true opens every lesson and station for Sara's review. Set it to false before students use the game: the ordered unlocking comes back
+const REVIEW=true,allOpen=()=>REVIEW||S.all;
+const lessonOpen=i=>allOpen()||no(i)===1||rec(CITY[cityOf(i)].ids[no(i)-2]).q>PASS; // each city opens from its first lesson
+const cubesOpen=i=>allOpen()||!!rec(i).s;
+const trackOpen=(i,k)=>allOpen()||(!!rec(i).c&&(k===0||!!rec(i).t[0]));
 const MAIN=2,mainDone=i=>rec(i).t.slice(0,MAIN);
-const testOpen=i=>S.all||mainDone(i).every(Boolean);
+const testOpen=i=>allOpen()||mainDone(i).every(Boolean);
 
 /* ---------- sound ---------- */
 let AC;
@@ -554,12 +556,12 @@ function castleCubes(i){if(shopAt(i)){const C=!is2(i);list(C?'قلعة المك�
 function fitCub(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
 addEventListener('resize',fitCub);
 function cubes(i,from=S.cur){$('cub').title=i<0?'مكعّبات المساقط':'بناء المكعبات';open(i<0?'مكعّبات المساقط':here(1,i));cubeL=i;if(i<0)$('chips').replaceChildren(...acts([['القلعة',()=>castleCubes(from)]]).children);$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'projections.html':'cubes.html#lesson-'+(LESSONS[i].cube||i+1);fitCub();if(i>=0)cubeBtn()}
-const cubeBtn=()=>{if(rec(cubeL).c||S.all)$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>castleTrack(cubeL),true]]).children)};
+const cubeBtn=()=>{if(rec(cubeL).c||allOpen())$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>castleTrack(cubeL),true]]).children)};
 addEventListener('message',e=>{if(e.source===$('cub').contentWindow&&e.data&&e.data.isoCubes==='done'&&cubeL>=0){rec(cubeL).c=1;save();sWin();cubeBtn()}});
 
 /* the workshop of unit 1: pick a label in the panel, then tap its place on the drawing. Two short rounds per lesson */
 function shop(i,k){const W=LESSONS[i].shop[k],left=shuffle(W.items.map((_,n)=>n)),done=new Set(),miss={};let on=left[0];
-  open(here(1,i),LESSONS[i].shop.map((w,n)=>({n:ar(n+1),t:w.t,open:n<=k||rec(i).c||S.all,on:n===k,go:()=>shop(i,n)})));scale(W.k,0,{});
+  open(here(1,i),LESSONS[i].shop.map((w,n)=>({n:ar(n+1),t:w.t,open:n<=k||rec(i).c||allOpen(),on:n===k,go:()=>shop(i,n)})));scale(W.k,0,{});
   const at=n=>{const[x,y]=W.items[n][1];return W.box?[x,-y]:P(x,0,y)},R=17;
   const marks=()=>W.items.map((t,n)=>{const p=at(n);const l=t[4]?P(t[4][0],0,t[4][1]):p;if(done.has(n))return t[3]?t[3]()+num([p[0],p[1]],'✓').replace('r="13"','r="11"'):text([l[0],l[1]+7],short(t[0]),COL.ok,'style="font-size:22px"');
     const hot=on!=null&&miss[on]>=TRIES&&t[0]===W.items[on][0];return `<g class="tgt" data-k="${n}" tabindex="0" role="button" aria-label="مكان ${ar(n+1)}"><circle cx="${f(p[0])}" cy="${f(p[1])}" r="34" fill="transparent"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${R}" fill="${hot?'#bfeecb':'#ffd43b'}" stroke="${hot?COL.ok:'#2b1640'}" stroke-width="${hot?5:3}"/><text x="${f(p[0])}" y="${f(p[1]+7)}" text-anchor="middle" fill="#2b1640" style="font-size:20px;pointer-events:none">؟</text></g>`}).join('');
@@ -803,10 +805,10 @@ const sndLabel=()=>{$('snd').innerHTML=`<svg viewBox="0 0 26 26" aria-hidden="tr
 $('snd').onclick=()=>{S.sound=!S.sound;save();sndLabel()};sndLabel();
 $('back').onclick=home;
 // open the page with #teacher to get the button that unlocks everything; students never see it
-const teacher=()=>{$('all').hidden=location.hash!=='#teacher';$('all').textContent=S.all?'للمعلّم: أعد القفل':'للمعلّم: افتح كل المراحل'};
+const teacher=()=>{$('all').hidden=REVIEW||location.hash!=='#teacher';$('all').textContent=S.all?'للمعلّم: أعد القفل':'للمعلّم: افتح كل المراحل'};
 addEventListener('hashchange',teacher);$('all').onclick=()=>{S.all=!S.all;save();teacher();home()};teacher();
 // inside an app there is no address bar: five quick taps on the city's name show the same button
-let taps=0,tapT;document.querySelector('#map h1').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>4){taps=0;$('all').hidden=false;$('all').scrollIntoView({block:'nearest'})}};
+let taps=0,tapT;document.querySelector('#map h1').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>4&&!REVIEW){taps=0;$('all').hidden=false;$('all').scrollIntoView({block:'nearest'})}};
 let sure=0;$('reset').onclick=()=>{if(!sure){$('reset').textContent='يُمحى تقدّمك. اضغط للتأكيد';sure=setTimeout(()=>{sure=0;$('reset').textContent='ابدأ من جديد'},4000);return}
   clearTimeout(sure);sure=0;$('reset').textContent='ابدأ من جديد';S=Object.assign(fresh(),{sound:S.sound,pace:S.pace});save();teacher();home()};
 const ro=new ResizeObserver(()=>{if(sc&&!anim){const c=$('gC')&&$('gC').innerHTML,o=$('gO')&&$('gO').innerHTML,b=bd.children[1]&&bd.children[1].innerHTML;draw();$('gC').innerHTML=c||'';$('gO').innerHTML=o||'';if(b)bd.children[1].innerHTML=b}else if(!$('map').hidden)rails()});
