@@ -79,14 +79,15 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 #map{flex:1;display:flex;flex-direction:column;position:relative;isolation:isolate}
 #map header{padding:clamp(14px,3vh,30px) clamp(16px,4vw,56px) 0;max-width:900px}
 #map h1{font-size:clamp(34px,5.4vw,60px)}
+#next{font-weight:700;margin-top:4px}#next b{background:var(--sun);border-radius:6px;padding:0 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #map header p{font-size:clamp(18px,1.7vw,22px);max-width:46ch}
 #park{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding:0 clamp(8px,2vw,32px);position:relative}
 #rail{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .st{background:none;border:0;padding:0;display:grid;justify-items:center;border-radius:20px}
 .st:nth-of-type(odd){transform:translateY(5vh)}.st:nth-of-type(even){transform:translateY(-4vh)}
 .st svg{width:100%;height:auto;max-height:46vh;overflow:visible}
-.st:not(:disabled):hover svg{transform:translateY(-5px)}.st svg{transition:transform .15s}
-.st:disabled{opacity:1}.st:disabled svg{filter:saturate(.25) brightness(1.08)}
+.st:not(.shut):hover svg{transform:translateY(-5px)}.st svg{transition:transform .15s}
+.st.shut svg{filter:saturate(.25) brightness(1.08)}
 .sign{background:var(--paper);border:2.5px solid var(--ink);border-radius:8px;padding:4px 14px 6px;margin-top:-12px;text-align:center;position:relative}
 .sign b{display:block;font:400 clamp(20px,2vw,28px)/1.25 Lalezar,sans-serif}
 .sign span{font-size:16px;font-weight:600;line-height:1.35;display:block}
@@ -109,7 +110,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 #chips button.done:not([aria-pressed=true]){background:#c9efd2}
 #two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);min-height:0}
 #boardBox{position:relative;background:var(--paper);min-height:0;overflow:hidden}
-#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#board{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 #board text{font:700 17px "IBM Plex Sans Arabic",sans-serif}
 #comp{position:absolute;bottom:8px;width:clamp(118px,15vw,190px);pointer-events:none}
 #comp.r{right:8px}#comp.l{left:8px}
@@ -176,7 +177,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
   <button id="cGo" class="pri">ابدأ الشرح</button><button id="cTab">طاولة الرسم</button><p id="cCount"></p></div><button id="cMap">الخريطة</button></section>
  <section id="list" hidden></section>
  <section id="map" hidden>
-  <header><h1>مدينة الرسم الصناعي</h1><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p></header>
+  <header><h1>مدينة الرسم الصناعي</h1><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p><p id="next" role="status"></p></header>
   <div id="park"><svg id="rail" aria-hidden="true"></svg></div>
   <footer><p id="rule">تنجح في الاختبار بأكثر من ٥٠٪، فيفتح الدرس التالي.</p>
    <button id="all" hidden>للمعلّم: افتح كل المراحل</button><button id="toStart">البداية</button><button id="reset">ابدأ من جديد</button></footer>
@@ -337,7 +338,7 @@ function why(v,u){ // v wanted 3D step, u drawn 2D vector
 const bd=$('board');let sc=null,anim=0;
 const stopAnim=()=>{cancelAnimationFrame(anim);anim=0};
 // sc: {see:[3D pts], under:svg, user:[nodes], draw:bool, onDraw:fn, grid:bool, over:svg}
-function setScene(o){stopAnim();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);
+function setScene(o){stopAnim();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);bd.style.touchAction=sc.draw?'none':'';
   $('comp').style.display=sc.grid?'':'none';$('comp').setAttribute('class',sc.comp||'r');bd.setAttribute('aria-label',sc.draw?'شبكة الرسم: اسحب أو اضغط على نقطة، أو استخدم الأسهم ثم Enter':'رسم توضيحي');draw()}
 function fit(){if(sc.box){const r=$('boardBox').getBoundingClientRect(),a=(r.width||4)/(r.height||3);let[x,y,w,h]=sc.box;if(w/h<a){x-=(h*a-w)/2;w=h*a}else{y-=(w/a-h)/2;h=w/a}return sc.vb={x,y,w,h}}const q=sc.see.map(p=>P(...p));let x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0])),y0=Math.min(...q.map(p=>p[1])),y1=Math.max(...q.map(p=>p[1]));
   const m=sc.pad||[1.3*CX,1.9*U,1.7*U];x0-=m[0];x1+=m[0];y0-=m[1];y1+=m[2];
@@ -436,8 +437,8 @@ function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson
 /* cube building: the original game, in its own file */
 let cubeL=-1;
 // the cubes castle holds the lesson task (cubes.html) and Sara's original game (projections.html), which must stay byte for byte as approved
-function castleCubes(i){list('قلعة المكعبات',`<button class="row"><span><b>مكعّبات المساقط</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button><button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(i+1)}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'تفتح بعد شرح الدرس في المدرسة'}</span></button>`,'مهمة الدرس تفتح السكة. أما مكعّبات المساقط فمفتوحة دائماً.',home);
-  $('list').className='city';const[a,b]=$('list').querySelectorAll('.row');a.onclick=()=>cubes(-1,i);b.onclick=()=>cubes(i)}
+function castleCubes(i){list('قلعة المكعبات',`<button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(i+1)}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'مقفلة: احضر شرح الدرس في المدرسة أولاً'}</span></button><button class="row"><span><b>مكعّبات المساقط: لعب حر</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button>`,'مهمة الدرس وحدها تفتح المحطة التالية. مكعّبات المساقط تدريب مفتوح دائماً.',home);
+  $('list').className='city';const[a,b]=$('list').querySelectorAll('.row');b.onclick=()=>cubes(-1,i);a.onclick=()=>cubes(i)}
 // the original game needs 780px of height on a wide screen; the castle bar takes some, so show it slightly smaller instead of touching its file
 function fitCub(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
 addEventListener('resize',fitCub);
@@ -584,17 +585,20 @@ function games(){const i=lessonOpen(S.cur)?S.cur:0,G=[
 const rewards=()=>list('المكافآت',LESSONS.map((l,i)=>`<div class="row"><span><b>الدرس ${ar(i+1)}: ${l.t}</b>${rec(i).q?`أفضل علامة ${ar(rec(i).q)}٪`:'لم تقدّم الاختبار بعد'}</span>${starRow(stars(i))}</div>`).join(''),'نجمة للنجاح بأكثر من ٥٠٪، ونجمتان من ٧٥٪، وثلاث نجوم للعلامة الكاملة.');
 $('bLes').onclick=()=>home();$('bGam').onclick=games;$('bRew').onclick=rewards;$('toStart').onclick=start;$('cMap').onclick=()=>home();addEventListener('resize',()=>{if(!$('start').hidden)place()});
 
+const TODO=['احضر شرح الدرس لتفتح مهمة المكعبات.','اختر «مهمة الدرس» وابنِ المجسّمين لتفتح الرولر كوستر.','ارسم السكتين بشكل صحيح ليفتح الاختبار.','أجب عن أكثر من ٥٠٪ ليفتح الدرس التالي.'],
+ NEED=['','','تفتح بعد أن تنهي «مهمة الدرس» في قلعة المكعبات.','تفتح بعد أن ترسم سكتي الرولر كوستر.'];
 function home(){show('map');
   if(!lessonOpen(S.cur))S.cur=0;const i=S.cur,r=rec(i),T=r.t.filter(Boolean).length;
   $('less').replaceChildren(...LESSONS.map((l,k)=>{const b=document.createElement('button');b.textContent='الدرس '+ar(k+1)+(rec(k).q>PASS?' ✓':'');b.disabled=!lessonOpen(k);b.setAttribute('aria-pressed',k===i);b.title=l.t;b.onclick=()=>{S.cur=k;save();home()};return b}));
   $('lname').innerHTML=`<b>${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
   const now=!r.s?0:!r.c?1:T<2?2:3;
+  $('next').innerHTML=r.q>PASS?(LESSONS[i+1]?'<b>أحسنت!</b> نجحت، والدرس التالي مفتوح. اختره من الأعلى.':'<b>أحسنت!</b> نجحت في آخر درس.'):`<b>خطوتك الآن: ${PLACE[now]}</b> ${TODO[now]}`;
   const L=[['school',r.s?'أنهيت الشرح':'ابدأ من هنا',true,()=>classroom(i)],
    ['cubes',cubesOpen(i)?(r.c?'أنهيت البناء':'اللعبة ومهمة الدرس'):'اللعبة مفتوحة',true,()=>castleCubes(i)],
    ['track',trackOpen(i,0)?`${ar(T)} من ٢`:'تفتح بعد المكعبات',trackOpen(i,0),()=>castleTrack(i)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   $('park').querySelectorAll('.st').forEach(e=>e.remove());
-  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'');b.disabled=!o;b.onclick=go;b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${PLACE[n]}</b><span>${s}</span></span>`;$('park').append(b)});rails()}
+  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'')+(o?'':' shut');b.setAttribute('aria-disabled',!o);b.onclick=o?go:()=>{$('next').innerHTML=`<b>${PLACE[n]} مقفلة الآن.</b> ${NEED[n]}`;$('next').scrollIntoView({block:'nearest'})};b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${PLACE[n]}</b><span>${s}</span></span>`;$('park').append(b)});rails()}
 function rails(){const r=$('park').getBoundingClientRect(),q=[...$('park').querySelectorAll('.st')].map(b=>{const s=b.querySelector('svg').getBoundingClientRect();return[s.left-r.left+s.width/2,s.top-r.top+s.height*.9]});if(q.length<4)return;
   const d='M'+q[0]+q.slice(1).map((p,i)=>{const a=q[i],m=(a[0]+p[0])/2;return `C${m} ${a[1]} ${m} ${p[1]} ${p}`}).join('');$('rail').setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
   $('rail').innerHTML=`<path d="${d}" fill="none" stroke="#2b1640" stroke-width="30"/><path d="${d}" fill="none" stroke="#fff" stroke-width="24"/><path d="${d}" fill="none" stroke="#a8794f" stroke-width="24" stroke-dasharray="6 12"/><path d="${d}" fill="none" stroke="#dc1f38" stroke-width="7"/>`}
@@ -605,6 +609,8 @@ $('back').onclick=home;
 // open the page with #teacher to get the button that unlocks everything; students never see it
 const teacher=()=>{$('all').hidden=location.hash!=='#teacher';$('all').textContent=S.all?'للمعلّم: أعد القفل':'للمعلّم: افتح كل المراحل'};
 addEventListener('hashchange',teacher);$('all').onclick=()=>{S.all=!S.all;save();teacher();home()};teacher();
+// inside an app there is no address bar: five quick taps on the city's name show the same button
+let taps=0,tapT;document.querySelector('#map h1').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>4){taps=0;$('all').hidden=false;$('all').scrollIntoView({block:'nearest'})}};
 let sure=0;$('reset').onclick=()=>{if(!sure){$('reset').textContent='يُمحى تقدّمك. اضغط للتأكيد';sure=setTimeout(()=>{sure=0;$('reset').textContent='ابدأ من جديد'},4000);return}
   clearTimeout(sure);sure=0;$('reset').textContent='ابدأ من جديد';S=Object.assign(fresh(),{sound:S.sound,pace:S.pace});save();teacher();home()};
 const ro=new ResizeObserver(()=>{if(sc&&!anim){const c=$('gC')&&$('gC').innerHTML,o=$('gO')&&$('gO').innerHTML,b=bd.children[1]&&bd.children[1].innerHTML;draw();$('gC').innerHTML=c||'';$('gO').innerHTML=o||'';if(b)bd.children[1].innerHTML=b}else if(!$('map').hidden)rails()});

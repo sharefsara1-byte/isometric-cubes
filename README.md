@@ -15,3 +15,5 @@
 
 ## القلاع
 صور القلاع الأربع من رسم سارة، في `art/`: نسخة مقصوصة للخريطة (`school`، `cubes-castle`، `coaster-castle`، `clock-castle`) ونسخة كاملة لشاشة الدخول (`cubes-park`، `coaster-park`، `clock-park`). قلعة الاختبار تبدأ من `clock-plan` (مخطط أبيض) ثم يظهر كل جزء من `clock-castle` حسب حدوده في `PARTS` داخل `index.html`. لتبديل صورة الساعة يجب ضبط `PARTS` ومركز الساعة `CK`.
+
+On phones, `projections.html` and `cubes.html` carry one extra style block (marked "Phone layout"). It is the only difference between `projections.html` and the original game. Five quick taps on the city name on the map show the teacher button that opens every stage (same as `#teacher` in the address).
