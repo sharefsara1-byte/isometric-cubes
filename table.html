@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طاولة الرسم</title>
+<meta name="claude:search" content="طاولة رسم صناعي تفاعلية بالعربية: مسطرة T ومثلثا ٣٠/٦٠ و٤٥ ومسطرة قياس وفرجار وقلم. يرسم الأستاذ الخطوة على اللوح ويعيدها الطالب بالأدوات. Interactive drafting table with T-square, set squares, ruler and compass.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b1640;--red:#dc1f38;--sun:#ffd43b;--ok:#137a3e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#c98325 url(art/classroom.webp) center 0/cover;color:var(--ink);font:18px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+button{font:700 17px/1.2 "IBM Plex Sans Arabic",sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer}
+button.pri{background:var(--red);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:4px solid #0b62a8;outline-offset:2px}
+h1{font:400 clamp(24px,2.4vw,34px)/1.15 Lalezar,sans-serif;margin:0;color:var(--sun)}p{margin:0}
+#all{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:clamp(6px,1vw,14px);padding:clamp(6px,1vw,14px)}
+#desk{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:8px}
+#sheet{width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;background:#d79a4e;border:3px solid #6b3510;border-radius:10px;display:block}
+#sheet text,#demo text{font:700 var(--f,6px) "IBM Plex Sans Arabic",sans-serif}
+#tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#tray button{display:grid;justify-items:center;gap:2px;padding:5px 2px;font-size:15px}
+#tray svg{width:40px;height:30px}
+#tray button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:#fff;outline:2.5px solid var(--ink)}
+#tray button.need:not([aria-pressed=true]){background:var(--sun)}
+#ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;background:rgb(255 255 255/.92);border-radius:10px;padding:4px 10px;font-weight:600;font-size:16px}
+#ctl button{min-height:40px;font-size:16px;padding:4px 12px}#ctl b{min-width:3.2em;text-align:center}#ctl span{flex:1}
+#board{background:#144f22;border:clamp(7px,.9vw,13px) solid #a4561a;outline:2.5px solid #5b2b08;border-radius:12px;color:#fff;padding:clamp(8px,1.1vw,18px);display:flex;flex-direction:column;gap:10px;overflow:auto}
+#chips{display:flex;flex-wrap:wrap;gap:6px}#chips button{min-height:40px;font-size:15px;padding:4px 10px}#chips [aria-pressed=true]{background:var(--sun)}
+#demo{width:100%;flex:1 1 auto;min-height:120px;max-height:40vh;background:rgb(0 0 0/.16);border-radius:8px}
+#demo .now{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .3s forwards}@keyframes draw{to{stroke-dashoffset:0}}
+#txt{font-size:clamp(17px,1.4vw,21px)}#txt b{color:var(--sun)}
+#say{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:8px 12px;font-weight:600}
+#say.bad{background:#ffe1e3;border-color:var(--red)}#say.good{background:#d6f5dd;border-color:var(--ok)}
+#acts{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-aspect-ratio:1/1){
+ #all{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,42dvh);gap:6px;padding:6px}
+ #tray{gap:4px}#tray button{font-size:13px;padding:3px 0}#tray svg{width:34px;height:25px}#ctl{font-size:14px;padding:3px 6px}#ctl button{font-size:14px;padding:4px 9px}
+ #board{display:grid;grid-template-columns:38% minmax(0,1fr);gap:6px 10px;align-content:start}#chips,#say,#acts{grid-column:1/-1}h1{display:none}#demo{min-height:0;height:104px}#txt{line-height:1.4}#say{font-size:16px;padding:6px 10px;line-height:1.4}#chips{flex-wrap:nowrap;overflow-x:auto}#chips button{flex:none}#chips{min-height:44px}
+}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#tray svg{display:none}#tray button{min-height:36px}#ctl{min-height:36px;padding:2px 8px}#ctl button{min-height:34px}#demo{min-height:90px}#txt{font-size:16px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){h1{display:none}#board{gap:6px;padding:6px}#chips{flex-wrap:nowrap;overflow-x:auto;flex:none}#chips button{flex:none}#demo{flex:none;height:88px;min-height:0}#txt{line-height:1.35}}
+@media(min-width:1600px) and (min-height:780px){#tray button{font-size:21px;padding:8px 2px}#tray svg{width:60px;height:45px}#ctl,#ctl button{font-size:21px}#chips button,#acts button{font-size:20px;padding:8px 16px}#txt{font-size:25px}#say{font-size:22px}h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){#demo .now{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div id="all">
+ <div id="desk"><svg id="sheet" direction="ltr" role="application" aria-label="ورقة الرسم على الطاولة"></svg>
+  <div id="ctl"></div><div id="tray" role="group" aria-label="أدوات الرسم"></div></div>
+ <div id="board"><div id="chips" role="group" aria-label="التمارين"></div><h1 id="ttl"></h1><svg id="demo" direction="ltr" aria-hidden="true"></svg><p id="txt"></p><div id="say" role="status" hidden></div><div id="acts"></div></div>
+</div>
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),f=v=>+v.toFixed(2);
+const tell=m=>{if(parent!==window)parent.postMessage({isoTable:m},'*')};
+/* The sheet is 200 x 130 units (1 unit = 1 mm on paper), y up. */
+const SW=200,SH=130,R=Math.PI/180,C30=Math.cos(30*R);
+const add=(p,r,a)=>[p[0]+r*Math.cos(a*R),p[1]+r*Math.sin(a*R)],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+
+/* ---------- exercises ----------
+   A step holds things to draw in any order: L line p-q, G long line from p towards q (longer is fine),
+   M a measured mark at q from p, A arc with centre c, radius r, between two angles. show = labelled points that appear once it is done. */
+const L=(p,q)=>({k:'L',p,q}),G=(p,q)=>({k:'G',p,q}),M=(p,q)=>({k:'M',p,q}),A=(c,r,a,b)=>({k:'A',c,r,a,b});
+const cube=(()=>{const a=[100,18],s=40,b=add(a,s,30),j=add(a,s,150),d=add(a,s,90),h=add(b,s,90),z=add(j,s,90),w=add(d,2*s*.5,90);return{a,b,j,d,h,z,w}})();
+const hexa=(()=>{const m=[100,65],r=30;return{m,r,a:add(m,r,-90),b:add(m,r,-30),j:add(m,r,30),d:add(m,r,90),h:add(m,r,150),w:add(m,r,210)}})();
+const EX=[
+ {t:'الخطوط بالأدوات',pts:[['أ',[40,25]],['ب',[160,25]]],steps:[
+  {x:'الخط الأفقي: اختر <b>مسطرة T</b> وحرّكها حتى تصل حافتها العليا إلى النقطتين أ وب. ثم اختر <b>القلم</b> وارسم من اليسار إلى اليمين.',need:['t','pen'],go:[L([40,25],[160,25])],show:[['ج',[40,85]]]},
+  {x:'الخط الرأسي: ضع <b>المثلث</b> فوق مسطرة T وحرّكه حتى تصل حافته القائمة إلى أ وج. ثم ارسم من الأسفل إلى الأعلى.',need:['s45','s30','pen'],go:[L([40,25],[40,85])],tip:'الحافة الرأسية للمثلث يجب أن تمر بالنقطتين أ وج. إذا كان المثلث قصيراً، استخدم مثلث ٣٠/٦٠ ودوّره.',show:[['د',add([40,25],80,30)]]},
+  {x:'خط يميل <b>٣٠°</b>: استخدم مثلث ٣٠/٦٠ وصِل أ مع د.',need:['s30','pen'],go:[L([40,25],add([40,25],80,30))],tip:'ضع الضلع الطويل على مسطرة T، واقلب المثلث حتى تصعد حافته المائلة نحو اليمين.',show:[['هـ',add([40,25],70,45)]]},
+  {x:'خط يميل <b>٤٥°</b>: استخدم مثلث ٤٥ وصِل أ مع هـ.',need:['s45','pen'],go:[L([40,25],add([40,25],70,45))],tip:'استخدم مثلث ٤٥، واقلبه حتى تصعد حافته المائلة نحو اليمين.'}]},
+ {t:'المكعب الأيزومتري',pts:[['أ',cube.a]],steps:[
+  {x:'من النقطة أ ارسم المحاور الثلاثة: خط <b>٣٠°</b> نحو اليمين، وخط <b>٣٠°</b> نحو اليسار، وخط <b>رأسي</b>. ضع مسطرة T عند أ أولاً، ومثلث ٣٠/٦٠ فوقها.',need:['t','s30','pen'],go:[G(cube.a,cube.b),G(cube.a,cube.j),G(cube.a,cube.d)],tip:'اجعل حافة مسطرة T عند النقطة أ. اقلب المثلث لتغيّر جهة الميل.'},
+  {x:'بـ<b>مسطرة القياس</b>: اسحب من أ على كل محور وعلّم بُعد <b>٤٠</b>. مسطرة القياس للقياس فقط، ولا نرسم بها.',need:['rul'],go:[M(cube.a,cube.b),M(cube.a,cube.j),M(cube.a,cube.d)],tip:'ابدأ السحب من النقطة أ، وتابع على المحور حتى يصير القياس ٤٠.',show:[['ب',cube.b],['ج',cube.j],['د',cube.d]]},
+  {x:'من ب ومن ج ارسم خطين <b>رأسيين</b> إلى الأعلى، موازيين للخط أ د.',need:['t','s30','pen'],go:[G(cube.b,cube.h),G(cube.j,cube.z)],tip:'حرّك المثلث حتى تمر حافته الرأسية بالنقطة، وابدأ الرسم منها.'},
+  {x:'من د ارسم خطين مائلين <b>٣٠°</b> يميناً ويساراً حتى يلتقيا بالخطين الرأسيين.',need:['t','s30','pen'],go:[L(cube.d,cube.h),L(cube.d,cube.z)],tip:'ارفع مسطرة T إلى د، وتابع حتى تلتقي بالخط الرأسي.',show:[['هـ',cube.h],['ز',cube.z]]},
+  {x:'أغلق السطح العلوي: من هـ خط <b>٣٠°</b> نحو اليسار، ومن ز خط <b>٣٠°</b> نحو اليمين، حتى يلتقيا في و.',need:['t','s30','pen'],go:[L(cube.h,cube.w),L(cube.z,cube.w)],tip:'ارفع مسطرة T إلى هـ وز. نقطة اللقاء فوق د مباشرة.',show:[['و',cube.w]]}],
+  end:[[cube.a,cube.b,cube.h,cube.d],[cube.a,cube.j,cube.z,cube.d],[cube.d,cube.h,cube.w,cube.z]]},
+ {t:'السداسي بالفرجار',pts:[['م',hexa.m]],steps:[
+  {x:'ارسم محورين يمران بالمركز م: <b>أفقي</b> بمسطرة T و<b>رأسي</b> بالمثلث. مُدّهما أبعد من ٤٠ من كل جهة.',need:['t','s30','pen'],go:[{k:'X',p:[60,65],q:[140,65]},{k:'X',p:[100,25],q:[100,105]}],tip:'للرأسي: أنزل مسطرة T أسفل المركز، ودوّر مثلث ٣٠/٦٠ على ضلعه القصير ليصير أطول.'},
+  {x:'افتح <b>الفرجار ٣٠</b>، وهو طول ضلع السداسي. ضع الإبرة على م، ثم اسحب القلم الأحمر <b>دورة كاملة</b>.',need:['com'],go:[A(hexa.m,30,0,360)],tip:'اضبط الفتحة على ٣٠ والإبرة على م، ثم اسحب طرف القلم حول الإبرة دورة كاملة.',show:[['أ',hexa.a],['د',hexa.d]]},
+  {x:'بنفس الفتحة: ضع الإبرة على <b>أ</b> وارسم قوساً يقطع الدائرة من الجهتين، ثم كرّر من <b>د</b>.',need:['com'],go:[A(hexa.a,30,30,150),A(hexa.d,30,210,330)],tip:'لا تغيّر الفتحة. حرّك الإبرة إلى النقطة، ثم اسحب حتى يقطع القوس الدائرة مرتين.',show:[['ب',hexa.b],['ج',hexa.j],['هـ',hexa.h],['و',hexa.w]]},
+  {x:'صِل النقاط الست على الترتيب: أ ب ج د هـ و. ضلعان رأسيان، وأربعة أضلاع تميل <b>٣٠°</b>.',need:['t','s30','pen'],go:[L(hexa.a,hexa.b),L(hexa.b,hexa.j),L(hexa.j,hexa.d),L(hexa.d,hexa.h),L(hexa.h,hexa.w),L(hexa.w,hexa.a)],tip:'حرّك مسطرة T إلى إحدى نقطتي الضلع، ثم المثلث فوقها.'}],
+  end:[[hexa.a,hexa.b,hexa.j,hexa.d,hexa.h,hexa.w]]}];
+
+/* ---------- state ---------- */
+const KEY='iso-table-1';let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let ex=0,st=0,left=[],els=[],pts=[],bad=0,over=false,tool='t',drag=null,ghost=false;
+const T={on:false,y:60},Q={on:0,x:120,m:1,up:0},RU={on:false,p:[0,0],q:[60,0]},K={on:false,c:[100,65],r:20,a:0};
+const free=()=>ex===EX.length;
+
+/* ---------- geometry of the tools ---------- */
+const tri=()=>{const b=Q.on===45?68:Q.up?52:90,h=Q.on===45?68:Q.up?90:52,s=Q.m;return{b,h,v:[[Q.x,T.y],[Q.x+s*b,T.y],[Q.x,T.y+h]]}};
+const edges=()=>{const e=[];if(T.on)e.push([[0,T.y],[SW,T.y]]);if(T.on&&Q.on){const{v}=tri();e.push([v[0],v[2]],[v[1],v[2]])}return e};
+const cross=(a,b,c,d)=>{const x=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(Math.abs(x)<1e-6)return null;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/x,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/x;return u>-.01&&u<1.01?[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]:null};
+const lineCircle=(a,b,c,r)=>{const L2=dist(a,b),d=[(b[0]-a[0])/L2,(b[1]-a[1])/L2],m=(c[0]-a[0])*d[0]+(c[1]-a[1])*d[1],n=[a[0]+m*d[0],a[1]+m*d[1]],h=r*r-dist(n,c)**2;if(h<0)return[];const k=Math.sqrt(h);return[[n[0]-k*d[0],n[1]-k*d[1]],[n[0]+k*d[0],n[1]+k*d[1]]]};
+const ends=()=>[...pts.map(p=>p[1]),...els.flatMap(e=>e.k==='L'?[e.p,e.q]:e.k==='M'?[e.q]:[e.c])];
+// pencil: stay on the nearest edge, and catch points and crossings that lie on it
+function onEdge(p,lock){let best=null,bd=9;for(const e of lock?[lock]:edges()){const l=dist(...e),d=[(e[1][0]-e[0][0])/l,(e[1][1]-e[0][1])/l];let t=(p[0]-e[0][0])*d[0]+(p[1]-e[0][1])*d[1];t=Math.max(-1,Math.min(l+1,t));const q=[e[0][0]+t*d[0],e[0][1]+t*d[1]],k=dist(p,q);if(lock||k<bd){bd=k;best={e,q}}}
+  if(!best)return null;const[a,b]=best.e;let c=ends().filter(q=>{const l=dist(a,b);return Math.abs((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))/l<.6});
+  for(const o of els){if(o.k==='L'){const x=cross(a,b,o.p,o.q);if(x)c.push(x)}else if(o.k==='A')c.push(...lineCircle(a,b,o.c,o.r))}
+  let n=null,nd=5.5;for(const q of c){const k=dist(q,best.q);if(k<nd){nd=k;n=q}}if(n)best.q=n;return best}
+const nearPt=(p,r)=>{let n=null,d=r;for(const q of ends()){const k=dist(p,q);if(k<d){d=k;n=q}}return n};
+
+/* ---------- drawing ---------- */
+const X=p=>f(p[0])+' '+f(-p[1]);
+const ln=(p,q,c,w,x='')=>`<path d="M${X(p)}L${X(q)}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" ${x}/>`;
+const arc=(e,c,w,x='')=>{const s=e.b-e.a;return Math.abs(s)>=359?`<circle cx="${f(e.c[0])}" cy="${f(-e.c[1])}" r="${e.r}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`:`<path d="M${X(add(e.c,e.r,e.a))}A${e.r} ${e.r} 0 ${Math.abs(s)>180?1:0} ${s>0?0:1} ${X(add(e.c,e.r,e.b))}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" ${x}/>`};
+const mark=(e,c,w)=>{const t=Math.atan2(e.q[1]-e.p[1],e.q[0]-e.p[0])/R+90;return ln(add(e.q,3,t),add(e.q,3,t+180),c,w)};
+const one=(e,c,w,x)=>e.k==='A'?arc(e,c,w,x):e.k==='M'?mark(e,c,w):ln(e.p,e.q,c,w,x);
+const label=(p,s,c,dark)=>`<circle cx="${f(p[0])}" cy="${f(-p[1])}" r="1.5" fill="${c}"/><text x="${f(p[0]+(p[0]<100?-5:5))}" y="${f(-p[1]+(p[1]>=65?-3:7))}" text-anchor="middle" fill="${c}" ${dark?'':'stroke="#fff" stroke-width="1.6" paint-order="stroke"'}>${s}</text>`;
+const poly=(v,fill,st,w)=>`<path d="M${v.map(X).join('L')}Z" fill="${fill}" stroke="${st}" stroke-width="${w}" stroke-linejoin="round"/>`;
+function tools(){let s='';const dim=tool==='com'||tool==='rul'?' opacity=".22"':'';
+  if(T.on){let k='';for(let x=0;x<=SW;x+=10)k+=ln([x,T.y-.4],[x,T.y-2.6],'#8a6a10',.35);
+   s+=`<g${dim}><path d="M-16 ${-T.y-15}h8q3 0 3 4v26q0 4-3 4h-8q-3 0-3-4v-26q0-4 3-4z" fill="#a35a1c" stroke="#5b2b08" stroke-width=".8"/><rect x="-8" y="${-T.y}" width="${SW+14}" height="11" rx="1" fill="#ffe07a" fill-opacity=".72" stroke="#8a6a10" stroke-width=".6"/>${ln([-7,T.y],[SW+5,T.y],'#5b2b08',.9)}${k}<circle cx="-11" cy="${-T.y+2}" r="1.1" fill="#ffe07a"/><circle cx="-11" cy="${-T.y+8}" r="1.1" fill="#ffe07a"/></g>`;
+   if(Q.on){const{v,b,h}=tri(),cx=(v[0][0]*2+v[1][0]+v[2][0])/4,cy=(v[0][1]*2+v[1][1]+v[2][1])/4,g=[(v[0][0]+v[1][0]+v[2][0])/3,(v[0][1]+v[1][1]+v[2][1])/3],i=v.map(p=>[g[0]+(p[0]-g[0])*.42,g[1]+(p[1]-g[1])*.42]);
+    const c=Q.on===45?['#4cc3cf','#0d5e68']:['#ff9a3d','#8d3c00'];
+    s+=`<g${dim}><path d="M${v.map(X).join('L')}ZM${i.map(X).join('L')}Z" fill="${c[0]}" fill-opacity=".55" fill-rule="evenodd" stroke="${c[1]}" stroke-width=".9" stroke-linejoin="round"/>
+     <text x="${f(v[1][0]-Q.m*(Q.on===45||Q.up?14:21))}" y="${f(-T.y-2.2)}" text-anchor="middle" fill="${c[1]}">${ar(Q.on===45?45:Q.up?60:30)}°</text></g>`}}
+  if(RU.on&&tool==='rul'){const a=Math.atan2(RU.q[1]-RU.p[1],RU.q[0]-RU.p[0])/R;let k='';for(let x=0;x<=100;x+=5)k+=`<path d="M${x} 0v${x%10?2.4:4}" stroke="#23425e" stroke-width=".45"/>${x%20||!x?'':`<text x="${x}" y="8.600" style="font-size:4.500px" text-anchor="middle" fill="#23425e">${ar(x)}</text>`}`;
+   const flip=Math.abs(a)>90;s+=`<g transform="translate(${X(RU.p)}) rotate(${f(-a)})${flip?' scale(1 -1)':''}"><rect x="-4" width="112" height="11" rx="1.200" fill="#cfe8f7" fill-opacity=".78" stroke="#23425e" stroke-width=".6"/>${flip?k.replace(/<text[^>]*>[^<]*<\/text>/g,''):k}</g>`;
+   const d=Math.round(dist(RU.p,RU.q));if(d)s+=bubble(RU.q,ar(d))}
+  if(K.on&&tool==='com'){const t=add(K.c,K.r,K.a),h=[(K.c[0]+t[0])/2,(K.c[1]+t[1])/2+40];
+   s+=`${ln([h[0],h[1]],K.c,'#8794a5',2.6)}${ln(K.c,[K.c[0]+(h[0]-K.c[0])*.12,K.c[1]+(h[1]-K.c[1])*.12],'#2b1640',1)}${ln(h,t,'#5f86b8',2.6)}${ln(t,[t[0]+(h[0]-t[0])*.3,t[1]+(h[1]-t[1])*.3],'#dc1f38',3)}<rect x="${f(h[0]-1.6)}" y="${f(-h[1]-9)}" width="3.200" height="8" rx="1" fill="#2b1640"/><circle cx="${f(h[0])}" cy="${f(-h[1])}" r="4" fill="#2f6fc0" stroke="#2b1640" stroke-width=".8"/><circle cx="${f(K.c[0])}" cy="${f(-K.c[1])}" r="1.300" fill="#2b1640"/><circle cx="${f(t[0])}" cy="${f(-t[1])}" r="6.500" fill="#dc1f38" fill-opacity=".22" stroke="#dc1f38" stroke-width=".7"/>`}
+  return s}
+const bubble=(p,s)=>`<g transform="translate(${f(Math.max(12,Math.min(SW-12,p[0])))} ${f(-Math.min(SH-8,p[1]+13))})"><rect x="-10" y="-6" width="20" height="11" rx="3" fill="#2b1640"/><text y="2.400" text-anchor="middle" fill="#fff" style="font-size:8px">${s}</text></g>`;
+function draw(){const now=drag&&drag.el,end=!free()&&over&&EX[ex].end;
+  $('sheet').innerHTML=`<rect width="${SW}" height="${SH}" y="${-SH}" fill="#fff" stroke="#c9b9a0" stroke-width=".6"/>${[[0,SH],[SW,SH],[0,0],[SW,0]].map(([x,y])=>`<path d="M-6 0L0 -6" transform="translate(${x} ${-y}) rotate(${x?(y?90:180):(y?0:270)})" stroke="#f3e6b0" stroke-width="5" opacity=".9"/>`).join('')}
+   ${end?end.map((v,i)=>poly(v,['#F29A4A','#68B6E8','#F7E36B'][end.length>1?i:2],'#2b1640',1.8)).join(''):''}
+   ${els.map(e=>one(e,'#2b1640',e.thin?.55:1.1)).join('')}${ghost?left.map(e=>one(e,'#137a3e',1.5,'stroke-dasharray="3 3"')).join(''):''}
+   <g id="tl">${tools()}</g>${pts.map(p=>label(p[1],p[0],'#dc1f38')).join('')}${now?one(now,'#dc1f38',1.5):''}`}
+function size(){const r=$('sheet').getBoundingClientRect();if(!r.width)return;let x=-24,y=-SH-8,w=SW+34,h=SH+22;const a=r.width/r.height;if(w/h<a){x-=(h*a-w)/2;w=h*a}else{y-=(w/a-h)/2;h=w/a}$('sheet').setAttribute('viewBox',[x,y,w,h].map(f).join(' '));size.v={x,y,w,h};S0(r.width/w)}
+const S0=k=>$('sheet').style.setProperty('--f',f(Math.max(6,15/k))+'px');
+
+/* ---------- pointer ---------- */
+const at=e=>{const r=$('sheet').getBoundingClientRect(),v=size.v;return[v.x+(e.clientX-r.left-3)/(r.width-6)*v.w,-(v.y+(e.clientY-r.top-3)/(r.height-6)*v.h)]};
+const S=$('sheet');
+function moveT(y){let b=Math.round(y),d=3.5;for(const p of ends()){const k=Math.abs(p[1]-y);if(k<d){d=k;b=p[1]}}T.y=Math.max(4,Math.min(SH-4,b))}
+function moveQ(x){const{b,h}=tri(),s=Q.m;let n=Math.round(x),d=3.5;for(const p of ends()){if(p[1]<T.y-.5)continue;for(const c of[p[0],p[0]-s*b*(1-(p[1]-T.y)/h)]){const k=Math.abs(c-x);if(p[1]-T.y<=h+1&&k<d){d=k;n=c}}}Q.x=Math.max(-20,Math.min(SW+20,n))}
+S.addEventListener('pointerdown',e=>{if(over)return;e.preventDefault();try{S.setPointerCapture(e.pointerId)}catch(_){}const p=at(e);
+  if(tool==='t')drag={o:p[1]-T.y};
+  else if(tool==='s30'||tool==='s45')drag={o:p[0]-Q.x};
+  else if(tool==='pen'){const q=onEdge(p);if(!q)return say(edges().length?'ضع القلم على حافة مسطرة T أو على حافة المثلث.':'اختر مسطرة T أولاً، فالقلم يحتاج حافة يسير عليها.','bad');drag={es:edges().filter(([a,b])=>{const l=dist(a,b);return Math.abs((b[0]-a[0])*(q.q[1]-a[1])-(b[1]-a[1])*(q.q[0]-a[0]))/l<.8&&dist(a,q.q)<=l+2&&dist(b,q.q)<=l+2}),el:{k:'L',p:q.q,q:q.q}}}
+  else if(tool==='rul'){const q=nearPt(p,10)||p;RU.p=q;RU.q=q;drag={r:1}}
+  else if(tool==='com'){const t=add(K.c,K.r,K.a);if(dist(p,t)<11&&dist(p,t)<dist(p,K.c)){drag={s:K.a,t:K.a};drag.el={k:'A',c:K.c,r:K.r,a:K.a,b:K.a}}else{K.c=nearPt(p,9)||p;drag={m:1}}}
+  draw()});
+S.addEventListener('pointermove',e=>{if(!drag)return;const p=at(e);
+  if(tool==='t')moveT(p[1]-drag.o);
+  else if(tool==='s30'||tool==='s45')moveQ(p[0]-drag.o);
+  else if(tool==='pen'){let b=null,d=1e9;for(const x of drag.es){const q=onEdge(p,x).q,l=dist(...x),k=Math.abs((x[1][0]-x[0][0])*(p[1]-x[0][1])-(x[1][1]-x[0][1])*(p[0]-x[0][0]))/l+Math.max(0,dist(p,q)-6);if(k<d){d=k;b=q}}if(b)drag.el.q=b}
+  else if(tool==='rul'){let d=dist(RU.p,p),a=Math.atan2(p[1]-RU.p[1],p[0]-RU.p[0])/R,b=9;for(const o of els)if(o.k==='L')for(const[u,v]of[[o.p,o.q],[o.q,o.p]])if(dist(u,RU.p)<1||onLine(RU.p,o)){const t=Math.atan2(v[1]-u[1],v[0]-u[0])/R,k=Math.abs((a-t+540)%360-180);if(k<b){b=k;drag.on=t}}
+    if(b<9)a=drag.on;RU.q=add(RU.p,Math.min(100,Math.round(d/5)*5),a)}
+  else if(drag.m)K.c=nearPt(p,6)||p;
+  else{let a=Math.atan2(p[1]-K.c[1],p[0]-K.c[0])/R,k=(a-K.a+540)%360-180;drag.t+=k;K.a=a;let w=drag.t-drag.s;if(Math.abs(w)>350)w=Math.sign(w)*360;drag.el.b=drag.s+w}
+  draw()});
+const onLine=(p,o)=>{const l=dist(o.p,o.q);return l&&Math.abs((o.q[0]-o.p[0])*(p[1]-o.p[1])-(o.q[1]-o.p[1])*(p[0]-o.p[0]))/l<.7&&dist(p,o.p)<=l+1&&dist(p,o.q)<=l+1};
+const up=()=>{if(!drag)return;const d=drag;drag=null;let e=d.el;
+  if(tool==='rul'&&dist(RU.p,RU.q)>=5)e={k:'M',p:RU.p,q:RU.q};
+  if(e&&(e.k==='A'?Math.abs(e.b-e.a)>8:dist(e.p,e.q)>3))add1(e);draw()};
+S.addEventListener('pointerup',up);S.addEventListener('pointercancel',()=>{drag=null;draw()});
+
+/* ---------- checking a drawn thing against the step ---------- */
+const same=(a,b,t=1.6)=>dist(a,b)<t,ang=(p,q)=>((Math.atan2(q[1]-p[1],q[0]-p[0])/R)%180+180)%180,dA=(a,b)=>{const k=Math.abs(a-b)%180;return Math.min(k,180-k)};
+function fits(g,e){
+  if(g.k==='A'){if(e.k!=='A'||!same(g.c,e.c)||g.r!==e.r)return false;const lo=Math.min(e.a,e.b),hi=Math.max(e.a,e.b);if(g.b-g.a>=360)return hi-lo>=359;for(let k=-3;k<4;k++)if(lo<=g.a+360*k+3&&hi>=g.b+360*k-3)return true;return false}
+  if(g.k==='M')return e.k==='M'&&same(g.p,e.p)&&same(g.q,e.q);
+  if(e.k!=='L')return false;
+  if(g.k==='L')return(same(g.p,e.p)&&same(g.q,e.q))||(same(g.p,e.q)&&same(g.q,e.p));
+  const off=p=>{const l=dist(g.p,g.q);return Math.abs((g.q[0]-g.p[0])*(p[1]-g.p[1])-(g.q[1]-g.p[1])*(p[0]-g.p[0]))/l},to=p=>((p[0]-g.p[0])*(g.q[0]-g.p[0])+(p[1]-g.p[1])*(g.q[1]-g.p[1]))/dist(g.p,g.q);
+  if(off(e.p)>1.2||off(e.q)>1.2)return false;const lo=Math.min(to(e.p),to(e.q)),hi=Math.max(to(e.p),to(e.q)),l=dist(g.p,g.q);
+  return g.k==='X'?lo<=1&&hi>=l-1:Math.abs(lo)<2&&hi>=l-1.5}
+function why(e){const s=EX[ex].steps[st];const g=left.filter(g=>(g.k==='A')===(e.k==='A')&&(g.k==='M')===(e.k==='M'));
+  if(!g.length)return{A:'هذه الخطوة لا تحتاج الفرجار.',M:'هذه الخطوة لا تحتاج قياساً.',L:left[0].k==='A'?'هذه الخطوة بالفرجار.':'هذه الخطوة بمسطرة القياس.'}[e.k];
+  if(e.k==='A')return !g.some(x=>x.r===e.r)?`فتحة الفرجار ${ar(e.r)}، والمطلوب ${ar(g[0].r)}.`:!g.some(x=>same(x.c,e.c))?'إبرة الفرجار ليست على النقطة المطلوبة.':'القوس قصير. تابع السحب أكثر.';
+  if(e.k==='M')return !g.some(x=>same(x.p,e.p))?'ابدأ القياس من النقطة أ.':dist(e.p,e.q)!==40&&Math.abs(dist(e.p,e.q)-40)>1?`قست ${ar(Math.round(dist(e.p,e.q)))}، والمطلوب ٤٠.`:'القياس صحيح، لكنه ليس على المحور.';
+  const k=g.filter(x=>dA(ang(x.p,x.q),ang(e.p,e.q))<2);
+  if(!k.length)return'ميل الخط ليس الميل المطلوب.';
+  if(!k.some(x=>onLine(x.p,{p:add(e.p,300,Math.atan2(e.q[1]-e.p[1],e.q[0]-e.p[0])/R),q:add(e.p,-300,Math.atan2(e.q[1]-e.p[1],e.q[0]-e.p[0])/R)})))return'الميل صحيح، لكن الخط لا يمر بالنقطة المطلوبة.';
+  return'الخط في مكانه، لكن بدايته أو نهايته ليست صحيحة.'}
+function add1(e){
+  if(free()){els.push(e);return}
+  const i=left.findIndex(g=>fits(g,e));
+  if(i<0){bad++;tell('bad');const w=why(e);if(bad>=3)ghost=true;say(`${w} <b>تلميح:</b> ${ghost?'ارسم فوق الخط الأخضر المتقطع. ':''}${EX[ex].steps[st].tip||'اجعل حافة الأداة تمر بالنقطتين تماماً.'}`,'bad');return}
+  const g=left.splice(i,1)[0];els.push(g.k==='L'?{k:'L',p:g.p,q:g.q}:g.k==='A'?{...g,thin:1}:g.k==='M'?g:{...e,k:'L',thin:1});tell('ok');
+  if(left.length)return say(`صحيح! بقي ${left.length===1?'واحد':left.length===2?'اثنان':ar(left.length)} في هذه الخطوة.`,'good');
+  const s=EX[ex].steps[st];if(s.show)pts.push(...s.show);bad=0;ghost=false;
+  if(st+1<EX[ex].steps.length){st++;left=[...EX[ex].steps[st].go];say('أحسنت! شاهد الخطوة التالية على اللوح.','good')}
+  else{over=true;done[ex]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(_){}T.on=RU.on=K.on=false;Q.on=0;tell('done');say(EX[ex].end?'أحسنت! هذا رسمك النهائي.':'أحسنت! صرت تعرف كيف ترسم الخطوط بالأدوات.','good')}
+  board()}
+
+/* ---------- board, tray, controls ---------- */
+function say(m,c){const s=$('say');s.hidden=!m;s.className=c||'';s.innerHTML=m||'';if(m)s.scrollIntoView({block:'nearest'})}
+function board(){const E=EX[ex];$('ttl').textContent=free()?'رسم حر':E.t;
+  $('chips').replaceChildren(...[...EX.map(e=>e.t),'رسم حر'].map((t,i)=>{const b=document.createElement('button');b.textContent=t+(done[i]?' ✓':'');b.setAttribute('aria-pressed',i===ex);b.onclick=()=>load(i);return b}));
+  $('demo').style.display=free()?'none':'';
+  if(free())$('txt').innerHTML='ارسم ما تريد بكل الأدوات. القلم يسير على حافة <b>مسطرة T</b> أو <b>المثلث</b>، والفرجار للدوائر والأقواس.';
+  else{const s=E.steps[st];$('txt').innerHTML=over?'انتهى التمرين. جرّبه الآن على ورقة حقيقية بنفس الترتيب.':`<b>الخطوة ${ar(st+1)} من ${ar(E.steps.length)}.</b> ${s.x}`;
+   const prev=E.steps.slice(0,over?99:st).flatMap(x=>x.go),P=[...E.pts,...E.steps.slice(0,over?99:st).flatMap(x=>x.show||[])];
+   const all=E.steps.flatMap(x=>x.go).flatMap(g=>g.k==='A'?[[g.c[0]-g.r,g.c[1]-g.r],[g.c[0]+g.r,g.c[1]+g.r]]:[g.p,g.q]),x0=Math.min(...all.map(p=>p[0]))-12,x1=Math.max(...all.map(p=>p[0]))+12,y0=Math.min(...all.map(p=>p[1]))-12,y1=Math.max(...all.map(p=>p[1]))+12;
+   $('demo').setAttribute('viewBox',`${f(x0)} ${f(-y1)} ${f(x1-x0)} ${f(y1-y0)}`);
+   {const r=$('demo').getBoundingClientRect();$('demo').style.setProperty('--f',f(16/Math.min(r.width/(x1-x0),r.height/(y1-y0))||6)+'px')}
+   $('demo').innerHTML=prev.map(e=>one(e,'#fff',1)).join('')+(over?'':s.go.map(e=>one(e,'#ffd43b',2,'class="now" pathLength="1"')).join(''))+P.map(p=>label(p[1],p[0],'#fff',1)).join('')}
+  $('acts').replaceChildren(...(free()?[['تراجع',()=>{els.pop();draw()}],['امسح الورقة',()=>{els=[];draw()}]]:over?[ex+1<EX.length?['التمرين التالي',()=>load(ex+1),1]:['رسم حر',()=>load(EX.length),1],['أعد التمرين',()=>load(ex)]]:[['أعد التمرين',()=>load(ex)]]).map(([t,g,p])=>{const b=document.createElement('button');b.textContent=t;b.onclick=g;if(p)b.className='pri';return b}));
+  tray()}
+const TOOLS=[['t','مسطرة T','<path d="M4 3h6v24H4z" fill="#a35a1c"/><path d="M10 12h27v6H10z" fill="#ffd95e"/>'],['s30','مثلث ٣٠/٦٠','<path d="M3 26h34V7zM22 22h11v-7z" fill="#ff9a3d" fill-rule="evenodd"/>'],['s45','مثلث ٤٥','<path d="M8 27h24V3zM20 23h8v-9z" fill="#4cc3cf" fill-rule="evenodd"/>'],['rul','مسطرة قياس','<path d="M2 10h36v11H2z" fill="#cfe8f7"/><path d="M6 10v5M12 10v3M18 10v5M24 10v3M30 10v5" stroke="#23425e" stroke-width="1.500"/>'],['com','فرجار','<path d="M20 5L10 27M20 5L30 27" stroke="#6f93c2" stroke-width="3.500"/><circle cx="20" cy="5" r="4" fill="#2f6fc0"/>'],['pen','قلم','<path d="M8 27l3-8L29 2l5 5L16 24z" fill="#ffb52e"/><path d="M8 27l3-8 5 5z" fill="#e9c9a0"/>']];
+function tray(){const need=!free()&&!over?EX[ex].steps[st].need:[];
+  $('tray').replaceChildren(...TOOLS.map(([k,t,p])=>{const b=document.createElement('button');b.innerHTML=`<svg viewBox="0 0 40 30" aria-hidden="true"><g stroke="#2b1640" stroke-width="1.200" stroke-linejoin="round">${p}</g></svg>${t}`;b.dataset.k=k;b.setAttribute('aria-pressed',tool===k&&!over);if(need.includes(k))b.className='need';b.disabled=over;b.onclick=()=>pick(k);return b}));ctl()}
+function pick(k){if((k==='s30'||k==='s45')&&!T.on){T.on=true;say('المثلث يستند دائماً على مسطرة T، فوضعناها معه.','')}
+  tool=k;if(k==='t')T.on=true;if(k==='s30')Q.on=30;if(k==='s45'){Q.on=45;Q.up=0}if(k==='com')K.on=true;if(k==='rul'){RU.on=true;RU.p=pts[0]?pts[0][1]:[40,40];RU.q=RU.p}tray();draw()}
+function ctl(){const c=$('ctl');c.replaceChildren();const s=document.createElement('span'),b=(t,g)=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{g();draw();ctl()};c.append(x)};c.append(s);
+  if(over)s.textContent='انتهى الرسم.';
+  else if(tool==='t')s.textContent='اسحب لأعلى أو لأسفل. الرأس يبقى على حافة الطاولة.';
+  else if(tool==='s30'||tool==='s45'){s.textContent='اسحب يميناً أو يساراً.';b('اقلب',()=>{const{b:w}=tri();Q.x+=Q.m*w;Q.m*=-1;moveQ(Q.x)});if(tool==='s30')b('دوّر',()=>{Q.up^=1;moveQ(Q.x)})}
+  else if(tool==='rul')s.textContent='اسحب من نقطة لتقيس وتضع علامة.';
+  else if(tool==='com'){s.textContent='انقل الإبرة، ثم اسحب الدائرة الحمراء لترسم.';b('−',()=>K.r=Math.max(5,K.r-5));const v=document.createElement('b');v.textContent='الفتحة '+ar(K.r);c.append(v);b('+',()=>K.r=Math.min(60,K.r+5))}
+  else if(!tool)s.textContent=free()?'اختر أداة لتبدأ.':'اختر أداة لتبدأ. الأدوات الصفراء هي المطلوبة في هذه الخطوة.';
+  else s.textContent='ضع القلم على حافة أداة واسحب.'}
+function load(i){ex=i;st=0;els=[];bad=0;ghost=false;over=false;T.on=RU.on=K.on=false;Q.on=0;Q.m=1;Q.up=0;Q.x=120;T.y=60;K.r=20;K.a=0;K.c=[60,60];tool='';pts=free()?[]:[...EX[i].pts];left=free()?[]:[...EX[i].steps[0].go];say('');board();draw()}
+new ResizeObserver(()=>{size();draw()}).observe(S);
+size();load(Math.max(0,Math.min(3,(+(location.hash.match(/^#ex-(\d)$/)||[])[1]||1)-1)));
+}
+</script>
+</body>
+</html>

@@ -47,12 +47,12 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 #class{position:absolute;left:50%;top:0;width:min(max(100vw,150dvh),178dvh);aspect-ratio:1536/1024;transform:translateX(-50%);background:url(art/classroom.webp) 0 0/100% 100%;container-type:inline-size}
 #chalk{position:absolute;left:39.8%;top:8%;width:27.8%;height:25.4%;display:flex;flex-direction:column;justify-content:center;gap:.5cqw;text-align:center;color:#fff;padding:0 1cqw}
 #chalk h1{font-size:4cqw;color:#ffd43b}#chalk p{font:400 2.7cqw/1.25 Lalezar,sans-serif}
-#cGo,#cMap{position:absolute}#cGo{left:45.7%;top:38%;width:16%;font-size:max(18px,1.7cqw);padding:.7cqw 0}
+#cGo,#cMap,#cTab{position:absolute}#cTab{left:37%;top:66.5%;width:19%;font-size:max(18px,1.8cqw);padding:.8cqw 0;background:var(--sun)}#cGo{left:45.7%;top:38%;width:16%;font-size:max(18px,1.7cqw);padding:.7cqw 0}
 #cMap{right:4%;top:4%}
 #cCount{position:absolute;left:15.6%;top:6.6%;width:6.6%;text-align:center;font:400 2.5cqw/1.9 Lalezar,sans-serif;color:#6b3a10;white-space:nowrap}
 @media(max-aspect-ratio:1/1){
  #class{left:0;top:62px;width:220vw;transform:translateX(-56vw)}#room::before{display:none}#room{background:linear-gradient(#dca94c 62px,#7a3c0c 62px)}
- #cGo{left:41%;width:25%;top:39.5%;font-size:20px;min-height:52px}#cMap{top:8px;right:10px}#cCount{display:none}
+ #cGo{left:41%;width:25%;top:39.5%;font-size:20px;min-height:52px}#cMap{top:8px;right:10px}#cTab{left:41%;width:25%;top:63%;font-size:20px;min-height:52px}#cCount{display:none}
 }
 /* the lesson itself: one big board, the drawing on a white sheet and the explanation in chalk */
 #play.lesson{background:#c98325 url(art/classroom.webp) center 0/cover}
@@ -162,7 +162,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
   <button id="bLes">الدروس</button><button id="bGam">الألعاب</button><button id="bRew">المكافآت</button><p id="count"></p>
   <img class="kid k1" src="art/boy.webp" alt=""><img class="kid k2" src="art/girl.webp" alt=""></div></section>
  <section id="room" hidden><div id="class"><div id="chalk"><h1 id="cTitle"></h1><p id="cSub"></p></div>
-  <button id="cGo" class="pri">ابدأ الشرح</button><p id="cCount"></p></div><button id="cMap">الخريطة</button></section>
+  <button id="cGo" class="pri">ابدأ الشرح</button><button id="cTab">طاولة الرسم</button><p id="cCount"></p></div><button id="cMap">الخريطة</button></section>
  <section id="list" hidden></section>
  <section id="map" hidden>
   <header><h1>مدينة الرسم الصناعي</h1><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p></header>
@@ -411,11 +411,11 @@ const here=(k,i)=>`${PLACE[k]}: الدرس ${ar(i+1)}`;
 const TRIES=3; // wrong tries before the right answer is shown, everywhere in the game
 const ghost=(a,b)=>{$('gO').innerHTML=line(px(a),px(b),'#fff',13)+line(px(a),px(b),COL.ok,7,'stroke-dasharray="4 12"')+num(px(b),'✓')};
 let bad3=0;
-function classroom(i){show('room');$('cTitle').textContent='الدرس '+ar(i+1);$('cSub').textContent=LESSONS[i].t;$('cCount').textContent=starSum();$('cGo').textContent=rec(i).s?'أعد الشرح':'ابدأ الشرح';$('cGo').onclick=()=>school(i)}
+function classroom(i){show('room');$('cTitle').textContent='الدرس '+ar(i+1);$('cSub').textContent=LESSONS[i].t;$('cCount').textContent=starSum();$('cGo').textContent=rec(i).s?'أعد الشرح':'ابدأ الشرح';$('cGo').onclick=()=>school(i);$('cTab').onclick=()=>table(i)}
 function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson');bad3=0;
   const who='teacher-m',from=[0,0,0],goal=s.go&&node(s.go);
   const last=k===L.steps.length-1,next=()=>{if(!last)return school(i,k+1);rec(i).s=1;save();sWin();
-    fill(`<h2>انتهى الشرح</h2><p>الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات، وبعدها تنتظرك السكة.</p>`,[['إلى بناء المكعبات',()=>cubes(i),true],['أعد الشرح',()=>school(i)]],who)};
+    fill(`<h2>انتهى الشرح</h2><p>الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات، وبعدها تنتظرك السكة.</p>`,[['إلى بناء المكعبات',()=>cubes(i),true],['ارسم بالأدوات',()=>table(i,i?3:2)],['أعد الشرح',()=>school(i)]],who)};
   const show=(msg,cls,ok)=>fill(`<h2>${L.t}</h2><p>${s.p}</p>${msg?`<div class="say ${cls}">${msg}</div>`:''}<p class="pg">${ar(k+1)} من ${ar(L.steps.length)}</p>`,
     [[last?'أنهيت الشرح':'التالي',next,true,s.go&&!ok],k>0&&['السابق',()=>school(i,k-1)]],who);
   setScene({see:s.see.concat([from]),under:s.svg?s.svg():'',user:s.go?[node(from)]:[],draw:!!s.go,onDraw(){const a=sc.user[0],b=sc.user[sc.user.length-1];if(sc.user.length<2)return;
@@ -426,9 +426,13 @@ function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson
 
 /* cube building: the original game, in its own file */
 let cubeL=-1;
-function cubes(i){open(i<0?PLACE[1]:here(1,i));cubeL=i;$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'cubes.html#free':'cubes.html#lesson-'+(i+1);if(i>=0)cubeBtn()}
+function cubes(i){$('cub').title='بناء المكعبات';open(i<0?PLACE[1]:here(1,i));cubeL=i;$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'cubes.html#free':'cubes.html#lesson-'+(i+1);if(i>=0)cubeBtn()}
 const cubeBtn=()=>{if(rec(cubeL).c||S.all)$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>track(cubeL,0),true]]).children)};
 addEventListener('message',e=>{if(e.source===$('cub').contentWindow&&e.data&&e.data.isoCubes==='done'&&cubeL>=0){rec(cubeL).c=1;save();sWin();cubeBtn()}});
+
+/* drawing table with real instruments, in its own file */
+function table(i,k=1){open('طاولة الرسم',[],'');$('two').hidden=true;const c=$('cub');c.hidden=false;c.title='طاولة الرسم';c.src='table.html#ex-'+k;const b=acts([['الصف',()=>classroom(i)]]).children;$('chips').replaceChildren(...b)}
+addEventListener('message',e=>{if(e.source!==$('cub').contentWindow||!e.data)return;const m=e.data.isoTable;if(m==='ok')beep(880,.15,'triangle');if(m==='bad')beep(200,.2,'square',.05);if(m==='done')sWin()});
 
 /* the flat front face, points numbered in drawing order */
 function faceHTML(pts){const K=34,closed=pts[0]+''===pts[pts.length-1]+'',q=pts.map(p=>[p[0]*K,-p[2]*K]),M=Math.max(...q.map(p=>p[0])),H=Math.max(...q.map(p=>-p[1]));let s='';
