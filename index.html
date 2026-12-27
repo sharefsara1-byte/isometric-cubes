@@ -68,9 +68,9 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 .row svg{width:clamp(96px,16vw,150px);height:auto}
 #list .tip{margin-top:16px;font-weight:600}
 /* cubes castle: Sara's picture fills the screen, the two doors stand at its foot */
-#list.city{min-height:100dvh;display:flex;flex-direction:column;background:#17324f url(art/cubes-city.webp) 50% 30%/cover;padding-bottom:clamp(12px,3vh,28px)}
+#list.city{min-height:100dvh;display:flex;flex-direction:column;background:#17324f url(art/cubes-park.webp) 50% 22%/cover;padding-bottom:clamp(12px,3vh,28px)}
 #list.city header{margin-bottom:auto}.city h1{color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
-.city .row{box-shadow:0 4px 0 var(--ink)}.city .row:disabled{opacity:1;background:#d9d3e2}.city:not(.coaster) .row:first-child,.city .next{background:var(--sun)}#list.coaster{background-image:url(art/coaster-park.webp);background-position:50% 25%}
+.city .row{box-shadow:0 4px 0 var(--ink)}.city .row:disabled{opacity:1;background:#d9d3e2}.city:not(.coaster) .row:first-child,.city .next{background:var(--sun)}#list.coaster{background-image:url(art/coaster-park.webp);background-position:50% 12%}
 #list.city .tip{margin-top:10px;background:var(--ink);color:#fff;border-radius:8px;padding:5px 14px;align-self:center;text-align:center}
 @media(min-width:700px){.city .rows{grid-template-columns:1fr 1fr}}
 @media(max-height:480px){.city .row{padding:6px 14px}.city .row b{font-size:21px}.city .row span{font-size:15px}#list.city .tip{margin-top:6px;font-size:15px}}
@@ -131,7 +131,11 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 .face figcaption{font-weight:700;font-size:17px;line-height:1.3}
 .face svg{width:100%;height:clamp(110px,25vh,240px)}.face text{font:700 15px "IBM Plex Sans Arabic",sans-serif}
 
-/* danger castle */
+/* test castle: blueprint paper, then a real sky once the castle is complete */
+.danger #boardBox{background:#1b5796 linear-gradient(rgb(255 255 255/.13) 1.5px,transparent 1.5px) 0 0/28px 28px;background-image:linear-gradient(rgb(255 255 255/.13) 1.5px,transparent 1.5px),linear-gradient(90deg,rgb(255 255 255/.13) 1.5px,transparent 1.5px)}
+.danger.built #boardBox{background:linear-gradient(#5ec3ee,#c9efff)}
+.pop{animation:build .7s ease-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes build{from{transform:scaleY(.05);opacity:.3}70%{transform:scaleY(1.05)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
 #timer{height:26px;border:2.5px solid var(--ink);border-radius:8px;background:var(--paper);overflow:hidden;flex:none}
 #timer i{display:block;height:100%;background:var(--ok)}
 #alarm{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
@@ -150,7 +154,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  .sign{padding:3px 10px 5px;margin-top:-8px}
  #two{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
  #panel{border-inline-start:0;border-top:2.5px solid var(--ink);max-height:54dvh;padding:10px 12px 12px;gap:8px}
- .danger #two{grid-template-rows:minmax(130px,1fr) auto}.danger #panel{max-height:68dvh}
+ .danger #two{grid-template-rows:minmax(180px,1fr) auto}.danger #panel{max-height:62dvh}
  #panel .who{float:left;height:104px;margin:0 8px 0 0;align-self:auto;object-position:top}#panel:has(.who){display:block}#panel:has(.who)>*+*{margin-top:8px}#panel:has(.who) .acts{clear:both}
  #bar{padding:6px 8px;gap:6px}#bar h2{font-size:21px}
  #bar button{padding:6px 9px;font-size:16px}#snd{width:44px}#less button{flex:1;padding:6px 4px}.face svg{height:min(22vh,170px)}
@@ -212,9 +216,8 @@ const text=(p,s,c='#2b1640',extra='')=>`<text x="${f(p[0])}" y="${f(p[1])}" fill
 const arrow=(a,b,c,w=5)=>{const t=Math.atan2(b[1]-a[1],b[0]-a[0]),h=w*2.8,q=k=>[b[0]-h*Math.cos(t+k),b[1]-h*Math.sin(t+k)];
   return line(a,[b[0]-h*.7*Math.cos(t),b[1]-h*.7*Math.sin(t)],c,w)+`<polygon points="${[b,q(.5),q(-.5)].map(p=>p.map(f)).join(' ')}" fill="${c}"/>`};
 const box=(l,w,z,a,b,h,[t,r,s],sw)=>poly([P(l,w,z),P(l+a,w,z),P(l+a,w,z+h),P(l,w,z+h)],r,sw)+poly([P(l,w,z),P(l,w+b,z),P(l,w+b,z+h),P(l,w,z+h)],s,sw)+poly([P(l,w,z+h),P(l+a,w,z+h),P(l+a,w+b,z+h),P(l,w+b,z+h)],t,sw);
-const roof=(l,w,z,a,b,h,[r,s])=>{const k=P(l+a/2,w+b/2,z+h);return poly([P(l,w,z),P(l+a,w,z),k],r)+poly([P(l,w,z),P(l,w+b,z),k],s)};
-const onR=(l,z,a,h,w,c)=>poly([P(l,w,z),P(l+a,w,z),P(l+a,w,z+h),P(l,w,z+h)],c,1.6);
 const onS=(w,z,b,h,l,c)=>poly([P(l,w,z),P(l,w+b,z),P(l,w+b,z+h),P(l,w,z+h)],c,1.6);
+const pic=(n,x,y,w,h)=>`<image href="art/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const COL={L:'#cf4300',W:'#0b62a8',Z:'#2b1640',ok:'#137a3e',bad:'#dc1f38'};
 const FACE=['#F0E442','#E69F00','#2B8CCB'];// the approved colours of projections.html
 
@@ -336,7 +339,7 @@ const stopAnim=()=>{cancelAnimationFrame(anim);anim=0};
 // sc: {see:[3D pts], under:svg, user:[nodes], draw:bool, onDraw:fn, grid:bool, over:svg}
 function setScene(o){stopAnim();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);
   $('comp').style.display=sc.grid?'':'none';$('comp').setAttribute('class',sc.comp||'r');bd.setAttribute('aria-label',sc.draw?'شبكة الرسم: اسحب أو اضغط على نقطة، أو استخدم الأسهم ثم Enter':'رسم توضيحي');draw()}
-function fit(){const q=sc.see.map(p=>P(...p));let x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0])),y0=Math.min(...q.map(p=>p[1])),y1=Math.max(...q.map(p=>p[1]));
+function fit(){if(sc.box){const r=$('boardBox').getBoundingClientRect(),a=(r.width||4)/(r.height||3);let[x,y,w,h]=sc.box;if(w/h<a){x-=(h*a-w)/2;w=h*a}else{y-=(w/a-h)/2;h=w/a}return sc.vb={x,y,w,h}}const q=sc.see.map(p=>P(...p));let x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0])),y0=Math.min(...q.map(p=>p[1])),y1=Math.max(...q.map(p=>p[1]));
   const m=sc.pad||[1.3*CX,1.9*U,1.7*U];x0-=m[0];x1+=m[0];y0-=m[1];y1+=m[2];
   const r=$('boardBox').getBoundingClientRect(),a=(r.width||4)/(r.height||3);let w=x1-x0,h=y1-y0;
   if(w/h<a){x0-=(h*a-w)/2;w=h*a}else{y0-=(w/a-h)/2;h=w/a}
@@ -368,9 +371,8 @@ bd.addEventListener('keydown',e=>{if(!sc||!sc.draw)return;const k={ArrowUp:[0,2]
 
 /* ---------- cart, passengers, falling ---------- */
 // characters drawn by Sara, cut out and stored in art/
-const pic=(n,x,y,w,h)=>`<image href="art/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const KIDS=['boy','girl'];
-['school','cubes-castle','cubes-city','coaster-castle','coaster-park','boy','girl','boy-bust','girl-bust','teacher-m','teacher-f','classroom'].forEach(n=>{new Image().src=`art/${n}.webp`});
+['school','cubes-castle','cubes-park','coaster-castle','coaster-park','clock-castle','clock-plan','clock-park','boy','girl','boy-bust','girl-bust','teacher-m','teacher-f','classroom'].forEach(n=>{new Image().src=`art/${n}.webp`});
 const cart=kids=>`${kids?pic('girl-bust',-38,-74,45,50)+pic('boy-bust',-3,-74,40,50):''}<path d="M-36 -27H31Q43 -24 41 -9H-36Z" fill="#dc1f38" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M-36 -18H40" stroke="#ffd43b" stroke-width="4"/><circle cx="-22" cy="-6" r="7" fill="#2b1640"/><circle cx="22" cy="-6" r="7" fill="#2b1640"/><circle cx="-22" cy="-6" r="2.5" fill="#fff"/><circle cx="22" cy="-6" r="2.5" fill="#fff"/>`;
 const CS=.8;
 // images are placed once and only moved afterwards, so they never flicker
@@ -488,21 +490,42 @@ function track(i,j){const T=LESSONS[i].tracks[j];
      [j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)]],j?'boy':'girl')};
   start([want[0]])}
 
-/* the test: a coaster whose next piece is about to collapse */
+/* the test: Sara's clock castle starts as a blueprint. Each right answer reveals one of its five parts in colour and
+   fixes one piece of the coaster in front of it; the hand of the big clock is the timer.
+   Part outlines and the clock centre are in pixels of the picture (1264 square). */
+const PARTS=[['البوابة','M372 1264V890L428 740 480 890 545 872 636 820 725 872 790 890 842 740 895 890V1264Z'],
+ ['الأبراج اليمنى والمثلث','M895 1264V890L842 740 880 640 850 500 834 400 834 352 852 200 852 0H1264V1264Z'],
+ ['الأبراج اليسرى والفرجار','M372 1264V890L428 740 393 640 420 500 440 400 440 352 418 290 418 192 468 175 468 0H0V1264Z'],
+ ['السقف والأعلام','M468 0V175L418 192V290L440 352V405H834V352L852 200V0Z'],
+ ['الساعة الكبيرة','M440 405H834L850 500 880 640 842 740 790 890 725 872 636 820 545 872 480 890 428 740 393 640 420 500Z']];
+const CK=[636,638],SPANS=5,SPAN=96,SC=SPANS*SPAN/1264;
+const art=(n,x='')=>`<image href="art/${n}.webp" width="1264" height="1264" ${x}/>`;
+const sector=(a,r0,r1)=>{const p=(t,r)=>f(CK[0]+r*Math.sin(t))+' '+f(CK[1]-r*Math.cos(t));return `M${p(a,r0)}L${p(a,r1)}A${r1} ${r1} 0 0 1 ${p(2*Math.PI,r1)}L${p(2*Math.PI,r0)}A${r0} ${r0} 0 0 0 ${p(a,r0)}Z`};
+// won[k] = part k is built; pop = the part that was just built; whole = the finished castle under its own sky
+const tower=(won,pop=-1,whole=false)=>whole?art('clock-park')+HAND:art('clock-plan')+PARTS.map(([,d],k)=>won[k]?`<clipPath id="pt${k}"><path d="${d}"/></clipPath><g clip-path="url(#pt${k})"><g class="${k===pop?'pop':''}">${art('clock-castle')}</g></g>`:'').join('')
+  +`<path d="${sector(Math.PI*1.2,133,196)}" fill="#dc1f38" fill-opacity=".45"/>`+HAND;
+const HAND=`<g id="hand"><path d="M620 690L626 500H646L652 690Z" fill="#2b1640" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M636 446l-28 62h56z" fill="#dc1f38" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><circle cx="636" cy="638" r="24" fill="#ffd43b" stroke="#2b1640" stroke-width="7"/>`;
+// u = share of the time used, 0 to 1
+const clock=u=>$('hand').setAttribute('transform',`rotate(${f(u*360)} ${CK})`);
 let Q=null;
 function stopQuiz(){if(Q)cancelAnimationFrame(Q.raf);Q=null}
-const SPANS=5,ZT=2.4;
-function bridge(n,down,crack=0){let s='';for(let i=SPANS;i>=0;i--){const a=P(i,0,0),b=P(i,0,ZT);if(!(down&&i===n+1&&i<SPANS))s+=line(P(i,0,-.6),b,'#6f5a86',9);
-   if(i<SPANS){const hot=i===n,fix=i<n,u=[P(i,0,ZT),P(i+1,0,ZT)];if(hot&&down)s+=line(u[0],P(i+.35,0,ZT-.45),COL.bad,9)+line(P(i+.7,0,ZT-.3),u[1],COL.bad,9);
-    else{const j=hot?crack*7*Math.sin(crack*160):0,q=u.map(p=>[p[0],p[1]+j]);s+=line(q[0],q[1],'#a8794f',20,'stroke-dasharray="5 9"').replace('stroke-linecap="round"','')+line(q[0],q[1],hot?COL.bad:fix?COL.ok:COL.Z,8);
-     if(hot)s+=pline([[.42,.3],[.5,-.12],[.55,.12],[.62,-.3]].map(([t,k])=>{const c=P(i+t,0,ZT+k*(.6+crack));return[c[0],c[1]+j]}),'#fff',4+crack*4)}}}
-  s+=line(P(SPANS,0,ZT),P(SPANS,0,ZT+1.5),COL.Z,5)+`<path d="M${P(SPANS,0,ZT+1.5).map(f)}l-34 10 34 12z" fill="${COL.ok}" stroke="#2b1640" stroke-width="2"/>`;return s}
+// the track runs level along the foot of the picture, which spans x 0 to SPANS*SPAN and ends at y 0
+const TY=6,B=(i,dy=0)=>[i*SPAN,TY+dy];
+function bridge(n,down,crack=0){let s='';
+  for(let i=0;i<=SPANS;i++)if(!(down&&i===n+1&&i<SPANS))s+=line(B(i),B(i,46),'#2b1640',11)+line(B(i),B(i,46),'#cdbce6',6);
+  for(let i=0;i<SPANS;i++){const hot=i===n,fix=i<n;
+    if(hot&&down){for(const[x,y]of[[B(i),B(i+.35,22)],[B(i+.7,16),B(i+1)]])s+=line(x,y,'#fff',14)+line(x,y,COL.bad,9);continue}
+    const j=hot?crack*7*Math.sin(crack*160):0,q=[B(i,j),B(i+1,j)];
+    s+=line(q[0],q[1],hot||fix?'#8a5a2b':'#fff',24,'stroke-dasharray="5 9"').replace('stroke-linecap="round"','')+line(q[0],q[1],'#fff',13)+line(q[0],q[1],hot?COL.bad:fix?COL.ok:'#2568ad',8);
+    if(hot)s+=pline([[.42,-11],[.5,5],[.55,-5],[.62,11]].map(([t,k])=>B(i+t,j+k*(.6+crack))),'#fff',4+crack*4)}
+  return s}
 const siren=on=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 36V24a13 13 0 0 1 26 0v12z" fill="${on?COL.bad:'#ffd43b'}" stroke="#2b1640" stroke-width="3"/><rect x="6" y="35" width="36" height="8" rx="3" fill="#2b1640"/>${on?`<path d="M24 1v5M5 9l4 4M43 9l-4 4" stroke="${COL.bad}" stroke-width="4" stroke-linecap="round"/>`:''}</svg>`;
 function testStart(i){open(here(3,i),[],'danger');quizScene(0);const c=t=>(S.pace===t?'✓ ':'');
-  fill(`<h2>السكة تنهار!</h2><p>${ar(SPANS)} أسئلة، وكل إجابة صحيحة تثبّت قطعة. إذا انتهى الوقت وقع الركاب.</p><p>بعد كل غلطة يظهر تلميح، وبعد ${ar(TRIES)} غلطات تظهر الإجابة ولا تُحسب علامة السؤال.</p><p><b>كم ثانية لكل محاولة؟</b></p>`,
+  fill(`<h2>ابنِ قلعة الساعة!</h2><p>القلعة ما زالت مخططاً على الورق. ${ar(SPANS)} أسئلة، وكل إجابة صحيحة تبني جزءاً منها وتثبّت قطعة من السكة.</p><p>عقرب الساعة هو المؤقت: إذا أكمل دورته وقع الركاب.</p><p>بعد كل غلطة يظهر تلميح، وبعد ${ar(TRIES)} غلطات تظهر الإجابة ولا تُحسب علامة السؤال.</p><p><b>كم ثانية لكل محاولة؟</b></p>`,
    [[c(40)+'هادئ ٤٠',()=>pace(40,i)],[c(25)+'عادي ٢٥',()=>pace(25,i)],[c(15)+'سريع ١٥',()=>pace(15,i)]]);
-  panel.append(acts([['ابدأ الاختبار',()=>{Q={i,n:0,score:0,list:pick(i),raf:0};ask()},true]]))}
-function quizScene(n,down){setScene({see:[[0,0,0],[SPANS,0,0],[0,0,ZT+.6],[SPANS,0,ZT+1.2]],pad:[36,16,34],grid:false,under:bridge(n,down)});const p=P(n+.02,0,ZT);putCart([p[0]-22*(n>0),p[1]+12.7*(n>0)],-30,false)}
+  panel.append(acts([['ابدأ الاختبار',()=>{Q={i,n:0,score:0,list:pick(i),raf:0,won:[]};ask()},true]]))}
+function quizScene(n,down,pop,whole){setScene({see:[],box:[-26,-SPANS*SPAN+16,SPANS*SPAN+52,SPANS*SPAN+44],grid:false,
+  under:`<g transform="translate(0 ${-SPANS*SPAN+20}) scale(${SC})">${tower(Q?Q.won:[],pop,whole)}</g><g id="br">${bridge(n,down)}</g>`});putCart(B(n?n-.28:.02),0,false)}
 const pace=(t,i)=>{S.pace=t;save();testStart(i)};
 // never repeat a question until the rest of the lesson's questions have been used
 function pick(i){const all=LESSONS[i].quiz,r=rec(i);let left=shuffle(all.map((_,k)=>k).filter(k=>!r.seen.includes(k)));
@@ -511,41 +534,36 @@ function pick(i){const all=LESSONS[i].quiz,r=rec(i);let left=shuffle(all.map((_,
 const WORTH=[1,.5,.25,0]; // mark after 0, 1, 2 wrong tries; 0 once the answer has been shown
 function ask(){const me=Q,q=me.list[me.n],gone=new Set();let miss=0;
   const opts=q.keep?[...q.o].sort((a,b)=>'أبجد'.indexOf(a)-'أبجد'.indexOf(b)):shuffle(q.o);
-  const round=msg=>{quizScene(me.n);$('play').classList.remove('hot');
-    fill(`<div id="alarm">${siren(false)}<span>السؤال ${ar(me.n+1)} من ${ar(SPANS)}</span></div><div id="timer" role="timer" aria-label="الوقت المتبقي"><i style="width:100%"></i></div>${msg?`<div class="say bad">${msg}</div>`:''}<h2>${q.q}</h2>${q.fig?`<svg class="fig" viewBox="-350 -62 700 124" direction="ltr" role="img" aria-label="أربعة خطوط: أ وب وج ود">${q.fig()}</svg>`:''}<div class="opts"></div>`);
+  const round=msg=>{quizScene(me.n);const head=`${siren(false)}<span>السؤال ${ar(me.n+1)} من ${ar(SPANS)}</span>`;$('play').classList.remove('hot');
+    fill(`<div id="alarm">${head}</div><div id="timer" role="timer" aria-label="الوقت المتبقي"><i style="width:100%"></i></div>${msg?`<div class="say bad">${msg}</div>`:''}<h2>${q.q}</h2>${q.fig?`<svg class="fig" viewBox="-350 -62 700 124" direction="ltr" role="img" aria-label="أربعة خطوط: أ وب وج ود">${q.fig()}</svg>`:''}<div class="opts"></div>`);
     const box=panel.querySelector('.opts');let left=S.pace,last=0,sec=99,over=false;
     const wrong=(why,crash)=>{miss++;if(miss>=TRIES)return reveal(why);const m=`${why} <b>تلميح:</b> ${q.h}`;
       if(!crash){beep(200,.25,'square',.06);return round(m)}
-      box.querySelectorAll('button').forEach(b=>b.disabled=true);quizScene(me.n,true);fall(P(me.n+.3,0,ZT),-10,false,()=>{if(Q===me){$('timer').replaceWith(Object.assign(document.createElement('div'),{className:'say bad',innerHTML:m}));panel.append(acts([['أعد بناء القطعة وحاول',()=>round(m),true]]));panel.lastChild.scrollIntoView({block:'nearest'})}})};
+      box.querySelectorAll('button').forEach(b=>b.disabled=true);quizScene(me.n,true);fall(B(me.n+.3),10,false,()=>{if(Q===me){$('timer').replaceWith(Object.assign(document.createElement('div'),{className:'say bad',innerHTML:m}));panel.append(acts([['أعد بناء القطعة وحاول',()=>round(m),true]]));panel.lastChild.scrollIntoView({block:'nearest'})}})};
     const mark=()=>box.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.v===q.o[0]){b.className='right';b.append('✓')}});
     const note=(cls,t)=>{panel.querySelectorAll('.say').forEach(e=>e.remove());const m=document.createElement('div');m.className='say '+cls;m.textContent=t;$('timer').replaceWith(m);panel.scrollTop=0};
     const more=t=>{if(Q!==me)return;panel.append(acts([[me.n>=SPANS?'النتيجة':t,me.n>=SPANS?result:ask,true]]));panel.lastChild.scrollIntoView({block:'nearest'})};
-    const reveal=why=>{mark();note('bad',`${why} الإجابة الصحيحة: ${q.o[0]}. ${q.w}`);quizScene(me.n,true);fall(P(me.n+.3,0,ZT),-10,false,()=>{me.n++;more('أعد بناء القطعة وأكمل')})};
-    const stop=()=>{over=true;cancelAnimationFrame(me.raf);$('play').classList.remove('hot')};
+    const reveal=why=>{mark();note('bad',`${why} الإجابة الصحيحة: ${q.o[0]}. ${q.w}`);quizScene(me.n,true);fall(B(me.n+.3),10,false,()=>{me.n++;more('أعد بناء القطعة وأكمل')})};
+    const stop=()=>{over=true;cancelAnimationFrame(me.raf);$('play').classList.remove('hot');$('alarm').innerHTML=head};
     opts.forEach(o=>{const b=document.createElement('button');b.innerHTML='<span></span>';b.firstChild.textContent=o;b.dataset.v=o;if(gone.has(o)){b.disabled=true;b.className='wrong';b.append('✗')}
       b.onclick=()=>{if(over)return;stop();if(o!==q.o[0]){gone.add(o);b.className='wrong';b.append('✗');return wrong('ليست هذه.',false)}
-        me.score+=WORTH[miss];mark();note('good','صحيح! '+q.w);beep(880,.2,'triangle');const a=me.n++;quizScene(a);bd.children[1].innerHTML=bridge(me.n);
-        const g=[P(a,0,ZT),P(a+1,0,ZT)];ride(g,Math.hypot(g[1][0]-g[0][0],g[1][1]-g[0][1])*(me.n>=SPANS?.9:1),()=>more('السؤال التالي'),60)};box.append(b)});
-    const under=bd.children[1],bar=$('timer').firstChild;
-    const tick=t=>{if(Q!==me||over)return;const dt=last?Math.min(.2,(t-last)/1000):0;last=t;left-=dt;const r=Math.max(0,left/S.pace);bar.style.width=r*100+'%';
+        me.score+=WORTH[miss];mark();note('good',`صحيح! بنيت ${PARTS[me.n][0]}. ${q.w}`);beep(880,.2,'triangle');const a=me.n++;me.won[a]=true;quizScene(a,false,a);$('br').innerHTML=bridge(me.n);
+        const g=[B(a),B(a+1)];ride(g,Math.hypot(g[1][0]-g[0][0],g[1][1]-g[0][1])*(me.n>=SPANS?.9:1),()=>more('السؤال التالي'),60)};box.append(b)});
+    const under=$('br'),bar=$('timer').firstChild;
+    const tick=t=>{if(Q!==me||over)return;const dt=last?Math.min(.2,(t-last)/1000):0;last=t;left-=dt;const r=Math.max(0,left/S.pace);bar.style.width=r*100+'%';clock(1-r);
       if(!still)under.innerHTML=bridge(me.n,false,1-r);const hot=r<.4;
       if(hot&&!$('play').classList.contains('hot')){$('play').classList.add('hot');$('alarm').innerHTML=siren(true)+'<span>خطر! السكة ستنهار</span>'}
       const s=Math.ceil(left);if(s!==sec){sec=s;if(hot&&s>0){beep(s%2?740:560,.18,'square',.05);if(left<5)beep(s%2?740:560,.18,'square',.05,.5)}}
       if(left<=0){stop();wrong('انتهى الوقت!',true)}else me.raf=requestAnimationFrame(tick)};
     me.raf=requestAnimationFrame(tick)};
   round('')}
-function result(){const i=Q.i,pc=Math.round(Q.score/SPANS*100),ok=pc>PASS,r=rec(i),more=i+1<LESSONS.length;r.q=Math.max(r.q,pc);save();if(ok)sWin();
-  fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?(more?`فُتح الدرس ${ar(i+2)}: ${LESSONS[i+1].t}.`:'أنهيت كل الدروس الموجودة الآن.'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
+function result(){const i=Q.i,pc=Math.round(Q.score/SPANS*100),ok=pc>PASS,r=rec(i),more=i+1<LESSONS.length;r.q=Math.max(r.q,pc);save();const built=Q.won.filter(Boolean).length;if(ok){sWin();Q.won=PARTS.map(()=>true);$('play').classList.add('built')}quizScene(SPANS,false,-1,ok);
+  fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?'اكتملت قلعة الساعة وفُتحت بوابتها.':`بنيت ${ar(built)} من ${ar(SPANS)} أجزاء من القلعة.`}</p><p>${ok?(more?`فُتح الدرس ${ar(i+2)}: ${LESSONS[i+1].t}.`:'أنهيت كل الدروس الموجودة الآن.'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
    ok?[more?['إلى الدرس التالي',()=>{S.cur=i+1;save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]],ok?'girl':'teacher-f')}
 
-/* ---------- castles (all true isometric) ---------- */
-const land=c=>box(-.7,-.7,-.5,5.4,5.4,.5,[c,'#a8794f','#8a5f3c'],2.5);
-const four=(top,h,c,r,body)=>{const t=(l,w)=>box(l,w,0,1.2,1.2,h,c)+roof(l-.12,w-.12,h,1.44,1.44,1.5,r);return t(2.8,2.8)+body+t(2.8,0)+t(0,2.8)+t(0,0)};
-const castle={
- school:()=>land('#63bd68')+pic('school',-152,-282,304,304),
- track:()=>land('#63bd68')+pic('coaster-castle',-172,-274,344,314),
- test:()=>land('#b9a3d6')+four('',2.8,['#a98bd0','#8660b8','#5f3f8c'],['#dc1f38','#a81229'],box(.5,.5,0,3,3,1.8,['#c3abe2','#9a78c8','#7350a0'])+onR(1.7,0,.8,1.2,.5,'#2b1640'))+`<g transform="translate(${P(2,2,2.3).map(f)}) translate(-38 -62) scale(1.6)">${siren(true).replace(/<\/?svg[^>]*>/g,'')}</g>`,
- cubes:()=>land('#63bd68')+pic('cubes-castle',-124,-280,248,302)};
+/* ---------- castles: Sara's pictures, each on a grass mound ---------- */
+const castle=(n,y)=>`<ellipse cx="0" cy="14" rx="186" ry="30" fill="#3f8f4a" stroke="#2b1640" stroke-width="3"/><ellipse cx="0" cy="4" rx="186" ry="30" fill="#63bd68" stroke="#2b1640" stroke-width="3"/><image href="art/${n}.webp" x="-165" y="${y}" width="330" height="330"/>`;
+const CASTLE={school:['school',-296],cubes:['cubes-castle',-294],track:['coaster-castle',-306],test:['clock-castle',-310]};
 /* ---------- start screen, games, rewards ----------
    Stars per lesson from the best test mark: 1 for passing, 2 from 75%, 3 for a full mark */
 const stars=i=>{const q=rec(i).q;return q>=100?3:q>=75?2:q>PASS?1:0};
@@ -576,8 +594,8 @@ function home(){show('map');
    ['track',trackOpen(i,0)?`${ar(T)} من ٢`:'تفتح بعد المكعبات',trackOpen(i,0),()=>castleTrack(i)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   $('park').querySelectorAll('.st').forEach(e=>e.remove());
-  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'');b.disabled=!o;b.onclick=go;b.innerHTML=`<svg viewBox="-205 -215 410 260" direction="ltr" aria-hidden="true">${castle[k]()}</svg><span class="sign"><b>${PLACE[n]}</b><span>${s}</span></span>`;$('park').append(b)});rails()}
-function rails(){const r=$('park').getBoundingClientRect(),q=[...$('park').querySelectorAll('.st')].map(b=>{const s=b.querySelector('svg').getBoundingClientRect();return[s.left-r.left+s.width/2,s.top-r.top+s.height*.72]});if(q.length<4)return;
+  L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'');b.disabled=!o;b.onclick=go;b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${PLACE[n]}</b><span>${s}</span></span>`;$('park').append(b)});rails()}
+function rails(){const r=$('park').getBoundingClientRect(),q=[...$('park').querySelectorAll('.st')].map(b=>{const s=b.querySelector('svg').getBoundingClientRect();return[s.left-r.left+s.width/2,s.top-r.top+s.height*.9]});if(q.length<4)return;
   const d='M'+q[0]+q.slice(1).map((p,i)=>{const a=q[i],m=(a[0]+p[0])/2;return `C${m} ${a[1]} ${m} ${p[1]} ${p}`}).join('');$('rail').setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
   $('rail').innerHTML=`<path d="${d}" fill="none" stroke="#2b1640" stroke-width="30"/><path d="${d}" fill="none" stroke="#fff" stroke-width="24"/><path d="${d}" fill="none" stroke="#a8794f" stroke-width="24" stroke-dasharray="6 12"/><path d="${d}" fill="none" stroke="#dc1f38" stroke-width="7"/>`}
 
