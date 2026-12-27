@@ -48,7 +48,7 @@ button[aria-pressed=true],button.pri{background:var(--acc);color:var(--accInk);b
 .vc .lab{font-size:15px;color:var(--ink);font-weight:600}
 .vc .st{font-size:16px;font-weight:800;min-height:20px}
 .vc.ok .st{color:var(--ok)}
-.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:300px;margin:8px auto 0;direction:ltr}
+.plan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:300px;margin:8px auto 0;direction:ltr}
 .plan button{aspect-ratio:1;padding:0;font:800 22px Cairo,sans-serif;border-radius:8px}
 .goal{border:2px solid var(--line);border-radius:10px;background:var(--card);padding:8px;text-align:center;display:flex;flex-direction:column;gap:6px}
 .goal canvas{width:100%;height:210px;flex:1 1 auto;min-height:0}
@@ -260,7 +260,7 @@ model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-rad
 
 <script>
 {
-const N=4,HM=4,C=Math.cos(Math.PI/6);
+const N=5,HM=4,C=Math.cos(Math.PI/6);
 const $=s=>document.getElementById(s);
 const COL={top:'#F0E442',front:'#E69F00',side:'#2B8CCB'};
 const NAMES={front:'المسقط الأمامي',side:'المسقط الجانبي',top:'المسقط العلوي'};
@@ -279,11 +279,11 @@ const LEVELS=[
 ];
 // solids to build from their isometric drawing, two per lesson of the park game; every column is visible in the drawing
 const COPY=[
- {t:'مكعب كبير',r:['0000','0000','0022','0022']},{t:'متوازي مستطيلات',r:['0000','0000','2222','2222']},
- {t:'مجسّم الدرجة',r:['0000','0000','3311','3311']},{t:'برج وجناحان',r:['4111','1000','1000','1000']},
- {t:'الجدار والأرضية',r:['3333','3111','3111','3111']},{t:'مدرّج من جهتين',r:['4321','3321','2221','1111']}];
+ {t:'مكعب، ص ٥٥',r:['00000','00000','00222','00222','00222']},{t:'الحرف H، ص ٦١',r:['10001','10001','11111','10001','10001']},
+ {t:'مجسّم الدرجة، ص ٥٧',r:['00000','00000','33311','33311','33311']},{t:'الزاوية المقصوصة، الشكل ٤ ص ٦٢',r:['00000','02222','02222','02211','02211']},
+ {t:'الحوض دون الثقب، الشكل ١ ص ٦٢',r:['00000','43334','43334','43334','00000']},{t:'المجرى العلوي، الشكل ٣ ص ٦٢',r:['00111','00444','00333','00444','00111']}];
 const blank=()=>Array.from({length:N},()=>Array(N).fill(0));
-const fromRows=r=>{const h=blank();for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y][x]=+r[N-1-y][x];return h};
+const fromRows=r=>{const h=blank();for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y][x]=+((r[r.length-1-y]||'')[x]||0);return h};
 const count=h=>h.flat().reduce((a,b)=>a+b,0);
 
 const mirror=c=>c.map(r=>[...r].reverse());
