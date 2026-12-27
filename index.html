@@ -41,6 +41,24 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  #count::before{content:"★ ";color:#e79a00}
  .kid{display:block;position:absolute;bottom:1.5%;height:21%}.k1{left:15%}.k2{right:15%}
 }
+/* classroom: Sara's picture, with the lesson written on the real board */
+#room{height:100dvh;overflow:hidden;position:relative;background:#c98325}
+#room::before{content:"";position:absolute;inset:-30px;background:url(art/classroom.webp) center/cover;filter:blur(18px)}
+#class{position:absolute;left:50%;top:0;width:min(max(100vw,150dvh),178dvh);aspect-ratio:1536/1024;transform:translateX(-50%);background:url(art/classroom.webp) 0 0/100% 100%;container-type:inline-size}
+#chalk{position:absolute;left:39.8%;top:8%;width:27.8%;height:25.4%;display:flex;flex-direction:column;justify-content:center;gap:.5cqw;text-align:center;color:#fff;padding:0 1cqw}
+#chalk h1{font-size:4cqw;color:#ffd43b}#chalk p{font:400 2.7cqw/1.25 Lalezar,sans-serif}
+#cGo,#cMap{position:absolute}#cGo{left:45.7%;top:38%;width:16%;font-size:max(18px,1.7cqw);padding:.7cqw 0}
+#cMap{right:4%;top:4%}
+#cCount{position:absolute;left:15.6%;top:6.6%;width:6.6%;text-align:center;font:400 2.5cqw/1.9 Lalezar,sans-serif;color:#6b3a10;white-space:nowrap}
+@media(max-aspect-ratio:1/1){
+ #class{left:0;top:62px;width:220vw;transform:translateX(-56vw)}#room::before{display:none}#room{background:linear-gradient(#dca94c 62px,#7a3c0c 62px)}
+ #cGo{left:41%;width:25%;top:39.5%;font-size:20px;min-height:52px}#cMap{top:8px;right:10px}#cCount{display:none}
+}
+/* the lesson itself: one big board, the drawing on a white sheet and the explanation in chalk */
+#play.lesson{background:#c98325 url(art/classroom.webp) center 0/cover}
+.lesson #two{margin:clamp(6px,1.6vw,22px);border:clamp(8px,1vw,14px) solid #a4561a;border-radius:14px;outline:2.5px solid #5b2b08;background:#144f22;overflow:hidden}
+.lesson #boardBox{margin:clamp(8px,1.2vw,18px);border-radius:4px;box-shadow:0 3px 0 rgb(0 0 0/.35)}
+.lesson #panel{background:none;border:0;color:#fff}.lesson #panel h2{color:#ffd43b}.lesson #panel .pg{color:#cfe8d3}.lesson #panel .say,.lesson #panel button{color:var(--ink)}.lesson #panel .pri{color:#fff}
 /* games and rewards */
 #list{flex:1;padding:clamp(14px,3vh,34px) max(16px,calc(50vw - 480px)) 32px}
 #list header{display:flex;align-items:center;gap:14px;margin-bottom:16px}#list h1{font-size:clamp(32px,5vw,52px);flex:1}
@@ -119,7 +137,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 .fig{background:var(--paper);border:2px solid var(--ink);border-radius:8px;height:clamp(120px,22vh,200px);width:100%;flex:none}
 .fig text{font:700 20px "IBM Plex Sans Arabic",sans-serif}
 
-@media(max-width:820px){
+@media(max-width:820px) and (max-aspect-ratio:1/1){
  #park{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 0;padding-block:6px 16px}
  .st:nth-of-type(n){transform:none}.st svg{max-height:25vh}
  .sign{padding:3px 10px 5px;margin-top:-8px}
@@ -133,6 +151,8 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  .steps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));font-size:17px;gap:4px}.steps li{padding:3px 8px;gap:6px;line-height:1.35}.steps svg{width:24px;height:24px}
  #panel h2{font-size:24px}#panel p{line-height:1.45}
 }
+@media(max-height:480px) and (min-aspect-ratio:1/1){#bar{padding:3px 10px}#panel{padding:8px 12px;gap:7px}#panel h2{font-size:22px}#panel p,.steps{font-size:16px;line-height:1.4}#panel .who{display:none}.steps li{padding:1px 8px}#two{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)}
+ .st svg{max-height:34vh}.st:nth-of-type(n){transform:none}#map header{padding-top:8px}#map h1{font-size:28px}#less{margin:4px 0}#map footer{padding-block:4px}.face svg{height:32vh}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:80px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -141,6 +161,8 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  <section id="start" aria-label="عالم التعلم"><div id="scene"><h1>عالم التعلم</h1>
   <button id="bLes">الدروس</button><button id="bGam">الألعاب</button><button id="bRew">المكافآت</button><p id="count"></p>
   <img class="kid k1" src="art/boy.webp" alt=""><img class="kid k2" src="art/girl.webp" alt=""></div></section>
+ <section id="room" hidden><div id="class"><div id="chalk"><h1 id="cTitle"></h1><p id="cSub"></p></div>
+  <button id="cGo" class="pri">ابدأ الشرح</button><p id="cCount"></p></div><button id="cMap">الخريطة</button></section>
  <section id="list" hidden></section>
  <section id="map" hidden>
   <header><h1>مدينة الرسم الصناعي</h1><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p></header>
@@ -341,7 +363,7 @@ bd.addEventListener('keydown',e=>{if(!sc||!sc.draw)return;const k={ArrowUp:[0,2]
 // characters drawn by Sara, cut out and stored in art/
 const pic=(n,x,y,w,h)=>`<image href="art/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const KIDS=['boy','girl'];
-['school','boy','girl','boy-bust','girl-bust'].forEach(n=>{new Image().src=`art/${n}.webp`});
+['school','boy','girl','boy-bust','girl-bust','teacher-m','teacher-f','classroom'].forEach(n=>{new Image().src=`art/${n}.webp`});
 const cart=kids=>`${kids?pic('girl-bust',-38,-74,45,50)+pic('boy-bust',-3,-74,40,50):''}<path d="M-36 -27H31Q43 -24 41 -9H-36Z" fill="#dc1f38" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M-36 -18H40" stroke="#ffd43b" stroke-width="4"/><circle cx="-22" cy="-6" r="7" fill="#2b1640"/><circle cx="22" cy="-6" r="7" fill="#2b1640"/><circle cx="-22" cy="-6" r="2.5" fill="#fff"/><circle cx="22" cy="-6" r="2.5" fill="#fff"/>`;
 const CS=.8;
 // images are placed once and only moved afterwards, so they never flicker
@@ -377,11 +399,11 @@ function fall(p,deg,flip,done){sFall();const v=sc.vb,my=sc,floor=v.y+v.h-20,dir=
 
 /* ---------- screens ---------- */
 const panel=$('panel');
-function open(title,chips=[],cls=''){stopQuiz();$('cub').hidden=true;$('two').hidden=false;for(const k of['start','list','map'])$(k).hidden=true;$('play').hidden=false;$('play').className=cls;$('ttl').textContent=title;
+function open(title,chips=[],cls=''){stopQuiz();$('cub').hidden=true;$('two').hidden=false;for(const k of['start','room','list','map'])$(k).hidden=true;$('play').hidden=false;$('play').className=cls;$('ttl').textContent=title;
   $('chips').replaceChildren(...chips.map(c=>{const b=document.createElement('button');b.textContent=c.n;b.title=c.t;b.setAttribute('aria-label',c.t);b.disabled=!c.open;b.setAttribute('aria-pressed',!!c.on);if(c.done)b.className='done';b.onclick=c.go;return b}))}
 const acts=l=>{const d=document.createElement('div');d.className='acts';l.filter(Boolean).forEach(([t,fn,pri,dis])=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(pri)b.className='pri';b.disabled=!!dis;d.append(b)});return d};
 // who: a character standing in the panel (beside the text on phones)
-const fill=(html,buttons,who)=>{panel.innerHTML=html;if(buttons)panel.append(acts(buttons));if(who){const m=new Image();m.src=`art/${who}.webp`;m.alt='';m.className='who';if(matchMedia('(max-width:820px)').matches)panel.prepend(m);else panel.append(m)}panel.scrollTop=0};
+const fill=(html,buttons,who)=>{panel.innerHTML=html;if(buttons)panel.append(acts(buttons));if(who){const m=new Image();m.src=`art/${who}.webp`;m.alt='';m.className='who';if(matchMedia('(max-width:820px) and (max-aspect-ratio:1/1)').matches)panel.prepend(m);else panel.append(m)}panel.scrollTop=0};
 
 /* school */
 const PLACE=['المدرسة','بناء المكعبات','الرولر كوستر','الاختبار'];
@@ -389,8 +411,9 @@ const here=(k,i)=>`${PLACE[k]}: الدرس ${ar(i+1)}`;
 const TRIES=3; // wrong tries before the right answer is shown, everywhere in the game
 const ghost=(a,b)=>{$('gO').innerHTML=line(px(a),px(b),'#fff',13)+line(px(a),px(b),COL.ok,7,'stroke-dasharray="4 12"')+num(px(b),'✓')};
 let bad3=0;
-function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i));bad3=0;
-  const who=i%2?'teacher-m':'teacher-f',from=[0,0,0],goal=s.go&&node(s.go);
+function classroom(i){show('room');$('cTitle').textContent='الدرس '+ar(i+1);$('cSub').textContent=LESSONS[i].t;$('cCount').textContent=starSum();$('cGo').textContent=rec(i).s?'أعد الشرح':'ابدأ الشرح';$('cGo').onclick=()=>school(i)}
+function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson');bad3=0;
+  const who='teacher-m',from=[0,0,0],goal=s.go&&node(s.go);
   const last=k===L.steps.length-1,next=()=>{if(!last)return school(i,k+1);rec(i).s=1;save();sWin();
     fill(`<h2>انتهى الشرح</h2><p>الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات، وبعدها تنتظرك السكة.</p>`,[['إلى بناء المكعبات',()=>cubes(i),true],['أعد الشرح',()=>school(i)]],who)};
   const show=(msg,cls,ok)=>fill(`<h2>${L.t}</h2><p>${s.p}</p>${msg?`<div class="say ${cls}">${msg}</div>`:''}<p class="pg">${ar(k+1)} من ${ar(L.steps.length)}</p>`,
@@ -492,7 +515,7 @@ function ask(){const me=Q,q=me.list[me.n],gone=new Set();let miss=0;
   round('')}
 function result(){const i=Q.i,pc=Math.round(Q.score/SPANS*100),ok=pc>PASS,r=rec(i),more=i+1<LESSONS.length;r.q=Math.max(r.q,pc);save();if(ok)sWin();
   fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?(more?`فُتح الدرس ${ar(i+2)}: ${LESSONS[i+1].t}.`:'أنهيت كل الدروس الموجودة الآن.'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
-   ok?[more?['إلى الدرس التالي',()=>{S.cur=i+1;save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]],ok?'girl':i%2?'teacher-m':'teacher-f')}
+   ok?[more?['إلى الدرس التالي',()=>{S.cur=i+1;save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]],ok?'girl':'teacher-f')}
 
 /* ---------- castles (all true isometric) ---------- */
 const land=c=>box(-.7,-.7,-.5,5.4,5.4,.5,[c,'#a8794f','#8a5f3c'],2.5);
@@ -506,8 +529,9 @@ const castle={
    Stars per lesson from the best test mark: 1 for passing, 2 from 75%, 3 for a full mark */
 const stars=i=>{const q=rec(i).q;return q>=100?3:q>=75?2:q>PASS?1:0};
 const starRow=n=>`<svg viewBox="0 0 96 32" role="img" aria-label="${ar(n)} من ٣ نجوم">${[2,1,0].map(k=>`<path transform="translate(${k*32+16} 17)" d="M0-14 4.1-4.7 14-4 6.4 2.6 8.8 12.4 0 7-8.8 12.4-6.4 2.6-14-4-4.1-4.7z" fill="${2-k<n?'#ffc400':'#e6dfee'}" stroke="#2b1640" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
-function show(id){stopQuiz();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').removeAttribute('src');for(const k of['start','list','map','play'])$(k).hidden=k!==id;scrollTo(0,0)}
-function start(){show('start');$('count').textContent=ar(LESSONS.reduce((a,_,i)=>a+stars(i),0))+'/'+ar(LESSONS.length*3);place()}
+function show(id){stopQuiz();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').removeAttribute('src');for(const k of['start','room','list','map','play'])$(k).hidden=k!==id;scrollTo(0,0)}
+const starSum=()=>ar(LESSONS.reduce((a,_,i)=>a+stars(i),0))+'/'+ar(LESSONS.length*3);
+function start(){show('start');$('count').textContent=starSum();place()}
 // keep the sign and the buttons in view when a wide screen crops the picture
 function place(){const h=$('scene').offsetHeight,v=$('start').offsetHeight;if(h)$('scene').style.setProperty('--up',-Math.max(0,Math.min(h-v,h*.018))+'px')}
 function list(title,html,tip){show('list');$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent='البداية';b.onclick=start;$('list').firstChild.append(b)}
@@ -519,14 +543,14 @@ function games(){const i=lessonOpen(S.cur)?S.cur:0,G=[
   list('الألعاب',G.map(([t,d,o])=>`<button class="row" ${o?'':'disabled'}><span><b>${t}</b>${d}</span></button>`).join(''),`الألعاب المفتوحة هي ألعاب الدرس ${ar(i+1)}: ${LESSONS[i].t}.`);
   $('list').querySelectorAll('.row').forEach((b,k)=>b.onclick=G[k][3])}
 const rewards=()=>list('المكافآت',LESSONS.map((l,i)=>`<div class="row"><span><b>الدرس ${ar(i+1)}: ${l.t}</b>${rec(i).q?`أفضل علامة ${ar(rec(i).q)}٪`:'لم تقدّم الاختبار بعد'}</span>${starRow(stars(i))}</div>`).join(''),'نجمة للنجاح بأكثر من ٥٠٪، ونجمتان من ٧٥٪، وثلاث نجوم للعلامة الكاملة.');
-$('bLes').onclick=()=>home();$('bGam').onclick=games;$('bRew').onclick=rewards;$('toStart').onclick=start;addEventListener('resize',()=>{if(!$('start').hidden)place()});
+$('bLes').onclick=()=>home();$('bGam').onclick=games;$('bRew').onclick=rewards;$('toStart').onclick=start;$('cMap').onclick=()=>home();addEventListener('resize',()=>{if(!$('start').hidden)place()});
 
 function home(){show('map');
   if(!lessonOpen(S.cur))S.cur=0;const i=S.cur,r=rec(i),T=r.t.filter(Boolean).length;
   $('less').replaceChildren(...LESSONS.map((l,k)=>{const b=document.createElement('button');b.textContent='الدرس '+ar(k+1)+(rec(k).q>PASS?' ✓':'');b.disabled=!lessonOpen(k);b.setAttribute('aria-pressed',k===i);b.title=l.t;b.onclick=()=>{S.cur=k;save();home()};return b}));
   $('lname').innerHTML=`<b>${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
   const now=!r.s?0:!r.c?1:T<2?2:3;
-  const L=[['school',r.s?'أنهيت الشرح':'ابدأ من هنا',true,()=>school(i)],
+  const L=[['school',r.s?'أنهيت الشرح':'ابدأ من هنا',true,()=>classroom(i)],
    ['cubes',cubesOpen(i)?(r.c?'أنهيت البناء':'ابنِ مجسّمين'):'تفتح بعد الشرح',cubesOpen(i),()=>cubes(i)],
    ['track',trackOpen(i,0)?`${ar(T)} من ٢`:'تفتح بعد المكعبات',trackOpen(i,0),()=>track(i,r.t[0]&&!r.t[1]?1:0)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
