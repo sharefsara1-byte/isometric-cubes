@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكعّبات المساقط</title>
+<meta name="claude:search" content="لعبة تعليمية لفهم الرسم الأيزومتري والمساقط الثلاثة: الأمامي والجانبي والعلوي. يبني الطالب مجسماً من مكعبات على شبكة فيرى رسمه الأيزومتري ومساقطه تتغير مباشرة، أو يختار المسقط الصحيح لمجسم معروض، ويتعلم رسم الدائرة الأيزومترية والأسطوانة خطوة بخطوة، ويرى الخطوط المتوازية ملونة. Isometric drawing and orthographic projection practice game for technical drawing classes, in Arabic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly drafting-room teacher, clear and encouraging
+   IDEA: a drafting sheet on isometric dot paper; the model and its views sit side by side
+   PICTURE: a live isometric cube model whose three faces are colour-coded like its three views
+   COLOUR and TYPE: white sheet, graphite ink; top yellow, front orange, side teal; Cairo + IBM Plex Sans Arabic
+   LAYOUT: modest title, mode tabs, big model, three view cards, then the plan grid of heights */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11151c);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6476,#9ba5b5);
+--line:light-dark(#d8dde5,#2a323e);--card:light-dark(#f5f7fa,#19202a);--dot:light-dark(#cdd3dc,#2b3441);
+--top:#F7E36B;--front:#F29A4A;--side:#68B6E8;--ok:#1c9a52;--bad:#d64444;--acc:light-dark(#1b2230,#F7E36B);--accInk:light-dark(#fff,#11151c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(var(--dot) 1.2px,transparent 1.6px),radial-gradient(var(--dot) 1.2px,transparent 1.6px);background-size:28px 16px;background-position:0 0,14px 8px}
+h1,h2,h3{font-family:Cairo,sans-serif;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+header p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 17px/1.2 "IBM Plex Sans Arabic",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--front);outline-offset:2px}
+button[aria-pressed=true],button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.sheet{background:var(--bg);border:2px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding:16px}
+.stage{position:relative;min-height:380px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .hidden{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--mute);font-weight:600}
+.stage.veil canvas{visibility:hidden}.stage.veil .hidden{display:grid}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.side h2{font-size:26px;line-height:1.35}.side .sub{color:var(--ink);margin:4px 0 12px;font-size:17px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vc{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card);text-align:center;transition:border-color .2s}
+.vc.ok{border-color:var(--ok);border-width:4px;background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.vc h3{font-size:17px;font-family:"IBM Plex Sans Arabic";font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.vc svg{width:100%;height:92px;display:block;margin-top:4px}
+.vc .lab{font-size:15px;color:var(--ink);font-weight:600}
+.vc .st{font-size:16px;font-weight:800;min-height:20px}
+.vc.ok .st{color:var(--ok)}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:300px;margin:8px auto 0;direction:ltr}
+.plan button{aspect-ratio:1;padding:0;font:800 22px Cairo,sans-serif;border-radius:8px}
+.goal{border:2px solid var(--line);border-radius:10px;background:var(--card);padding:8px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.goal canvas{width:100%;height:210px;flex:1 1 auto;min-height:0}
+.plan button.look{outline:4px solid var(--bad);outline-offset:-2px}
+.embed .wrap{padding-top:10px}.embed header>div{display:none}
+.planwrap{margin-top:14px;text-align:center}
+.planwrap .cap{max-width:300px;margin:4px auto;font-size:14px;color:var(--mute)}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--card);border-inline-start:6px solid var(--top);font-weight:600;font-size:18px}
+.msg.win{border-color:var(--ok)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.opts button{height:150px;padding:6px;background:var(--card);position:relative;border-width:3px}
+.opts button b{position:absolute;top:4px;inset-inline-start:10px;font:800 20px Cairo}
+.opts button i.mk{position:absolute;top:2px;inset-inline-end:10px;font:800 30px Cairo;font-style:normal}
+.opts button.right i.mk{color:var(--ok)}.opts button.wrong i.mk{color:var(--bad)}
+.opts button svg{width:100%;height:100%}
+.opts button.right{border-color:var(--ok);border-width:6px;background:color-mix(in srgb,var(--ok) 12%,var(--card))}.opts button.wrong{border-color:var(--bad);border-width:6px}
+.score{font-family:Cairo;font-weight:700;font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--ink);padding:0 16px 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.intro{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.6);display:grid;place-items:center;padding:12px}
+.introIn{background:var(--bg);border:2px solid var(--ink);border-radius:12px;width:min(980px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:16px 20px}
+.introIn h2{margin:0 0 6px;font-size:28px}.introIn h3{margin:12px 0 4px;font-size:20px}
+.introIn p,.introIn li{font-size:18px;margin:2px 0}.introIn ul{margin:4px 0;padding-inline-start:22px}
+.iGrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.iDemo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center}
+.iDemo .stage{min-height:230px}
+.iViews{display:grid;gap:6px}.iViews .vc{padding:4px 6px}.iViews .vc svg{height:62px}
+.iViews .vc h3{margin:0}
+.introIn .chip{display:inline-block;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ink);vertical-align:-2px;margin-inline-end:4px}
+#iGo{font-size:20px;min-height:52px;padding:10px 28px;margin-top:12px}
+#help{font-size:16px}
+@media(max-width:820px){.iGrid,.iDemo{grid-template-columns:minmax(0,1fr)}.iViews{grid-template-columns:repeat(3,minmax(0,1fr))}.iViews .vc h3{font-size:14px}.iViews .vc svg{height:50px}}
+[hidden]{display:none!important}
+.arBox{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:14px}
+.arIn{background:var(--bg);border:2px solid var(--ink);border-radius:10px;width:min(600px,100%);padding:12px}
+.arHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+model-viewer{width:100%;height:min(62vh,520px);background:var(--card);border-radius:8px;margin-top:10px;--poster-color:transparent}
+.arBtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.arNote{margin:8px 0 0;color:var(--mute);font-size:14px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.stage{min-height:300px}}
+@media(max-width:820px){.copying{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.copying>section{display:contents}
+ .copying>section>*{grid-column:1/-1;margin:0;order:4}.copying #lvTitle{order:0;font-size:22px}.copying #lvSub{display:none}
+ .copying .stage,.copying .goal{grid-column:auto;order:1;min-height:210px}.copying .goal canvas{height:150px}.copying .planwrap{order:2}.copying .planwrap>strong{display:none}.copying .plan{max-width:230px}.copying .msg{order:3}.copying #buildTools{order:5}
+ .embed .tabs{flex-wrap:nowrap;overflow-x:auto}.embed .tabs button{flex:none;font-size:16px;padding:6px 10px}.embed header{margin-bottom:8px}}
+@media(max-width:420px){.views{gap:6px}.vc{padding:6px 4px}.vc svg{height:70px}}
+@media(prefers-reduced-motion:reduce){.vc{transition:none}}
+/* one-screen layout for laptops and projectors */
+@media(min-width:900px) and (min-height:560px){
+ html,body{height:100%}body{overflow:hidden}
+ .wrap{height:100dvh;max-width:none;display:flex;flex-direction:column;padding:10px 18px 12px}
+ header{margin-bottom:8px;align-items:center}h1{font-size:30px}header p{margin:0;font-size:16px}
+ main.sheet{flex:1;min-height:0;display:flex;flex-direction:column}
+ .grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;padding:12px}
+ .grid>section{display:flex;flex-direction:column;min-height:0}
+ .stage{flex:1;min-height:0}.tools{margin:8px 0 0;gap:6px}.tools button{min-height:42px;padding:6px 12px;font-size:16px}
+ #buildSide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;column-gap:14px;align-content:start}
+ #buildSide>h2,#buildSide>.sub{grid-column:1/-1}#buildSide>.sub{margin:2px 0 8px}
+ #buildSide>.goal{grid-column:1;grid-row:3/6}
+ #buildSide>.views{grid-column:1;grid-row:3/6;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px}
+ #buildSide>.planwrap{grid-column:2;grid-row:3;margin:0}#buildSide>.msg{grid-column:2;grid-row:4;margin-top:8px;font-size:16px;padding:8px 12px}
+ #buildSide>.tools{grid-column:2;grid-row:5}
+ .vc{display:flex;flex-wrap:wrap;gap:0 8px;padding:6px 8px}.vc h3,.vc .st{flex:0 0 100%}.vc .pair{flex:1 1 0;min-width:0}
+ .vc svg{height:min(11vh,84px)}.vc .st{min-height:0}
+ .plan{max-width:min(260px,30vh);gap:5px}.plan button{font-size:18px;min-height:0}.planwrap .cap{max-width:min(260px,30vh);margin:2px auto;font-size:15px}
+ .planwrap strong{font-size:15px}
+ .opts button{height:min(150px,20vh)}
+ .legend{padding:0 14px 8px;font-size:15px}.note{display:none}
+ #cText{font-size:18px;line-height:1.7}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>مكعّبات المساقط</h1><p>ابنِ المجسّم من مكعبات، وشاهد رسمه الأيزومتري ومساقطه الثلاثة تتغير أمامك.</p></div>
+  <nav class="tabs" aria-label="أوضاع اللعب">
+    <button id="tCopy" aria-pressed="false">ابنِ من الرسم</button>
+    <button id="tBuild" aria-pressed="true">ابنِ من المساقط</button>
+    <button id="tPick" aria-pressed="false">اختر المسقط</button>
+    <button id="tFree" aria-pressed="false">رسم حر</button>
+    <button id="tCirc" aria-pressed="false">الدائرة الأيزومترية</button>
+    <button id="help">؟ كيف ألعب</button>
+  </nav>
+</header>
+
+<main class="sheet">
+  <div class="grid" id="mainGrid">
+    <section>
+      <div class="stage" id="stage"><canvas id="cv" aria-label="الرسم الأيزومتري للمجسّم"></canvas>
+        <div class="hidden" id="veilTxt">المجسّم مخفي: تخيّله في ذهنك من الأرقام والمساقط، ثم اكشفه لتتحقق.</div></div>
+      <div class="tools" id="buildTools">
+        <button id="add" aria-pressed="true">+ أضف مكعباً</button>
+        <button id="rem" aria-pressed="false">− أزل مكعباً</button>
+        <button id="rot">تدوير ٩٠°</button>
+        <button id="veil" aria-pressed="false">تحدٍّ: أخفِ المجسّم</button>
+        <button id="par" aria-pressed="false">لوّن الخطوط المتوازية</button>
+        <button id="clr">مسح</button>
+        <button id="ar3d" class="pri">مجسّم ثلاثي الأبعاد / واقع معزز</button>
+      </div>
+    </section>
+
+    <section class="side" id="buildSide">
+      <h2 id="lvTitle">المستوى 1</h2>
+      <p class="sub" id="lvSub">انظر إلى المساقط الثلاثة، ثم اضغط على مربعات الشبكة لتبني مجسّماً يطابقها.</p>
+      <div class="goal" id="goal" hidden><strong>المجسّم المطلوب</strong><canvas id="gv" aria-label="الرسم الأيزومتري للمجسّم المطلوب"></canvas><button id="chk" class="pri">افحص البناء</button></div>
+      <div class="views" id="views"></div>
+      <div class="planwrap">
+        <strong>شبكة البناء من الأعلى (الرقم = عدد المكعبات فوق المربع)</strong>
+        <div class="cap">الخلف</div>
+        <div class="plan" id="plan"></div>
+        <div class="cap"><b style="color:var(--front)">الأمام ▼</b></div>
+      </div>
+      <div class="msg" id="msg">ابدأ من المسقط العلوي: يخبرك أين توجد المكعبات. الأمامي والجانبي يخبرانك بالارتفاعات.</div>
+      <div class="tools"><button id="prev">المستوى السابق</button><button id="next" class="pri">المستوى التالي</button></div>
+    </section>
+
+    <section class="side" id="pickSide" hidden>
+      <h2 id="qTitle">أيّ رسم هو المسقط الأمامي؟</h2>
+      <p class="sub" id="qSub">انظر إلى المجسّم من جهة السهم البرتقالي المحمر.</p>
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="pmsg">اختر إجابة.</div>
+      <div class="tools"><span class="score" id="score">0 من 0</span><button id="newQ" class="pri">سؤال جديد</button></div>
+    </section>
+  </div>
+  <div class="grid" id="circGrid" hidden>
+    <section><div class="stage"><svg id="cs" viewBox="-130 -125 260 250" direction="ltr" aria-label="رسم الدائرة الأيزومترية"></svg></div>
+      <div class="tools"><button id="pH" aria-pressed="true"><i class="sw" style="background:var(--top)"></i> مستوى أفقي</button><button id="pF" aria-pressed="false"><i class="sw" style="background:var(--front)"></i> مستوى أمامي</button><button id="pS" aria-pressed="false"><i class="sw" style="background:var(--side)"></i> مستوى جانبي</button></div></section>
+    <section class="side">
+      <h2 id="cTitle">الخطوة 1</h2>
+      <p class="sub">طريقة المراكز الأربعة، كما في الكتاب.</p>
+      <div class="msg" id="cText"></div>
+      <div class="opts" id="cQuiz" hidden></div>
+      <div class="tools"><button id="cPrev">السابق</button><button id="cNext" class="pri">التالي</button></div>
+    </section>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--front)"></i>الوجه الأمامي ← المسقط الأمامي</span>
+    <span><i class="sw" style="background:var(--side)"></i>الوجه الجانبي (من اليسار) ← المسقط الجانبي</span>
+    <span><i class="sw" style="background:var(--top)"></i>الوجه العلوي ← المسقط العلوي</span>
+  </div>
+</main>
+<p class="note">نسخة تجريبية للصف الحادي عشر. المساقط مرسومة بخطوط الحواف الظاهرة فقط (بدون خطوط مخفية).</p>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="iT">
+ <div class="introIn">
+  <h2 id="iT">قبل أن نبدأ: ما هي المساقط؟</h2>
+  <div class="iGrid">
+   <div>
+    <h3>١. الرسم الأيزومتري</h3>
+    <p>يُظهر المجسّم بأبعاده الثلاثة معاً: <b>الطول والعرض والارتفاع</b>. الخطوط الرأسية تبقى رأسية، والخطوط الأفقية تميل بزاوية <b>٣٠°</b>.</p>
+    <h3>٢. المساقط</h3>
+    <p>المسقط هو ما تراه عندما تنظر إلى المجسّم من جهة واحدة <b>نظراً مستقيماً</b>. فترى شكلاً مسطحاً ببُعدين فقط.</p>
+    <ul>
+     <li><i class="chip" style="background:var(--front)"></i><b>الأمامي</b>: من الأمام ← الطول والارتفاع</li>
+     <li><i class="chip" style="background:var(--side)"></i><b>الجانبي</b>: من اليسار ← العرض والارتفاع</li>
+     <li><i class="chip" style="background:var(--top)"></i><b>العلوي</b>: من فوق ← الطول والعرض</li>
+    </ul>
+    <p>لون كل وجه في المجسّم هو نفس لون مسقطه.</p>
+   </div>
+   <div class="iDemo">
+    <div class="stage"><canvas id="iCv" aria-label="مثال: مجسّم بالرسم الأيزومتري"></canvas></div>
+    <div class="iViews" id="iViews"></div>
+   </div>
+  </div>
+  <h3>٣. كيف تلعب</h3>
+  <ul>
+   <li><b>ابنِ من الرسم</b>: ترى رسماً أيزومترياً، وتبني المجسّم نفسه ثم تفحصه. بعد كل غلطة تلميح، وبعد ثلاث تظهر الإجابة.</li>
+   <li><b>ابنِ من المساقط</b>: ترى المساقط الثلاثة، وتبني المجسّم بالضغط على مربعات الشبكة. كل ضغطة تضيف مكعباً.</li>
+   <li><b>اختر المسقط</b>: ترى مجسّماً وسهماً كبيراً «انظر من هنا»، فتختار الرسم الصحيح من أربعة (أ ب ج د).</li>
+   <li><b>رسم حر</b>: ابنِ ما تريد ودوّره، وشاهده ثلاثي الأبعاد أو على طاولتك.</li>
+   <li><b>الدائرة الأيزومترية</b>: ترسم الشكل الإهليجي خطوة بخطوة بطريقة المراكز الأربعة كما في الكتاب.</li>
+  </ul>
+  <button id="iGo" class="pri">ابدأ اللعب</button>
+ </div>
+</div>
+<div class="arBox" id="arBox" hidden role="dialog" aria-label="المجسّم ثلاثي الأبعاد">
+ <div class="arIn">
+  <div class="arHead"><strong>دوّر المجسّم بإصبعك وقارن وجوهه بالمساقط</strong><button id="arClose">إغلاق</button></div>
+  <model-viewer id="mv" camera-controls touch-action="pan-y" ar ar-modes="webxr quick-look" ar-scale="auto" shadow-intensity="1" camera-orbit="-40deg 60deg auto" alt="المجسّم ثلاثي الأبعاد">
+   <button slot="ar-button" class="pri arBtn">ضعه على الطاولة (واقع معزز)</button>
+  </model-viewer>
+  <p class="arNote" id="arNote"></p>
+ </div>
+</div>
+</div>
+
+<script>
+{
+const N=4,HM=4,C=Math.cos(Math.PI/6);
+const $=s=>document.getElementById(s);
+const COL={top:'#F7E36B',front:'#F29A4A',side:'#68B6E8'};
+const NAMES={front:'المسقط الأمامي',side:'المسقط الجانبي',top:'المسقط العلوي'};
+// rows listed back → front; digits = heights
+const LEVELS=[
+ {t:'البداية',r:['0000','0000','0000','1110']},
+ {t:'درجة واحدة',r:['0000','0000','0000','2110']},
+ {t:'حرف L',r:['0000','1000','1000','1110']},
+ {t:'جدار وقاعدة',r:['0000','0000','2220','1110']},
+ {t:'الدرج',r:['0000','3000','2000','1000']},
+ {t:'زاوية مرتفعة',r:['0000','2100','2100','3210']},
+ {t:'المنصّة',r:['0000','1110','1210','1110']},
+ {t:'الهرم المدرّج',r:['3210','2100','1000','0000']},
+ {t:'البوابة',r:['0000','0000','2002','2112']},
+ {t:'التحدي الأخير',r:['0110','1221','0110','0000']}
+];
+// solids to build from their isometric drawing, two per lesson of the park game; every column is visible in the drawing
+const COPY=[
+ {t:'مكعب كبير',r:['0000','0000','0022','0022']},{t:'متوازي مستطيلات',r:['0000','0000','2222','2222']},
+ {t:'مجسّم الدرجة',r:['0000','0000','3311','3311']},{t:'برج وجناحان',r:['4111','1000','1000','1000']},
+ {t:'الجدار والأرضية',r:['3333','3111','3111','3111']},{t:'مدرّج من جهتين',r:['4321','3321','2221','1111']}];
+const blank=()=>Array.from({length:N},()=>Array(N).fill(0));
+const fromRows=r=>{const h=blank();for(let y=0;y<N;y++)for(let x=0;x<N;x++)h[y][x]=+r[N-1-y][x];return h};
+const count=h=>h.flat().reduce((a,b)=>a+b,0);
+
+const mirror=c=>c.map(r=>[...r].reverse());
+// ---- views: cells[row][col] = depth (-1 empty), row 0 = top of drawing
+function views(h){
+  const front=[],side=[],top=[];
+  for(let r=0;r<HM;r++){const z=HM-1-r;front.push([]);side.push([]);
+    for(let x=0;x<N;x++){let d=-1;for(let y=0;y<N;y++)if(h[y][x]>z){d=y;break}front[r].push(d)}
+    for(let y=0;y<N;y++){let d=-1;for(let x=N-1;x>=0;x--)if(h[y][x]>z){d=N-1-x;break}side[r].push(d)}}
+  for(let r=0;r<N;r++){const y=N-1-r;top.push([]);for(let x=0;x<N;x++)top[r].push(h[y][x]>0?HM-h[y][x]:-1)}
+  return {front:mirror(crop(front)),side:mirror(crop(side)),top:mirror(crop(top))};
+}
+function crop(c){
+  let r0=1e9,r1=-1,c0=1e9,c1=-1;
+  c.forEach((row,r)=>row.forEach((v,k)=>{if(v>=0){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,k);c1=Math.max(c1,k)}}));
+  if(r1<0)return [];
+  return c.slice(r0,r1+1).map(row=>row.slice(c0,c1+1));
+}
+function segs(c){
+  const s=new Set(),H=c.length,W=H?c[0].length:0,at=(r,k)=>(r<0||k<0||r>=H||k>=W)?-1:c[r][k];
+  for(let r=0;r<H;r++)for(let k=0;k<W;k++){const v=c[r][k];if(v<0)continue;
+    const e=(n,key)=>{if(n<0||n!==v)s.add(key)};
+    e(at(r-1,k),'h,'+r+','+k);e(at(r+1,k),'h,'+(r+1)+','+k);e(at(r,k-1),'v,'+r+','+k);e(at(r,k+1),'v,'+r+','+(k+1))}
+  return s;
+}
+const sig=c=>(c.length+'x'+(c[0]||[]).length+':')+c.map(r=>r.map(v=>v<0?0:1).join('')).join('/')+'|'+[...segs(c)].sort().join(';');
+
+function viewSVG(c,tint){
+  if(!c.length)return '<svg viewBox="0 0 10 10"><text x="5" y="6" font-size="2" text-anchor="middle" fill="currentColor" opacity=".5">فارغ</text></svg>';
+  const H=c.length,W=c[0].length,p=.4,m=Math.max(W,H,HM);
+  let o=`<svg viewBox="${-p} ${-p} ${m+2*p} ${m+2*p}" preserveAspectRatio="xMidYMid meet" direction="ltr"><g transform="translate(${(m-W)/2} ${(m-H)/2})">`;
+  for(let r=0;r<H;r++)for(let k=0;k<W;k++)if(c[r][k]>=0)o+=`<rect x="${k}" y="${r}" width="1" height="1" fill="${tint}" fill-opacity=".55"/>`;
+  for(const s of segs(c)){const [t,a,b]=s.split(',');const r=+a,k=+b;
+    o+=t==='h'?`<line x1="${k}" y1="${r}" x2="${k+1}" y2="${r}"/>`:`<line x1="${k}" y1="${r}" x2="${k}" y2="${r+1}"/>`}
+  return o.replace('<g ','<g stroke="currentColor" stroke-width=".13" stroke-linecap="square" ')+'</g></svg>';
+}
+
+// ---- isometric renderer
+function iso(cv,h,focus){
+  const R=cv.getBoundingClientRect();if(!R.width)return;
+  const dpr=window.devicePixelRatio||1;cv.width=R.width*dpr;cv.height=R.height*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,R.width,R.height);
+  const ink=getComputedStyle(document.body).color;
+  const s=Math.min(R.width/(2*N*C+1.4),R.height/(N+HM+1.6));
+  const ox=(R.width-2*N*C*s)/2,oy=(R.height-(N+HM)*s)/2+(N/2+HM)*s;
+  const P=(x,y,z)=>[R.width-(ox+(x+y)*C*s),oy+((x-y)/2-z)*s];// mirrored: front face lower-right, side face lower-left
+  const poly=(pts,fill,lw,stroke)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...P(...p)):g.moveTo(...P(...p)));g.closePath();if(fill){g.fillStyle=fill;g.fill()}g.lineWidth=lw;g.strokeStyle=stroke;g.stroke()};
+  g.lineJoin='round';
+  // floor grid
+  g.globalAlpha=.35;for(let i=0;i<=N;i++){poly([[i,0,0],[i,N,0]],null,1,ink);poly([[0,i,0],[N,i,0]],null,1,ink)}g.globalAlpha=1;
+  // arrows
+  const arrow=(a,b,col,label,big)=>{const A=P(...a),B=P(...b);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(big?6:3,s*(big?.14:.08));
+    g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();const an=Math.atan2(B[1]-A[1],B[0]-A[0]),k=s*.28;
+    g.beginPath();g.moveTo(...B);g.lineTo(B[0]-k*Math.cos(an-.45),B[1]-k*Math.sin(an-.45));g.lineTo(B[0]-k*Math.cos(an+.45),B[1]-k*Math.sin(an+.45));g.fill();
+    g.font=`800 ${Math.max(16,s*(big?.4:.34))}px Cairo,sans-serif`;g.textAlign='center';if(B[1]>A[1]+s){g.fillText(label,A[0],A[1]-s*.3)}else g.fillText(label,A[0],A[1]+s*.48)};
+  const occ=(x,y,z)=>x>=0&&y>=0&&x<N&&y<N&&z<h[y][x];
+  const cubes=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++)cubes.push([x,y,z]);
+  cubes.sort((a,b)=>(a[0]-a[1]+a[2])-(b[0]-b[1]+b[2])||a[2]-b[2]);
+  const lw=Math.max(2.4,s*.07);
+  const PC=['#CC79A7','#009E73','#1b2230'];// along length (x), along depth (y), vertical
+  const edgeCol=(a,b)=>a[2]!==b[2]?PC[2]:a[0]!==b[0]?PC[0]:PC[1];
+  const face=(pts,fill)=>{if(!parMode)return poly(pts,fill,lw,'#111');poly(pts,'#ffffff',0.01,'#fff');g.lineWidth=lw*1.6;g.lineCap='round';
+    for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4];g.strokeStyle=edgeCol(a,b);g.beginPath();g.moveTo(...P(...a));g.lineTo(...P(...b));g.stroke()}};
+  for(const [x,y,z] of cubes){
+    if(!occ(x,y-1,z))face([[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1]],COL.front);
+    if(!occ(x+1,y,z))face([[x+1,y,z],[x+1,y+1,z],[x+1,y+1,z+1],[x+1,y,z+1]],COL.side);
+    if(!occ(x,y,z+1))face([[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]],COL.top);
+  }
+  const DK={front:'#B4560F',side:'#1F6FA8',top:'#8A7400'};
+  const fa=(k,a,b,lab)=>{g.globalAlpha=focus&&focus!==k?.25:1;arrow(a,b,focus===k?DK[k]:DK[k],focus===k?'انظر من هنا':lab,focus===k);g.globalAlpha=1};
+  fa('front',[N/2,-1.4,0],[N/2,-.25,0],'أمام');fa('side',[N+1.4,N/2,0],[N+.25,N/2,0],'جانب');
+  if(focus==='top'){let mz=0;h.forEach(r=>r.forEach(v=>mz=Math.max(mz,v)));fa('top',[N/2,N/2,mz+2.2],[N/2,N/2,mz+.3],'')}
+}
+
+// ---- state
+let mode='build',lv=0,tool=1,veiled=false,parMode=false,h=blank();
+try{lv=Math.min(+localStorage.getItem('iso-lv')||0,LEVELS.length-1)}catch(e){}
+let target=fromRows(LEVELS[lv].r);
+const cv=$('cv');
+
+function renderPlan(){
+  let o='';for(let r=0;r<N;r++){const y=N-1-r;for(let x=N-1;x>=0;x--){const v=h[y][x];
+    o+=`<button data-x="${x}" data-y="${y}" aria-label="العمود ${N-x} الصف ${r+1}: ${v} مكعبات" style="background:${v?`color-mix(in srgb,${COL.top} ${25+v*18}%,var(--bg))`:''}">${v||''}</button>`}}
+  $('plan').innerHTML=o;if(mode==='copy'&&look)$('plan').querySelector(`[data-x="${look[0]}"][data-y="${look[1]}"]`).classList.add('look');
+}
+function renderViews(){if(mode==='copy')return;
+  const me=views(h),tg=mode==='build'?views(target):null;let all=true,o='';
+  for(const k of ['front','side','top']){
+    const ok=tg&&sig(me[k])===sig(tg[k]);if(tg&&!ok)all=false;
+    o+=`<div class="vc ${ok?'ok':''}"><h3><i class="sw" style="background:${COL[k]}"></i>${NAMES[k].replace('المسقط ','')}</h3>`+
+      (tg?`<div class="pair"><div class="lab">المطلوب</div>${viewSVG(tg[k],COL[k])}</div><div class="pair"><div class="lab">مجسّمك</div>`:'<div class="pair">')+viewSVG(me[k],COL[k])+'</div>'+
+      (tg?`<div class="st">${ok?'✓ مطابق':''}</div>`:'')+'</div>';
+  }
+  $('views').innerHTML=o;
+  if(mode==='build'){
+    const m=$('msg');
+    if(all&&count(h)>0){m.className='msg win';m.textContent=lv<LEVELS.length-1?`أحسنت! مجسّمك يطابق المساقط الثلاثة (${count(h)} مكعبات). انتقل للمستوى التالي.`:'ممتاز! أنهيت كل المستويات. جرّب وضع "اختر المسقط".';
+      try{localStorage.setItem('iso-lv',Math.min(lv+1,LEVELS.length-1))}catch(e){}}
+    else{m.className='msg';m.textContent=count(h)?`عدد المكعبات الآن: ${count(h)}. المساقط المؤشَّرة بالأخضر مطابقة.`:'ابدأ من المسقط العلوي: يخبرك أين توجد المكعبات. الأمامي والجانبي يخبرانك بالارتفاعات.'}
+  }
+}
+// ---- build from the drawing: a hint after each wrong check, the answer after the third
+const trim=h=>{let c=crop(h.map(r=>r.map(v=>v||-1)));return JSON.stringify(c)};
+let ci=0,cBad=0,look=null;const LES=+(location.hash.match(/^#lesson-(\d)$/)||[])[1]||0,cEnd=()=>LES?LES*2:COPY.length,cStart=()=>LES?LES*2-2:0;
+function loadCopy(i){ci=Math.max(cStart(),Math.min(cEnd()-1,i));target=fromRows(COPY[ci].r);h=blank();cBad=0;look=null;$('chk').disabled=false;
+  $('lvTitle').textContent=`مجسّم ${ci-cStart()+1} من ${cEnd()-cStart()}: ${COPY[ci].t}`;$('msg').className='msg';$('msg').textContent='عدّ المكعبات في كل عمود من الرسم، ثم اضغط على مربعات الشبكة. بعدها افحص البناء.';refresh()}
+function checkCopy(){const m=$('msg'),a=count(h),b=count(target);look=null;
+  if(a&&trim(h)===trim(target)){m.className='msg win';$('chk').disabled=true;const last=ci===cEnd()-1;m.textContent=last?(LES?'أحسنت! أنهيت البناء، والرولر كوستر مفتوح الآن.':'أحسنت! أنهيت كل المجسّمات. جرّب «ابنِ من المساقط».'):'أحسنت! بناؤك صحيح. انتقل للمجسّم التالي.';
+    if(last&&LES&&parent!==window)parent.postMessage({isoCubes:'done'},'*');return refresh()}
+  cBad++;m.className='msg';
+  if(cBad>=3){h=target.map(r=>[...r]);m.textContent='هذه هي الإجابة الصحيحة. قارن الأرقام بالرسم، ثم اضغط «افحص البناء».';return refresh()}
+  if(cBad===1)m.textContent=a===b?`تلميح: عدد المكعبات صحيح (${b})، لكن بعضها ليس في مكانه.`:`تلميح: في مجسّمك ${a} مكعبات، والمطلوب ${b}.`;
+  else{for(let y=0;y<N&&!look;y++)for(let x=N-1;x>=0&&!look;x--)if(h[y][x]!==target[y][x])look=[x,y];m.textContent=`تلميح: انظر إلى المربع المحاط بالأحمر. فيه ${h[y0()][look[0]]}، والمطلوب ${target[y0()][look[0]]}.`}
+  refresh()}
+const y0=()=>look[1];
+$('chk').onclick=checkCopy;
+function draw(){if(mode==='copy')iso($('gv'),target);iso(cv,mode==='pick'?pickH:h,mode==='pick'?qKind:null)}
+function refresh(){renderPlan();renderViews();draw()}
+function loadLevel(i){lv=Math.max(0,Math.min(LEVELS.length-1,i));target=fromRows(LEVELS[lv].r);h=blank();
+  $('lvTitle').textContent=`المستوى ${lv+1} من ${LEVELS.length}: ${LEVELS[lv].t}`;refresh()}
+
+$('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=+b.dataset.x,y=+b.dataset.y;
+  h[y][x]=Math.max(0,Math.min(HM,h[y][x]+tool));if(mode==='copy'){look=null;$('chk').disabled=false}refresh()});
+$('add').onclick=()=>{tool=1;$('add').setAttribute('aria-pressed','true');$('rem').setAttribute('aria-pressed','false')};
+$('rem').onclick=()=>{tool=-1;$('rem').setAttribute('aria-pressed','true');$('add').setAttribute('aria-pressed','false')};
+$('clr').onclick=()=>{h=blank();refresh()};
+$('rot').onclick=()=>{const n=blank();for(let y=0;y<N;y++)for(let x=0;x<N;x++)n[N-1-x][y]=h[y][x];h=n;refresh()};
+$('veil').onclick=()=>{veiled=!veiled;$('veil').setAttribute('aria-pressed',veiled);$('veil').textContent=veiled?'اكشف المجسّم':'تحدٍّ: أخفِ المجسّم';$('stage').classList.toggle('veil',veiled);if(!veiled)draw()};
+$('ar3d').onclick=async()=>{const n=$('arNote');
+  if(!count(h)){$('msg').hidden=false;$('msg').className='msg';$('msg').textContent='ابنِ مجسّماً أولاً، ثم اعرضه ثلاثي الأبعاد.';return}
+  $('arBox').hidden=false;n.textContent='جارٍ تجهيز المجسّم...';
+  try{if(!window.isoGLB)throw 0;const mv=$('mv'),u=await window.isoGLB(h,N);
+    mv.addEventListener('load',()=>{n.textContent=mv.canActivateAR?'اضغط «ضعه على الطاولة» ثم وجّه الكاميرا نحو سطح الطاولة.':'دوّر المجسّم بإصبعك. الواقع المعزز يعمل من رابط النسخة المنشورة على جوال يدعمه.'},{once:true});
+    const old=mv.src;mv.src=u;if(old)URL.revokeObjectURL(old)}
+  catch(e){n.textContent='تعذّر تحميل العرض ثلاثي الأبعاد. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.'}};
+$('arClose').onclick=()=>{$('arBox').hidden=true};
+$('par').onclick=()=>{parMode=!parMode;$('par').setAttribute('aria-pressed',parMode);
+  if(parMode){$('msg').hidden=false;$('msg').className='msg';$('msg').innerHTML='الخطوط بنفس اللون متوازية: <b style="color:#CC79A7">الأرجواني</b> باتجاه الطول، <b style="color:#009E73">الأخضر</b> باتجاه العرض، والأسود رأسي. في الرسم الأيزومتري كل خط موازٍ لأحد هذه الاتجاهات الثلاثة.'}draw()};
+$('next').onclick=()=>mode==='copy'?loadCopy(ci+1):loadLevel(lv+1);$('prev').onclick=()=>mode==='copy'?loadCopy(ci-1):loadLevel(lv-1);
+
+// ---- pick mode
+let pickH=blank(),right=0,total=0,answered=false,qKind='front';
+function randShape(){let s;do{s=blank();for(let y=0;y<3;y++)for(let x=0;x<3;x++)s[y][x]=Math.random()<.72?1+Math.floor(Math.random()*3):0;
+  var v=views(s);}while(count(s)<5||new Set([sig(v.front),sig(v.side),sig(v.top),sig(mirror(v.front)),sig(mirror(v.side))]).size<5);return s}
+function mutate(s){const n=s.map(r=>[...r]);for(let t=0;t<2;t++){const x=Math.floor(Math.random()*3),y=Math.floor(Math.random()*3);n[y][x]=Math.max(0,Math.min(3,n[y][x]+(Math.random()<.5?-1:1)))}return n}
+function newQ(){
+  pickH=randShape();answered=false;const v=views(pickH),k=['front','side','top'][Math.floor(Math.random()*3)];qKind=k;
+  const cands=[v[k],mirror(v[k]),...['front','side','top'].filter(j=>j!==k).map(j=>v[j])];
+  for(let i=0;i<30;i++)cands.push(views(mutate(pickH))[k]);
+  const seen=new Set(),shapes=new Set(),opts=[],sil=c=>sig(c).split('|')[0];
+  for(const pass of [0,1])for(const c of cands){if(opts.length===4||!c.length)break;const sg=sig(c);
+    if(seen.has(sg)||(pass===0&&opts.length&&shapes.has(sil(c))))continue;seen.add(sg);shapes.add(sil(c));opts.push({c,ok:opts.length===0})}
+  opts.sort(()=>Math.random()-.5);
+  $('qTitle').textContent=`أيّ رسم هو ${NAMES[k]}؟`;
+  $('qSub').textContent={front:'قف مكان السهم «انظر من هنا» وتخيّل ما تراه: الطول والارتفاع فقط.',side:'قف مكان السهم «انظر من هنا» (من اليسار): ترى العرض والارتفاع، والجهة الأمامية على يمين الرسم.',top:'انظر من الأعلى كما يشير السهم: ترى الطول والعرض، والجهة الأمامية في أسفل الرسم.'}[k];
+  $('opts').innerHTML=opts.map((o,i)=>`<button data-ok="${o.ok}" aria-label="الخيار ${'أبجد'[i]}"><b>${'أبجد'[i]}</b><i class="mk"></i>${viewSVG(o.c,COL[k])}</button>`).join('');
+  $('pmsg').className='msg';$('pmsg').textContent='اختر إجابة.';draw();
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;answered=true;total++;
+  const ok=b.dataset.ok==='true';if(ok)right++;b.classList.add(ok?'right':'wrong');
+  const rb=$('opts').querySelector('[data-ok=true]');rb.classList.add('right');rb.querySelector('.mk').textContent='✓';if(!ok)b.querySelector('.mk').textContent='✗';
+  $('pmsg').className='msg'+(ok?' win':'');$('pmsg').textContent=ok?'إجابة صحيحة! ✓':`ليست هذه. الصحيحة هي (${rb.querySelector('b').textContent}) وعليها ✓. قارن عدد المربعات في كل صف، ومكان الخطوط داخل الرسم.`;
+  $('score').textContent=`${right} من ${total}`});
+$('newQ').onclick=newQ;
+
+// ---- modes
+function setMode(m){mode=m;for(const [id,k] of [['tCopy','copy'],['tBuild','build'],['tPick','pick'],['tFree','free'],['tCirc','circ']])$(id).setAttribute('aria-pressed',m===k);
+  $('mainGrid').hidden=m==='circ';$('circGrid').hidden=m!=='circ';if(m==='circ'){circ();return}
+  $('buildSide').hidden=m==='pick';$('pickSide').hidden=m!=='pick';$('buildTools').hidden=m==='pick';
+  $('rot').hidden=m!=='free';$('next').parentElement.hidden=m!=='build'&&m!=='copy';$('msg').hidden=m!=='build'&&m!=='copy';$('goal').hidden=m!=='copy';$('mainGrid').classList.toggle('copying',m==='copy');$('next').textContent=m==='copy'?'المجسّم التالي':'المستوى التالي';$('prev').textContent=m==='copy'?'المجسّم السابق':'المستوى السابق';$('views').hidden=m==='copy';
+  if(veiled&&m==='pick')$('veil').click();
+  if(m==='copy'){$('lvSub').textContent='هذا رسم أيزومتري. ابنِ المجسّم نفسه بالمكعبات.';loadCopy(ci)}
+  else if(m==='build'){$('lvSub').textContent='انظر إلى المساقط المطلوبة، ثم اضغط على مربعات الشبكة لتبني مجسّماً يطابقها.';loadLevel(lv)}
+  else if(m==='free'){$('lvTitle').textContent='رسم حر';$('lvSub').textContent='ابنِ أي مجسّم، ودوّره، ولاحظ كيف تتغير مساقطه.';refresh()}
+  else newQ()}
+$('tCopy').onclick=()=>setMode('copy');$('tBuild').onclick=()=>setMode('build');$('tPick').onclick=()=>setMode('pick');$('tFree').onclick=()=>setMode('free');$('tCirc').onclick=()=>setMode('circ');
+// ---- isometric circle, four-centre method (book letters)
+const CS=Math.cos(Math.PI/6),SN=.5,AX={u:[CS,SN],v:[CS,-SN],w:[0,-1]};
+const PL={H:{a:'u',b:'v',n:[0,1],col:COL.top,name:'الأفقي'},F:{a:'v',b:'w',n:[-CS,-SN],col:COL.front,name:'الأمامي'},S:{a:'u',b:'w',n:AX.v,col:COL.side,name:'الجانبي'}};
+let plane='H',step=0,quizOK={};
+const add=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k],mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+function inter(p1,p2,p3,p4){const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]),t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/d;return [p1[0]+t*(p2[0]-p1[0]),p1[1]+t*(p2[1]-p1[1])]}
+function geom(off=[0,0]){const P=PL[plane],a=AX[P.a],b=AX[P.b],r=62,dot=a[0]*b[0]+a[1]*b[1];
+  const sg=dot>0?-1:1,o1=add(add(off,a,r),b,sg*r),o2=add(add(off,a,-r),b,-sg*r),c1=add(add(off,a,r),b,-sg*r),c2=add(add(off,a,-r),b,sg*r);
+  const [B,D]=o1[1]<o2[1]?[o1,o2]:[o2,o1];const [A,J]=dist(c1,mid(B,B))>=0&&c1[0]>=c2[0]?[c1,c2]:[c2,c1];
+  const S=mid(B,A),Sd=mid(B,J),E=mid(J,D),L=mid(D,A),H=inter(B,L,D,S),W=inter(B,E,D,Sd);
+  return {A,B,J,D,S,Sd,E,L,H,W,C:off,a,b}}
+function arcPts(c,p,q,n=24){const r=dist(c,p);let t1=Math.atan2(p[1]-c[1],p[0]-c[0]),t2=Math.atan2(q[1]-c[1],q[0]-c[0]);let d=t2-t1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  return Array.from({length:n+1},(_,i)=>[c[0]+r*Math.cos(t1+d*i/n),c[1]+r*Math.sin(t1+d*i/n)])}
+function ellipse(G){return [...arcPts(G.H,G.S,G.L),...arcPts(G.B,G.L,G.E),...arcPts(G.W,G.E,G.Sd),...arcPts(G.D,G.Sd,G.S)]}
+const STEPS=['axes','points','quizPar','rhombus','lines','quiz1','quiz2','ellipse','cyl'];
+const TXT={
+ axes:{H:'ابدأ من المركز م وليس من زاوية المعيّن. ارسم خطاً أفقياً خفيفاً، ثم خطين مركزيين يمرّان بـ م: أحدهما يميل ٣٠° إلى اليمين والآخر ٣٠° إلى اليسار (بالمثلث ٣٠°). هذان هما محورا المستوى الأفقي.',
+       V:'ابدأ من المركز م وليس من زاوية المعيّن. ارسم خطين مركزيين يمرّان بـ م: أحدهما رأسي، والآخر يميل ٣٠° عن الأفقي (بالمثلث ٣٠°)، بنفس اتجاه حواف الوجه الذي ترسم عليه.'},
+ points:'افتح الفرجار بمقدار نصف القطر، وركّزه في م، وعلّم النقاط س، ص، ع، ل على المحورين.',
+ rhombus:'تقاطع الخطوط الأربعة يعطي رؤوس المعيّن أ ب ج د. طول ضلعه يساوي القطر. الرأسان ب و د زاويتهما منفرجة (١٢٠°)، ومنهما سنبدأ الخطوة التالية.',
+ lines:'صِل الرأس المنفرج ب بالنقطتين المقابلتين ل و ع، وصِل د بالنقطتين س و ص. نقطتا التقاطع هما هـ و و.',
+ ellipse:'هذا هو الشكل الإهليجي (منظور الدائرة). يمسّ المعيّن في س، ص، ع، ل فقط.',
+ cyl:'الأسطوانة: انسخ المراكز الأربعة بمقدار الارتفاع على المحور الثالث، وارسم الأقواس الظاهرة، ثم مماسين يصلان الإهليجيين. الجزء المخفي متقطّع.'};
+const QUIZ={
+ quizPar:{q:'دورك: من النقطة س، أي خط ترسم لتكوّن ضلع المعيّن؟',opts:[['par','خط موازٍ للمحور الآخر'],['same','خط على نفس المحور'],['hor','خط أفقي']],ans:'par',
+   ok:'صحيح! من كل نقطة نرسم خطاً موازياً للمحور الآخر. لاحظ الألوان: كل خط بلون المحور الموازي له.',hint:'فكّر: ضلع المعيّن يجب أن يكون موازياً لأحد محوري المستوى، وليس على المحور الذي عليه النقطة.'},
+ quiz1:{q:'دورك: أين تركّز الفرجار لترسم القوس الصغير بين س و ل؟',opts:[['H','هـ'],['W','و'],['B','ب'],['D','د']],ans:'H',ok:'صحيح! هـ هي المركز، ونصف القطر هو بُعدها عن س. رسمنا القوسين الصغيرين.',hint:'القوس الصغير مركزه نقطة تقاطع قريبة منه.'},
+ quiz2:{q:'دورك: أين تركّز الفرجار لترسم القوس الكبير بين ل و ع؟',opts:[['H','هـ'],['W','و'],['B','ب'],['D','د']],ans:'B',ok:'صحيح! ب هي المركز، ونصف القطر هو بُعدها عن ل. رسمنا القوسين الكبيرين.',hint:'القوس الكبير مركزه رأس المعيّن المنفرج البعيد عنه.'}};
+const AXC={u:'#009E73',v:'#CC79A7',w:'#1b2230'};
+function circ(){
+  const G=geom(plane==='H'?[0,-25]:plane==='F'?[28,14]:[-28,14]),P=PL[plane],col=P.col,ink='currentColor';let o='';
+  const ln=(p,q,c=ink,w=1.2,da='')=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''}/>`;
+  const lab=(p,t,c='#d6336c',dx=0,dy=0,fs=11)=>`<text x="${p[0]+dx}" y="${p[1]+dy}" fill="${c}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="middle" font-family="Cairo">${t}</text>`;
+  const dotp=p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#d6336c"/>`;
+  const out=(p,k=10)=>{const d=dist(p,G.C)||1;return [(p[0]-G.C[0])/d*k,(p[1]-G.C[1])/d*k]};
+  const path=pts=>'M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+  const st=Math.min(step,STEPS.length-1),key=STEPS[st],k=x=>STEPS.indexOf(x),done=x=>st>=k(x)&&(!QUIZ[x]||st>k(x)||quizOK[x]);
+  const ca=AXC[P.a],cb=AXC[P.b],faint=st>=k('lines')?' opacity=".35"':'';
+  // step: axes with 30° marks
+  o+=`<g${faint}>`+ln(add(G.C,G.a,-95),add(G.C,G.a,95),ca,1,'7 3 1 3')+ln(add(G.C,G.b,-95),add(G.C,G.b,95),cb,1,'7 3 1 3')+'</g>';
+  o+=`<circle cx="${G.C[0]}" cy="${G.C[1]}" r="2.2" fill="${ink}"/>`+lab(G.C,'م',ink,-9,-9,10);
+  if(st<=k('points')){o+=ln(add(G.C,[1,0],-70),add(G.C,[1,0],70),ink,.5,'2 3');
+    for(const ax of [G.a,G.b]){if(Math.abs(ax[0])<.01)continue;const d=ax[0]>0?ax:[-ax[0],-ax[1]],R=34,e=add(G.C,d,R),sw=d[1]>0?1:0;
+      o+=`<path d="M${G.C[0]+R} ${G.C[1]} A${R} ${R} 0 0 ${sw} ${e[0]} ${e[1]}" fill="none" stroke="#d6336c" stroke-width="1.2"/>`+lab(add(G.C,[Math.cos(Math.PI/12),Math.sign(d[1])*Math.sin(Math.PI/12)],R+14),'30°','#d6336c',0,0,10)}}
+  const mids=[['S','س'],['Sd','ص'],['E','ع'],['L','ل']],onA=p=>Math.abs((p[0]-G.C[0])*G.a[1]-(p[1]-G.C[1])*G.a[0])<1;
+  if(done('points')){for(const [m,t] of mids){const d=out(G[m],11);o+=dotp(G[m])+lab(G[m],t,'#d6336c',d[0],d[1])}
+    if(st===k('points'))o+=`<circle cx="${G.C[0]}" cy="${G.C[1]}" r="${dist(G.C,G.S)}" fill="none" stroke="#d6336c" stroke-width=".8" stroke-dasharray="3 3"/>`+lab(mid(G.C,G.S),'نق','#d6336c',6,-7,9)}
+  if(done('quizPar')){for(const [m] of mids){const p=G[m],dir=onA(p)?G.b:G.a,c=onA(p)?cb:ca;o+=`<g${faint}>`+ln(add(p,dir,-80),add(p,dir,80),c,1.4)+'</g>'}}
+  if(done('rhombus')){o+=`<path d="${path([G.A,G.B,G.J,G.D])}Z" fill="${col}" fill-opacity=".2" stroke="${ink}" stroke-width="1.4"/>`;
+    for(const [c,t] of [['A','أ'],['B','ب'],['J','ج'],['D','د']]){const d=out(G[c],11);o+=lab(G[c],t,'#d6336c',d[0],d[1])}}
+  if(done('lines')){o+=ln(G.B,G.L,'#009E73',1)+ln(G.B,G.E,'#009E73',1)+ln(G.D,G.S,'#009E73',1)+ln(G.D,G.Sd,'#009E73',1)+dotp(G.H)+dotp(G.W)+lab(G.H,'هـ','#d6336c',9,-6)+lab(G.W,'و','#d6336c',-9,-6)}
+  if(done('quiz1'))o+=`<path d="${path(arcPts(G.H,G.S,G.L))+path(arcPts(G.W,G.E,G.Sd))}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
+  if(done('quiz2'))o+=`<path d="${path(arcPts(G.B,G.L,G.E))+path(arcPts(G.D,G.Sd,G.S))}" fill="none" stroke="${ink}" stroke-width="2.6"/>`;
+  if(key==='cyl'){const n=P.n,hgt=70,E1=ellipse(G),E2=E1.map(p=>add(p,n,hgt)),C2=add(G.C,n,hgt);
+    const perp=[-n[1],n[0]],ex=E1.reduce((m,p)=>{const d=(p[0]-G.C[0])*perp[0]+(p[1]-G.C[1])*perp[1];return d>m.mx[0]?{...m,mx:[d,p]}:d<m.mn[0]?{...m,mn:[d,p]}:m},{mx:[-1e9],mn:[1e9]});
+    const hidF=E2.map(p=>((p[0]-C2[0])*n[0]+(p[1]-C2[1])*n[1])<0);let k0=hidF.findIndex((h,i)=>h&&!hidF[(i+1)%hidF.length]);if(k0<0)k0=0;
+    const R=[...E2.slice(k0+1),...E2.slice(0,k0+1)],RH=[...hidF.slice(k0+1),...hidF.slice(0,k0+1)],cut=RH.indexOf(true);
+    const vis=R.slice(0,cut<0?R.length:cut+1),hid=cut<0?[]:[R[cut>0?cut-1:0],...R.slice(cut)];
+    o+=`<path d="${path(E1)}Z" fill="${col}" fill-opacity=".35" stroke="none"/><path d="${path(vis)}" fill="none" stroke="${ink}" stroke-width="2.6"/>`+(hid.length?`<path d="${path(hid)}" fill="none" stroke="${ink}" stroke-width="1.3" stroke-dasharray="5 4"/>`:'')+
+      ln(ex.mx[1],add(ex.mx[1],n,hgt),ink,2.4)+ln(ex.mn[1],add(ex.mn[1],n,hgt),ink,2.4)}
+  $('cs').innerHTML=o;
+  $('cTitle').textContent=`الخطوة ${st+1} من ${STEPS.length}: المستوى ${P.name}`;
+  const qz=QUIZ[key];
+  if(qz){$('cText').className='msg'+(quizOK[key]?' win':'');$('cText').textContent=quizOK[key]?qz.ok:qz.q;
+    $('cQuiz').hidden=false;$('cQuiz').innerHTML=qz.opts.map(([v,t])=>`<button data-k="${v}" style="min-height:56px;font:700 ${t.length>3?'16px':'22px'} Cairo">${t}</button>`).join('')}
+  else{$('cQuiz').hidden=true;$('cText').className='msg';const t=TXT[key];$('cText').textContent=typeof t==='string'?t:t[plane==='H'?'H':'V']}
+  $('cPrev').disabled=st===0;$('cNext').textContent=st===STEPS.length-1?'ابدأ من جديد':'التالي';
+}
+$('cQuiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const key=STEPS[step],qz=QUIZ[key];
+  if(b.dataset.k===qz.ans){quizOK[key]=true;circ()}else{b.classList.add('wrong');$('cText').textContent='ليست هذه. '+qz.hint}});
+$('cNext').onclick=()=>{const key=STEPS[step];if(QUIZ[key]&&!quizOK[key]){$('cText').textContent='اختر إجابة أولاً.';return}step=step===STEPS.length-1?0:step+1;if(step===0)quizOK={};circ()};
+$('cPrev').onclick=()=>{step=Math.max(0,step-1);circ()};
+for(const [id,k] of [['pH','H'],['pF','F'],['pS','S']])$(id).onclick=()=>{plane=k;for(const [i2,k2] of [['pH','H'],['pF','F'],['pS','S']])$(i2).setAttribute('aria-pressed',k===k2);circ()};
+const ro=new ResizeObserver(draw);ro.observe($('stage'));
+if(LES)document.documentElement.classList.add('embed');
+setMode('copy');
+
+// ---- intro
+function showIntro(){$('intro').hidden=false;const h=LEVELS[3]?fromRows(LEVELS[3].r):blank(),v=views(h);
+  $('iViews').innerHTML=['front','side','top'].map(k=>`<div class="vc"><h3><i class="chip" style="background:${COL[k]}"></i>${NAMES[k]}</h3>${viewSVG(v[k],COL[k])}</div>`).join('');
+  requestAnimationFrame(()=>iso($('iCv'),h));$('iGo').focus({preventScroll:true});document.querySelector('.introIn').scrollTop=0}
+$('help').onclick=showIntro;$('iGo').onclick=()=>{$('intro').hidden=true;draw&&draw()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('intro').hidden)$('iGo').click()});
+addEventListener('resize',()=>{if(!$('intro').hidden)iso($('iCv'),fromRows(LEVELS[3].r))});
+if(LES)$('intro').hidden=true;else showIntro();
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const U=0.04,m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+window.isoGLB=async(h,N)=>{
+  const sc=new THREE.Scene(),o=m('#c9ced6');
+  const M=[o,m('#68B6E8'),m('#F7E36B'),o,m('#F29A4A'),o];// +x, -x side, +y top, -y, +z front, -z
+  const g=new THREE.BoxGeometry(U*.97,U*.97,U*.97),c=(N-1)/2;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++){const b=new THREE.Mesh(g,M);b.position.set(-(x-c)*U,(z+.5)*U,-(y-c)*U);sc.add(b)}
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.1,N*U+U*.4),m('#ffffff'));plate.position.y=-U*.05;sc.add(plate);
+  const fs=new THREE.Mesh(new THREE.BoxGeometry(N*U+U*.4,U*.12,U*.15),m('#F29A4A'));fs.position.set(0,-U*.04,N*U/2+U*.2);sc.add(fs);
+  const ss=new THREE.Mesh(new THREE.BoxGeometry(U*.15,U*.12,N*U+U*.4),m('#68B6E8'));ss.position.set(N*U/2+U*.2,-U*.04,0);sc.add(ss);
+  const ab=await new GLTFExporter().parseAsync(sc,{binary:true});
+  return URL.createObjectURL(new Blob([ab],{type:'model/gltf-binary'}));
+};
+</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+</body>
+</html>
