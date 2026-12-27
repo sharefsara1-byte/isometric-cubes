@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدينة الرسم الصناعي</title>
+<title>عالم التعلم</title>
 <meta name="claude:search" content="لعبة تعليمية عربية للرسم الصناعي على شكل مدينة ملاهٍ. لكل درس أربع محطات: المدرسة للشرح، وبناء المكعبات، ورولر كوستر يرسم الطالب سكته على شبكة أيزومترية فتسير العربة أو تقع عند مكان الخطأ، ثم الاختبار بمؤقت ومنبه خطر. النجاح بأكثر من ٥٠٪ يفتح الدرس التالي. Isometric drawing roller coaster game with lessons, cube building and a timed quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -23,6 +23,32 @@ button.pri{background:var(--red);color:#fff}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset:3px}
 #app{min-height:100dvh;display:flex;flex-direction:column}
+
+/* start screen: Sara's picture, with real buttons laid exactly over the painted ones (percentages of the picture) */
+#start{height:100dvh;overflow:hidden;position:relative;background:#4aa3ea}
+#start::before{content:"";position:absolute;inset:-30px;background:url(art/start-wide.webp) center/cover;filter:blur(18px)}
+#scene{position:absolute;left:50%;top:0;width:min(max(100vw,150dvh),178dvh);aspect-ratio:1536/1024;transform:translate(-50%,var(--up,0px));background:url(art/start-wide.webp) 0 0/100% 100%;container-type:inline-size}
+#scene h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#scene button{position:absolute;left:37%;width:23.6%;height:11.9%;background:none;border:0;border-radius:1.6cqw;color:#fff;font:400 3.9cqw/1 Lalezar,sans-serif;padding:0 2.6cqw 0 9cqw;text-align:center;-webkit-text-stroke:.5cqw rgb(20 20 60/.55);paint-order:stroke fill}
+#scene button:hover{background:rgb(255 255 255/.16)}#scene button:active{background:rgb(0 0 0/.14)}
+#bLes{top:38.2%}#bGam{top:51.7%}#bRew{top:65.1%}
+#count{position:absolute;left:15.6%;top:6.4%;width:6.6%;text-align:center;font:400 2.5cqw/1.9 Lalezar,sans-serif;color:#6b3a10;white-space:nowrap}
+.kid{display:none}
+@media(max-aspect-ratio:7/5){
+ #scene{width:max(calc(100dvh*591/1024),min(100vw,65dvh));aspect-ratio:591/1024;background-image:url(art/start-tall.webp)}#start::before{background-image:url(art/start-tall.webp)}
+ #scene button{left:18.3%;width:61.6%;font-size:10cqw;border-radius:4cqw;padding:0 5cqw 0 23cqw;-webkit-text-stroke-width:1.3cqw}
+ #count{left:50%;top:80.5%;width:auto;transform:translateX(-50%);background:#fdf1d8;border:.7cqw solid #6b3a10;border-radius:9cqw;padding:0 4cqw;font-size:6cqw}
+ #count::before{content:"★ ";color:#e79a00}
+ .kid{display:block;position:absolute;bottom:1.5%;height:21%}.k1{left:15%}.k2{right:15%}
+}
+/* games and rewards */
+#list{flex:1;padding:clamp(14px,3vh,34px) max(16px,calc(50vw - 480px)) 32px}
+#list header{display:flex;align-items:center;gap:14px;margin-bottom:16px}#list h1{font-size:clamp(32px,5vw,52px);flex:1}
+.rows{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:var(--paper);border:2.5px solid var(--ink);border-radius:12px;padding:12px 18px;text-align:start;width:100%}
+.row b{font:400 26px/1.3 Lalezar,sans-serif;display:block}.row span{font-weight:600;font-size:17px;line-height:1.45}
+.row svg{width:clamp(96px,16vw,150px);height:auto}
+#list .tip{margin-top:16px;font-weight:600}
 
 /* map */
 #map{flex:1;display:flex;flex-direction:column;position:relative;isolation:isolate}
@@ -66,6 +92,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 #panel{border-inline-start:2.5px solid var(--ink);padding:clamp(12px,2vw,24px);overflow:auto;display:flex;flex-direction:column;gap:12px;background:var(--soft)}
 #panel h2{font-size:clamp(26px,2.6vw,36px)}
 #panel p{font-size:clamp(18px,1.5vw,21px)}
+#panel .who{margin-top:auto;align-self:center;height:min(42vh,420px);min-height:0;flex:0 1 auto;object-fit:contain}
 #panel .pg{font-size:16px;color:var(--mute);font-weight:600}
 #panel .acts{display:flex;flex-wrap:wrap;gap:8px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:600;font-size:clamp(18px,1.5vw,21px)}
@@ -99,6 +126,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  #two{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
  #panel{border-inline-start:0;border-top:2.5px solid var(--ink);max-height:54dvh;padding:10px 12px 12px;gap:8px}
  .danger #two{grid-template-rows:minmax(130px,1fr) auto}.danger #panel{max-height:68dvh}
+ #panel .who{float:left;height:104px;margin:0 8px 0 0;align-self:auto;object-position:top}#panel:has(.who){display:block}#panel:has(.who)>*+*{margin-top:8px}#panel:has(.who) .acts{clear:both}
  #bar{padding:6px 8px;gap:6px}#bar h2{font-size:21px}
  #bar button{padding:6px 9px;font-size:16px}#snd{width:44px}#less button{flex:1;padding:6px 4px}.face svg{height:min(22vh,170px)}
  .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.opts button{font-size:17px;padding:6px 10px;gap:4px}.fig{height:84px}#alarm svg{width:32px;height:32px}#alarm{font-size:18px}#timer{height:20px}.danger .say{padding:7px 10px;line-height:1.45;font-size:17px}
@@ -110,11 +138,15 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
 </head>
 <body>
 <div id="app">
- <section id="map">
+ <section id="start" aria-label="عالم التعلم"><div id="scene"><h1>عالم التعلم</h1>
+  <button id="bLes">الدروس</button><button id="bGam">الألعاب</button><button id="bRew">المكافآت</button><p id="count"></p>
+  <img class="kid k1" src="art/boy.webp" alt=""><img class="kid k2" src="art/girl.webp" alt=""></div></section>
+ <section id="list" hidden></section>
+ <section id="map" hidden>
   <header><h1>مدينة الرسم الصناعي</h1><div id="less" role="group" aria-label="الدروس"></div><p id="lname"></p></header>
   <div id="park"><svg id="rail" aria-hidden="true"></svg></div>
   <footer><p id="rule">تنجح في الاختبار بأكثر من ٥٠٪، فيفتح الدرس التالي.</p>
-   <button id="all" hidden>للمعلّم: افتح كل المراحل</button><button id="reset">ابدأ من جديد</button></footer>
+   <button id="all" hidden>للمعلّم: افتح كل المراحل</button><button id="toStart">البداية</button><button id="reset">ابدأ من جديد</button></footer>
  </section>
  <section id="play" hidden>
   <div id="bar"><button id="back">الخريطة</button><h2 id="ttl"></h2><div id="chips"></div><button id="snd"></button></div>
@@ -276,7 +308,7 @@ const stopAnim=()=>{cancelAnimationFrame(anim);anim=0};
 function setScene(o){stopAnim();sc=Object.assign({user:[],under:'',over:'',grid:true,draw:false,cur:null},o);
   $('comp').style.display=sc.grid?'':'none';$('comp').setAttribute('class',sc.comp||'r');bd.setAttribute('aria-label',sc.draw?'شبكة الرسم: اسحب أو اضغط على نقطة، أو استخدم الأسهم ثم Enter':'رسم توضيحي');draw()}
 function fit(){const q=sc.see.map(p=>P(...p));let x0=Math.min(...q.map(p=>p[0])),x1=Math.max(...q.map(p=>p[0])),y0=Math.min(...q.map(p=>p[1])),y1=Math.max(...q.map(p=>p[1]));
-  const m=sc.pad||[1.3*CX,1.2*U,1.7*U];x0-=m[0];x1+=m[0];y0-=m[1];y1+=m[2];
+  const m=sc.pad||[1.3*CX,1.9*U,1.7*U];x0-=m[0];x1+=m[0];y0-=m[1];y1+=m[2];
   const r=$('boardBox').getBoundingClientRect(),a=(r.width||4)/(r.height||3);let w=x1-x0,h=y1-y0;
   if(w/h<a){x0-=(h*a-w)/2;w=h*a}else{y0-=(w/a-h)/2;h=w/a}
   return sc.vb={x:x0,y:y0,w,h}}
@@ -306,11 +338,15 @@ bd.addEventListener('keydown',e=>{if(!sc||!sc.draw)return;const k={ArrowUp:[0,2]
 {const o=[0,0],c=P(1.6,0,0),w=P(0,1.6,0),z=P(0,0,1.75);$('comp').innerHTML=`<rect x="-102" y="-110" width="204" height="148" rx="12" fill="#fff" opacity=".88"/>`+arrow(o,c,COL.L)+arrow(o,w,COL.W)+arrow(o,z,COL.Z)+text([66,20],'الطول',COL.L)+text([-62,20],'العرض',COL.W)+text([0,-88],'الارتفاع',COL.Z)}
 
 /* ---------- cart, passengers, falling ---------- */
-const KIDS=[['#ffd43b','#7a4a2b'],['#63bd68','#2b1640'],['#68b6e8','#b5542b']];
-const kid=([shirt,hair],scared)=>`<path d="M-9 -4L-15 -20M9 -4L15 -20" stroke="#e9b48f" stroke-width="5" stroke-linecap="round"/><rect x="-8" y="-8" width="16" height="19" rx="6" fill="${shirt}" stroke="#2b1640" stroke-width="2"/><circle cy="-17" r="10" fill="#f1c3a0" stroke="#2b1640" stroke-width="2"/><path d="M-10 -18a10 10 0 0 1 20 0q-10 -7 -20 0z" fill="${hair}"/><circle cx="-3.5" cy="-16" r="1.7"/><circle cx="3.5" cy="-16" r="1.7"/>${scared?'<ellipse cy="-11" rx="2.6" ry="3.4"/>':'<path d="M-4 -12q4 5 8 0" fill="none" stroke="#2b1640" stroke-width="2"/>'}`;
-const cart=kids=>`${kids?KIDS.map((k,i)=>`<g transform="translate(${(i-1)*21} -27)">${kid(k)}</g>`).join(''):''}<path d="M-36 -27H31Q43 -24 41 -9H-36Z" fill="#dc1f38" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M-36 -18H40" stroke="#ffd43b" stroke-width="4"/><circle cx="-22" cy="-6" r="7" fill="#2b1640"/><circle cx="22" cy="-6" r="7" fill="#2b1640"/><circle cx="-22" cy="-6" r="2.5" fill="#fff"/><circle cx="22" cy="-6" r="2.5" fill="#fff"/>`;
-const CS=.72;
-function putCart(p,deg,flip,kids=true){$('gC').innerHTML=`<g transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f(deg)}) scale(${CS} ${flip?-CS:CS})">${cart(kids)}</g>`}
+// characters drawn by Sara, cut out and stored in art/
+const pic=(n,x,y,w,h)=>`<image href="art/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const KIDS=['boy','girl'];
+['school','boy','girl','boy-bust','girl-bust'].forEach(n=>{new Image().src=`art/${n}.webp`});
+const cart=kids=>`${kids?pic('girl-bust',-38,-74,45,50)+pic('boy-bust',-3,-74,40,50):''}<path d="M-36 -27H31Q43 -24 41 -9H-36Z" fill="#dc1f38" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M-36 -18H40" stroke="#ffd43b" stroke-width="4"/><circle cx="-22" cy="-6" r="7" fill="#2b1640"/><circle cx="22" cy="-6" r="7" fill="#2b1640"/><circle cx="-22" cy="-6" r="2.5" fill="#fff"/><circle cx="22" cy="-6" r="2.5" fill="#fff"/>`;
+const CS=.8;
+// images are placed once and only moved afterwards, so they never flicker
+function putCart(p,deg,flip){let g=$('gRide');if(!g){$('gC').innerHTML=`<g id="gRide">${cart(true)}</g>`;g=$('gRide')}
+  g.setAttribute('transform',`translate(${f(p[0])} ${f(p[1])}) rotate(${f(deg)}) scale(${CS} ${flip?-CS:CS})`)}
 function ride(pts,stopAt,done,speed=170){ // pts in px; stopAt = distance to run
   const L=[];for(let i=1;i<pts.length;i++)L.push(Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   const at=d=>{let i=0;while(i<L.length-1&&d>L[i]){d-=L[i];i++}const t=Math.min(1,d/(L[i]||1)),a=pts[i],b=pts[i+1]||a;return{p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],i,g:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}};
@@ -323,10 +359,13 @@ function ride(pts,stopAt,done,speed=170){ // pts in px; stopAt = distance to run
 function fall(p,deg,flip,done){sFall();const v=sc.vb,my=sc,floor=v.y+v.h-20,dir=flip?-1:1;
   const nx=Math.max(v.x+105,Math.min(v.x+v.w-105,p[0]+dir*30));
   const net=`<path d="M${f(nx-92)} ${f(floor-34)}Q${f(nx)} ${f(floor+12)} ${f(nx+92)} ${f(floor-34)}" fill="none" stroke="#0b62a8" stroke-width="7"/><path d="M${f(nx-92)} ${f(floor-34)}Q${f(nx)} ${f(floor+12)} ${f(nx+92)} ${f(floor-34)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 7"/>`+line([nx-92,floor-44],[nx-92,floor+18],COL.Z,6)+line([nx+92,floor-44],[nx+92,floor+18],COL.Z,6);
-  const B=KIDS.map((k,i)=>({k,x:p[0]+(i-1)*14,y:p[1]-20,vy:-200-40*i,tx:nx+(i-1)*44,r:0,vr:(i-1||1)*300,n:0,ty:floor-22-(i===1?-5:4)}));
+  const B=KIDS.map((k,i)=>({k,x:p[0]+(i?14:-14),y:p[1]-30,vy:-200-40*i,tx:nx+(i?34:-34),r:0,vr:(i?1:-1)*300,n:0,ty:floor-32}));
   B.forEach(b=>{const h=b.ty-b.y,g=620,T=(-b.vy+Math.sqrt(b.vy*b.vy+2*g*Math.max(1,h)))/g;b.vx=(b.tx-b.x)/T});
   let c={x:p[0],y:p[1],vy:-60,r:deg},last=0,t0=0;stopAnim();
-  const paint=end=>{$('gC').innerHTML=`<g transform="translate(${f(c.x)} ${f(c.y)}) rotate(${f(c.r)}) scale(${CS} ${flip?-CS:CS})">${cart(false)}</g>`+net+B.map(b=>`<g transform="translate(${f(b.x)} ${f(b.y)}) rotate(${f(end||b.n?0:b.r)}) scale(.9)">${kid(b.k,!end&&!b.n)}</g>`).join('')};
+  $('gC').innerHTML=`<g>${cart(false)}</g>${net}${KIDS.map(k=>`<g>${pic(k,-24,-46,48,84)}</g>`).join('')}`;
+  const C=$('gC').firstElementChild,G=[...$('gC').children].slice(-KIDS.length);
+  const paint=end=>{C.setAttribute('transform',`translate(${f(c.x)} ${f(c.y)}) rotate(${f(c.r)}) scale(${CS} ${flip?-CS:CS})`);
+    B.forEach((b,i)=>G[i].setAttribute('transform',`translate(${f(b.x)} ${f(b.y)}) rotate(${f(end||b.n?0:b.r)})`))};
   const settle=()=>{B.forEach(b=>{b.x=b.tx;b.y=b.ty});c.y=floor+4;c.r=flip?155:25;c.x=Math.max(v.x+40,Math.min(v.x+v.w-40,nx+dir*150));paint(true);done()};
   if(still)return settle();
   const cT=Math.max(v.x+40,Math.min(v.x+v.w-40,nx+dir*150)),cv=(cT-c.x)*.9;
@@ -338,10 +377,11 @@ function fall(p,deg,flip,done){sFall();const v=sc.vb,my=sc,floor=v.y+v.h-20,dir=
 
 /* ---------- screens ---------- */
 const panel=$('panel');
-function open(title,chips=[],cls=''){stopQuiz();$('cub').hidden=true;$('two').hidden=false;$('map').hidden=true;$('play').hidden=false;$('play').className=cls;$('ttl').textContent=title;
+function open(title,chips=[],cls=''){stopQuiz();$('cub').hidden=true;$('two').hidden=false;for(const k of['start','list','map'])$(k).hidden=true;$('play').hidden=false;$('play').className=cls;$('ttl').textContent=title;
   $('chips').replaceChildren(...chips.map(c=>{const b=document.createElement('button');b.textContent=c.n;b.title=c.t;b.setAttribute('aria-label',c.t);b.disabled=!c.open;b.setAttribute('aria-pressed',!!c.on);if(c.done)b.className='done';b.onclick=c.go;return b}))}
 const acts=l=>{const d=document.createElement('div');d.className='acts';l.filter(Boolean).forEach(([t,fn,pri,dis])=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(pri)b.className='pri';b.disabled=!!dis;d.append(b)});return d};
-const fill=(html,buttons)=>{panel.innerHTML=html;if(buttons)panel.append(acts(buttons));panel.scrollTop=0};
+// who: a character standing in the panel (beside the text on phones)
+const fill=(html,buttons,who)=>{panel.innerHTML=html;if(buttons)panel.append(acts(buttons));if(who){const m=new Image();m.src=`art/${who}.webp`;m.alt='';m.className='who';if(matchMedia('(max-width:820px)').matches)panel.prepend(m);else panel.append(m)}panel.scrollTop=0};
 
 /* school */
 const PLACE=['المدرسة','بناء المكعبات','الرولر كوستر','الاختبار'];
@@ -350,11 +390,11 @@ const TRIES=3; // wrong tries before the right answer is shown, everywhere in th
 const ghost=(a,b)=>{$('gO').innerHTML=line(px(a),px(b),'#fff',13)+line(px(a),px(b),COL.ok,7,'stroke-dasharray="4 12"')+num(px(b),'✓')};
 let bad3=0;
 function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i));bad3=0;
-  const from=[0,0,0],goal=s.go&&node(s.go);
+  const who=i%2?'teacher-m':'teacher-f',from=[0,0,0],goal=s.go&&node(s.go);
   const last=k===L.steps.length-1,next=()=>{if(!last)return school(i,k+1);rec(i).s=1;save();sWin();
-    fill(`<h2>انتهى الشرح</h2><p>الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات، وبعدها تنتظرك السكة.</p>`,[['إلى بناء المكعبات',()=>cubes(i),true],['أعد الشرح',()=>school(i)]])};
+    fill(`<h2>انتهى الشرح</h2><p>الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات، وبعدها تنتظرك السكة.</p>`,[['إلى بناء المكعبات',()=>cubes(i),true],['أعد الشرح',()=>school(i)]],who)};
   const show=(msg,cls,ok)=>fill(`<h2>${L.t}</h2><p>${s.p}</p>${msg?`<div class="say ${cls}">${msg}</div>`:''}<p class="pg">${ar(k+1)} من ${ar(L.steps.length)}</p>`,
-    [[last?'أنهيت الشرح':'التالي',next,true,s.go&&!ok],k>0&&['السابق',()=>school(i,k-1)]]);
+    [[last?'أنهيت الشرح':'التالي',next,true,s.go&&!ok],k>0&&['السابق',()=>school(i,k-1)]],who);
   setScene({see:s.see.concat([from]),under:s.svg?s.svg():'',user:s.go?[node(from)]:[],draw:!!s.go,onDraw(){const a=sc.user[0],b=sc.user[sc.user.length-1];if(sc.user.length<2)return;
     if(b+''===goal+''&&sc.user.length===2){sc.draw=false;drawUser();beep(880,.2,'triangle');show('صحيح! '+say(s.go)+'.','good',true)}
     else{const u=[b[0]-a[0],b[1]-a[1]];sc.user=[a];drawUser();beep(200,.2,'square',.05);bad3++;if(bad3>=TRIES)ghost(a,goal);
@@ -363,7 +403,7 @@ function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i));bad3=0;
 
 /* cube building: the original game, in its own file */
 let cubeL=-1;
-function cubes(i){open(here(1,i));cubeL=i;$('two').hidden=true;const c=$('cub');c.hidden=false;c.src='cubes.html#lesson-'+(i+1);cubeBtn()}
+function cubes(i){open(i<0?PLACE[1]:here(1,i));cubeL=i;$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'cubes.html#free':'cubes.html#lesson-'+(i+1);if(i>=0)cubeBtn()}
 const cubeBtn=()=>{if(rec(cubeL).c||S.all)$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>track(cubeL,0),true]]).children)};
 addEventListener('message',e=>{if(e.source===$('cub').contentWindow&&e.data&&e.data.isoCubes==='done'&&cubeL>=0){rec(cubeL).c=1;save();sWin();cubeBtn()}});
 
@@ -397,11 +437,11 @@ function track(i,j){const T=LESSONS[i].tracks[j];
     ride(line2,d,(p,deg,fl)=>{if(ok){rec(i).t[j]=1;save();sWin();win()}else{tries++;sc.bad=missing?null:k;drawUser();fall(p,deg,fl,()=>lose(k,msg))}})};
   const lose=(k,msg)=>{const shown=tries>=TRIES&&k<T.s.length;if(shown)ghost(want[k],want[k+1]);
     fill(`<h2>وقعت العربة!</h2><div class="say bad">${msg}</div><p>${shown?'هذه القطعة الصحيحة بالأخضر. ارسم مثلها وأكمل.':'الركاب بخير على شبكة الأمان. ما قبل الخطأ صحيح وسيبقى كما هو.'}</p>${T.m==='face'?faceHTML(base):''}`,[['أصلح السكة',()=>{start(sc.user.slice(0,k+1));if(shown)ghost(want[k],want[k+1])},true]])};
-  const win=()=>{chips();
+  const win=()=>{chips();$('gO').innerHTML='';
     const pil=T.solid?T.solid():want3.map(p=>{const g=P(p[0],p[1],0);return p[2]>0?line(P(...p),g,'#8d80a0',4)+`<circle cx="${f(g[0])}" cy="${f(g[1])}" r="6" fill="#8d80a0"/>`:''}).join('');
     bd.children[1].innerHTML=pil+(T.off?base.slice(0,-1).map((p,n)=>{let s='';for(let t=0;t<4;t++){const a=p.map((v,m)=>v+T.s[n][m]*t/4);s+=line(P(...a),P(...a.map((v,m)=>v+T.off[m])),'#a8794f',4)}return s}).join(''):'')+under();
     fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح: ${ar(T.s.length)} قطع في مكانها${tries?'':' ومن أول محاولة'}.</div><p>${T.solid?'انظر: سكتك رسمت حواف المجسّم. ':''}${j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
-     [j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)]])};
+     [j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)]],j?'boy':'girl')};
   start([want[0]])}
 
 /* the test: a coaster whose next piece is about to collapse */
@@ -452,18 +492,36 @@ function ask(){const me=Q,q=me.list[me.n],gone=new Set();let miss=0;
   round('')}
 function result(){const i=Q.i,pc=Math.round(Q.score/SPANS*100),ok=pc>PASS,r=rec(i),more=i+1<LESSONS.length;r.q=Math.max(r.q,pc);save();if(ok)sWin();
   fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?(more?`فُتح الدرس ${ar(i+2)}: ${LESSONS[i+1].t}.`:'أنهيت كل الدروس الموجودة الآن.'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
-   ok?[more?['إلى الدرس التالي',()=>{S.cur=i+1;save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]])}
+   ok?[more?['إلى الدرس التالي',()=>{S.cur=i+1;save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]],ok?'girl':i%2?'teacher-m':'teacher-f')}
 
 /* ---------- castles (all true isometric) ---------- */
 const land=c=>box(-.7,-.7,-.5,5.4,5.4,.5,[c,'#a8794f','#8a5f3c'],2.5);
 const four=(top,h,c,r,body)=>{const t=(l,w)=>box(l,w,0,1.2,1.2,h,c)+roof(l-.12,w-.12,h,1.44,1.44,1.5,r);return t(2.8,2.8)+body+t(2.8,0)+t(0,2.8)+t(0,0)};
 const castle={
- school:()=>{const c=['#ffe58a','#ffd43b','#e0ac1b'];return land('#63bd68')+box(.2,.8,0,3.8,2.6,2,c)+[.7,1.5,2.9,3.4].map(l=>onR(l,.9,.4,.7,.8,'#d8f3fb')).join('')+[1.2,2.3].map(w=>onS(w,.8,.6,.8,.2,'#b8e4f2')).join('')+
-   box(1.5,.4,0,1.2,1.2,3.4,['#fff','#fff6d6','#ead9a0'])+roof(1.38,.28,3.4,1.44,1.44,1.4,['#dc1f38','#a81229'])+onR(1.8,0,.6,1.1,.4,'#7a4a2b')+onR(1.8,2.2,.6,.8,.4,'#fff')+line(P(2.1,.4,2.6),P(2.1,.4,2.9),COL.Z,3)+line(P(2.1,.4,2.6),P(2.3,.4,2.6),COL.Z,3)},
+ school:()=>land('#63bd68')+pic('school',-152,-282,304,304),
  track:()=>land('#63bd68')+four('',2.4,['#ffb3a0','#f2745c','#c94a3a'],['#0b62a8','#084a80'],box(.5,.5,0,3,3,1.6,['#ffd0c2','#f58f7a','#d65e4c'])+onR(1.7,0,.8,1.1,.5,'#2b1640'))+pline([[-.6,-.6,.3],[1.2,-.6,.3],[2.2,-.6,1.9],[3.2,-.6,.8],[4.6,-.6,1.4]].map(p=>P(...p)),'#fff',10)+pline([[-.6,-.6,.3],[1.2,-.6,.3],[2.2,-.6,1.9],[3.2,-.6,.8],[4.6,-.6,1.4]].map(p=>P(...p)),COL.Z,5)+`<g transform="translate(${P(.4,-.6,.3).map(f)}) rotate(-30) scale(.62)">${cart(true)}</g>`,
  test:()=>land('#b9a3d6')+four('',2.8,['#a98bd0','#8660b8','#5f3f8c'],['#dc1f38','#a81229'],box(.5,.5,0,3,3,1.8,['#c3abe2','#9a78c8','#7350a0'])+onR(1.7,0,.8,1.2,.5,'#2b1640'))+`<g transform="translate(${P(2,2,2.3).map(f)}) translate(-38 -62) scale(1.6)">${siren(true).replace(/<\/?svg[^>]*>/g,'')}</g>`,
  cubes:()=>land('#63bd68')+[[2,2,0],[2,2,1],[2,2,2],[1,2,0],[1,2,1],[2,1,0],[2,1,1],[0,2,0],[1,1,0],[2,0,0],[1,0,0],[0,1,0]].sort((a,b)=>(b[0]+b[1]-b[2])-(a[0]+a[1]-a[2])||a[2]-b[2]).map(([l,w,z])=>box(l*1.15+.25,w*1.15+.25,z*1.15,1.15,1.15,1.15,FACE,2.5)).join('')};
-function home(){stopQuiz();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').removeAttribute('src');$('play').hidden=true;$('map').hidden=false;
+/* ---------- start screen, games, rewards ----------
+   Stars per lesson from the best test mark: 1 for passing, 2 from 75%, 3 for a full mark */
+const stars=i=>{const q=rec(i).q;return q>=100?3:q>=75?2:q>PASS?1:0};
+const starRow=n=>`<svg viewBox="0 0 96 32" role="img" aria-label="${ar(n)} من ٣ نجوم">${[2,1,0].map(k=>`<path transform="translate(${k*32+16} 17)" d="M0-14 4.1-4.7 14-4 6.4 2.6 8.8 12.4 0 7-8.8 12.4-6.4 2.6-14-4-4.1-4.7z" fill="${2-k<n?'#ffc400':'#e6dfee'}" stroke="#2b1640" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
+function show(id){stopQuiz();stopAnim();sc=null;cubeL=-1;$('cub').hidden=true;$('cub').removeAttribute('src');for(const k of['start','list','map','play'])$(k).hidden=k!==id;scrollTo(0,0)}
+function start(){show('start');$('count').textContent=ar(LESSONS.reduce((a,_,i)=>a+stars(i),0))+'/'+ar(LESSONS.length*3);place()}
+// keep the sign and the buttons in view when a wide screen crops the picture
+function place(){const h=$('scene').offsetHeight,v=$('start').offsetHeight;if(h)$('scene').style.setProperty('--up',-Math.max(0,Math.min(h-v,h*.018))+'px')}
+function list(title,html,tip){show('list');$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent='البداية';b.onclick=start;$('list').firstChild.append(b)}
+function games(){const i=lessonOpen(S.cur)?S.cur:0,G=[
+  ['الرولر كوستر',trackOpen(i,0)?'ارسم السكة وأوصل الركاب':'يفتح بعد شرح الدرس وبناء المكعبات',trackOpen(i,0),()=>track(i,0)],
+  ['بناء المكعبات',cubesOpen(i)?'ابنِ مجسّمي الدرس من الرسم':'يفتح بعد شرح الدرس في المدرسة',cubesOpen(i),()=>cubes(i)],
+  ['المساقط والرسم الحر والدائرة','العب بالمكعبات كما تريد',true,()=>cubes(-1)],
+  ['الاختبار',testOpen(i)?'أسئلة ضد الوقت':'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
+  list('الألعاب',G.map(([t,d,o])=>`<button class="row" ${o?'':'disabled'}><span><b>${t}</b>${d}</span></button>`).join(''),`الألعاب المفتوحة هي ألعاب الدرس ${ar(i+1)}: ${LESSONS[i].t}.`);
+  $('list').querySelectorAll('.row').forEach((b,k)=>b.onclick=G[k][3])}
+const rewards=()=>list('المكافآت',LESSONS.map((l,i)=>`<div class="row"><span><b>الدرس ${ar(i+1)}: ${l.t}</b>${rec(i).q?`أفضل علامة ${ar(rec(i).q)}٪`:'لم تقدّم الاختبار بعد'}</span>${starRow(stars(i))}</div>`).join(''),'نجمة للنجاح بأكثر من ٥٠٪، ونجمتان من ٧٥٪، وثلاث نجوم للعلامة الكاملة.');
+$('bLes').onclick=()=>home();$('bGam').onclick=games;$('bRew').onclick=rewards;$('toStart').onclick=start;addEventListener('resize',()=>{if(!$('start').hidden)place()});
+
+function home(){show('map');
   if(!lessonOpen(S.cur))S.cur=0;const i=S.cur,r=rec(i),T=r.t.filter(Boolean).length;
   $('less').replaceChildren(...LESSONS.map((l,k)=>{const b=document.createElement('button');b.textContent='الدرس '+ar(k+1)+(rec(k).q>PASS?' ✓':'');b.disabled=!lessonOpen(k);b.setAttribute('aria-pressed',k===i);b.title=l.t;b.onclick=()=>{S.cur=k;save();home()};return b}));
   $('lname').innerHTML=`<b>${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
@@ -488,7 +546,7 @@ let sure=0;$('reset').onclick=()=>{if(!sure){$('reset').textContent='يُمحى 
   clearTimeout(sure);sure=0;$('reset').textContent='ابدأ من جديد';S=Object.assign(fresh(),{sound:S.sound,pace:S.pace});save();teacher();home()};
 const ro=new ResizeObserver(()=>{if(sc&&!anim){const c=$('gC')&&$('gC').innerHTML,o=$('gO')&&$('gO').innerHTML,b=bd.children[1]&&bd.children[1].innerHTML;draw();$('gC').innerHTML=c||'';$('gO').innerHTML=o||'';if(b)bd.children[1].innerHTML=b}else if(!$('map').hidden)rails()});
 ro.observe($('boardBox'));ro.observe($('park'));
-home();
+location.hash==='#teacher'?home():start();
 }
 </script>
 </body>

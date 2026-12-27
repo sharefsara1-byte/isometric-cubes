@@ -511,8 +511,9 @@ $('cNext').onclick=()=>{const key=STEPS[step];if(QUIZ[key]&&!quizOK[key]){$('cTe
 $('cPrev').onclick=()=>{step=Math.max(0,step-1);circ()};
 for(const [id,k] of [['pH','H'],['pF','F'],['pS','S']])$(id).onclick=()=>{plane=k;for(const [i2,k2] of [['pH','H'],['pF','F'],['pS','S']])$(i2).setAttribute('aria-pressed',k===k2);circ()};
 const ro=new ResizeObserver(draw);ro.observe($('stage'));
-if(LES)document.documentElement.classList.add('embed');
-setMode('copy');
+const FREE=location.hash==='#free';
+if(LES||FREE)document.documentElement.classList.add('embed');
+setMode(FREE?'build':'copy');
 
 // ---- intro
 function showIntro(){$('intro').hidden=false;const h=LEVELS[3]?fromRows(LEVELS[3].r):blank(),v=views(h);
