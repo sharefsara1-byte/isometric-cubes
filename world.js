@@ -137,6 +137,12 @@ const ride=(()=>{let S=null,id=0;const X=p=>V(p[0],p[2],-p[1]);
     for(const[o,w0,w1]of f.prisms||[]){const tri=T.ShapeUtils.triangulateShape(o.map(p=>new T.Vector2(...p)),[]);
       for(const[w,s]of[[w0,-1],[w1,1]])for(const t of tri)for(const i of t){P.push(o[i][0],o[i][1],-w);N.push(0,0,-s);K.push(col[1].r,col[1].g,col[1].b)}
       o.forEach((a,i)=>{const b=o[(i+1)%o.length],n=[b[1]-a[1],0,a[0]-b[0]],L=Math.hypot(...n);face([[a[0],w0,a[1]],[b[0],w0,b[1]],[b[0],w1,b[1]],[a[0],w1,a[1]]],n.map(v=>v/L),a[1]===b[1]?col[0]:a[0]===b[0]?col[2]:col[3]);for(const w of[w0,w1])edge([a[0],w,a[1]],[b[0],w,b[1]]);edge([a[0],w0,a[1]],[a[0],w1,a[1]])})}
+    // extruded outlines (unit 2: cylinders, holes): points marked smooth get no edge line along the solid
+    for(const e of f.ext||[]){const at=([a,b],t)=>e.ax===2?[a,b,t]:e.ax===1?[a,t,b]:[t,a,b],o=e.o3||e.o,h=e.hole3,sg=q=>Math.sign(q.reduce((s,p,i)=>{const n=q[(i+1)%q.length];return s+p[0]*n[1]-n[0]*p[1]},0));
+      const all=h?o.concat(h):o,tri=T.ShapeUtils.triangulateShape(o.map(p=>new T.Vector2(p[0],p[1])),h?[h.map(p=>new T.Vector2(p[0],p[1]))]:[]),cc=col[e.ax===2?0:e.ax===1?1:2];
+      for(const t of[e.t0,e.t1])for(const q of tri)for(const i of q){const p=at(all[i],t);P.push(p[0],p[2],-p[1]);N.push(0,1,0);K.push(cc.r,cc.g,cc.b)}
+      for(const[q,k]of h?[[o,1],[h,-1]]:[[o,1]]){const s=sg(q)*k;q.forEach((a,i)=>{const b=q[(i+1)%q.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)return;const n=at([(b[1]-a[1])/L*s,(a[0]-b[0])/L*s],0),w=[Math.abs(n[2]),Math.abs(n[1]),Math.abs(n[0])],m=w[0]+w[1]+w[2],c=new T.Color(0,0,0);w.forEach((v,j)=>{c.r+=col[j].r*v/m;c.g+=col[j].g*v/m;c.b+=col[j].b*v/m});if(k<0)c.multiplyScalar(.6);
+        face([at(a,e.t0),at(b,e.t0),at(b,e.t1),at(a,e.t1)],n,c);for(const t of[e.t0,e.t1])edge(at(a,t),at(b,t));if(!a[2])edge(at(a,e.t0),at(a,e.t1))})}}
     const g=new T.BufferGeometry();[['position',P],['normal',N],['color',K]].forEach(([n,a])=>g.setAttribute(n,new T.Float32BufferAttribute(a,3)));
     const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(E,3));const G=new T.Group();G.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})),new T.LineSegments(e,new T.LineBasicMaterial({color:C.ink})));return G}
   // corners get a small bend so the cart can turn; every sample knows its own "up", which points away from the solid

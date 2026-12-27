@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>عالم التعلم</title>
-<meta name="claude:search" content="لعبة تعليمية عربية لمنهاج الرسم الصناعي: مدينتان. الأولى رسم ثنائي الأبعاد (الأدوات، المقياس، الخطوط، الأبعاد، العمليات الهندسية، اليد الحرة) والثانية منظور أيزومتري 3D. لكل درس مدرسة ومهمة ورولر كوستر واختبار.">
+<meta name="claude:search" content="لعبة تعليمية عربية لمنهاج الرسم الصناعي: مدينتان. الأولى رسم ثنائي الأبعاد (الأدوات، المقياس، الخطوط، الأبعاد، العمليات الهندسية، اليد الحرة) والثانية منظور 3D (أيزومتري، جبهي، الدائرة، الأسطوانة، المركّب). لكل درس مدرسة ومهمة ورولر كوستر واختبار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -166,7 +166,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  .danger #two{grid-template-rows:minmax(180px,1fr) auto}.danger #panel{max-height:62dvh}
  #panel .who{float:left;height:104px;margin:0 8px 0 0;align-self:auto;object-position:top}#panel:has(.who){display:block}#panel:has(.who)>*+*{margin-top:8px}#panel:has(.who) .acts{clear:both}
  #bar{padding:6px 8px;gap:6px}#bar h2{font-size:21px}
- #bar button{padding:6px 9px;font-size:16px}#snd{width:44px}#less button{flex:1;padding:6px 4px}.face svg{height:min(22vh,190px)}
+ #bar button{padding:6px 9px;font-size:16px}#snd{width:44px}#less{gap:5px}#less button{flex:1;padding:6px 2px;font-size:16px;white-space:nowrap;letter-spacing:-.5px}.face svg{height:min(22vh,190px)}
  .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.opts button{font-size:17px;padding:6px 10px;gap:4px}.fig{height:84px}.fig.solid{height:clamp(110px,19vh,150px)}#alarm svg{width:32px;height:32px}#alarm{font-size:18px}#timer{height:20px}.danger .say{padding:7px 10px;line-height:1.45;font-size:17px}
  .steps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));font-size:17px;gap:4px}.steps li{padding:3px 8px;gap:6px;line-height:1.35}.steps svg{width:24px;height:24px}
  #panel h2{font-size:24px}#panel p{line-height:1.45}
@@ -201,6 +201,7 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  </section>
 </div>
 <script src="unit1.js"></script>
+<script src="unit2.js"></script>
 <script>
 {
 'use strict';
@@ -225,7 +226,10 @@ const scale=(k=1,m=0,fl=null)=>{now=[k,m,fl];flat=fl&&{unit:'ملم',x:10,z:10,.
 // draw something at another flat scale and come back
 const scaled=(k,fn)=>{const o=now;scale(k,0,{});try{return fn()}finally{scale(...o)}};
 const snap=(v,s)=>typeof s==='number'?Math.round(v/s)*s:s.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
-const node=p=>flat?[p[0],p[2]]:[p[0]-p[1],p[0]+p[1]+2*p[2]];
+// flat.ob: the oblique view of unit 2. The width runs up to the left at 45 degrees and is drawn at half its length
+const HW=Math.SQRT1_2/2;
+const node=p=>flat?flat.ob?[p[0]-p[1]*HW,p[2]+p[1]*HW]:[p[0],p[2]]:[p[0]-p[1],p[0]+p[1]+2*p[2]];
+const same=(a,b)=>!!a&&!!b&&Math.abs(a[0]-b[0])<.01&&Math.abs(a[1]-b[1])<.01;
 const px=n=>[n[0]*CX,-n[1]*CY];
 const P=(l,w,z)=>px(node([l,w,z]));
 const pathOf=(start,steps)=>steps.reduce((a,s)=>{const q=a[a.length-1];a.push(q.map((v,i)=>v+s[i]));return a},[start]);
@@ -250,7 +254,7 @@ let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const rec=i=>S.L[i]=S.L[i]||{s:0,c:0,t:[0,0],q:0,seen:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const lessonOpen=i=>S.all||no(i)===1||rec(i-1).q>PASS; // each city opens from its first lesson
+const lessonOpen=i=>S.all||no(i)===1||rec(CITY[cityOf(i)].ids[no(i)-2]).q>PASS; // each city opens from its first lesson
 const cubesOpen=i=>S.all||!!rec(i).s;
 const trackOpen=(i,k)=>S.all||(!!rec(i).c&&(k===0||!!rec(i).t[0]));
 const MAIN=2,mainDone=i=>rec(i).t.slice(0,MAIN);
@@ -353,9 +357,10 @@ const LESSONS=[
 
 /* Two cities. Unit 2 was built first and its progress is saved under lessons 0 to 2, so unit 1 comes after it in the list. */
 const FLAT=UNIT1({COL,ar,px:n=>px(n),line,pline,poly,text,arrow,num:(p,s)=>num(p,s),scale,scaled});
-const CITY=[{t:'الوحدة الأولى: 2D',h:'مدينة الرسم على الورق',from:LESSONS.length},{t:'الوحدة الثانية: 3D',h:'مدينة المجسّمات',from:0,to:LESSONS.length}];
-LESSONS.push(...FLAT.lessons);CITY[0].to=LESSONS.length;
-const cityOf=i=>i>=CITY[0].from?0:1,no=i=>i-CITY[cityOf(i)].from+1,is2=i=>cityOf(i)===0,hasNext=i=>i+1<CITY[cityOf(i)].to;
+// ids: the lessons of a city in teaching order. Saved progress goes by place in LESSONS, so new lessons are only ever added at the end
+const CITY=[{t:'الوحدة الأولى: 2D',h:'مدينة الرسم على الورق',ids:[3,4,5,6,7,8]},{t:'الوحدة الثانية: 3D',h:'مدينة المجسّمات',ids:[0,1,2,9,10,11,12]}];
+LESSONS.push(...FLAT.lessons);
+const cityOf=i=>CITY[0].ids.includes(i)?0:1,no=i=>CITY[cityOf(i)].ids.indexOf(i)+1,is2=i=>cityOf(i)===0,nextOf=i=>CITY[cityOf(i)].ids[no(i)],hasNext=i=>nextOf(i)!=null,shopAt=i=>!!LESSONS[i].shop;
 
 /* ---------- figures redrawn from the book ----------
    Each one is measured in grid steps; the lesson entry says how many mm one step is. */
@@ -392,15 +397,25 @@ const D57=t=>(t.includes('l')?dim([0,0,0],[12,0,0],[0,-2.2,0],60):'')+(t.include
 
 const num=(p,s)=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="13" fill="#fff" stroke="#2b1640" stroke-width="2.5"/><text x="${f(p[0])}" y="${f(p[1]+6)}" text-anchor="middle" fill="#2b1640">${typeof s==='number'?ar(s):s}</text>`;
 
+const U2=UNIT2({COL,FACE,ar,P,px:n=>px(n),node:p=>node(p),line,pline,poly,text,arrow,num,dim,box,prism,at:(k,m,fl,fn)=>{const o=now;scale(k,m,fl);try{return fn()}finally{scale(...o)}}});
+Object.assign(FIG,U2.figs);LESSONS.push(...U2.lessons);
+for(const k in U2.figs)BOOK[k]=()=>(FIG[k].prisms||[]).map(p=>prism(...p)).join('')+(FIG[k].ext||[]).map(U2.solid).join('');
+
 /* ---------- describing and checking a drawn segment ---------- */
-const axisOf=([dx,dy])=>flat?(Math.abs(dx)<.01?{a:'V',n:Math.abs(dy),s:Math.sign(dy)}:Math.abs(dy)<.01?{a:'H',n:Math.abs(dx),s:Math.sign(dx)}:null):dx===0?{a:'Z',n:Math.abs(dy)/2,s:Math.sign(dy)}:dx===dy?{a:'L',n:Math.abs(dx),s:Math.sign(dx)}:dx===-dy?{a:'W',n:Math.abs(dx),s:Math.sign(dy)}:null;
+const axisOf=([dx,dy])=>flat?flat.ob&&Math.abs(dx+dy)<.01&&Math.abs(dx)>.01?{a:'W',n:Math.hypot(dx,dy),s:Math.sign(dy)}:flat.ob?(Math.abs(dx)<.01?{a:'Z',n:Math.abs(dy),s:Math.sign(dy)}:Math.abs(dy)<.01?{a:'L',n:Math.abs(dx),s:Math.sign(dx)}:null):(Math.abs(dx)<.01?{a:'V',n:Math.abs(dy),s:Math.sign(dy)}:Math.abs(dy)<.01?{a:'H',n:Math.abs(dx),s:Math.sign(dx)}:null):dx===0?{a:'Z',n:Math.abs(dy)/2,s:Math.sign(dy)}:dx===dy?{a:'L',n:Math.abs(dx),s:Math.sign(dx)}:dx===-dy?{a:'W',n:Math.abs(dx),s:Math.sign(dy)}:null;
 const AX={L:'الطول',W:'العرض',Z:'الارتفاع'};
 const single=v=>!(v[3]&&v[3].c)&&v.slice(0,3).filter(Boolean).length===1;
 const sayFlat=(x,z)=>[x&&amount(Math.abs(x))+(x>0?' نحو اليمين':' نحو اليسار'),z&&amount(Math.abs(z))+(z>0?' إلى الأعلى':' إلى الأسفل')].filter(Boolean).join(' و');
-const say=v=>{if(flat)return(v[3]&&v[3].c?'قوس ينتهي على بُعد ':'')+sayFlat(v[0],v[2]);if(!single(v)){const q=[];if(v[0])q.push(amount(Math.abs(v[0]))+' على الطول');if(v[1])q.push(amount(Math.abs(v[1]))+' على العرض');if(v[2])q.push(amount(Math.abs(v[2]))+(v[2]>0?' إلى الأعلى':' إلى الأسفل'));return q.join(' و')}
+const sayOb=v=>v[1]?`${amount(Math.abs(v[1])/2)} بزاوية ٤٥° نحو ${v[1]>0?'أعلى اليسار':'أسفل اليمين'}`:sayFlat(v[0],v[2]);
+const say=v=>{if(flat&&flat.ob)return sayOb(v);if(flat)return(v[3]&&v[3].c?'قوس ينتهي على بُعد ':'')+sayFlat(v[0],v[2]);if(!single(v)){const q=[];if(v[0])q.push(amount(Math.abs(v[0]))+(v[0]>0?' على الطول':' عكس الطول'));if(v[1])q.push(amount(Math.abs(v[1]))+(v[1]>0?' على العرض':' عكس العرض'));if(v[2])q.push(amount(Math.abs(v[2]))+(v[2]>0?' إلى الأعلى':' إلى الأسفل'));return q.join(' و')}
   const x=axisOf(node(v));return units(x.n)+(x.a==='Z'?(x.s>0?' إلى الأعلى':' إلى الأسفل'):(x.s>0?' باتجاه ':' عكس اتجاه ')+AX[x.a])};
 const stepColor=v=>single(v)?COL[axisOf(node(v)).a]:COL.bad;
 function why(v,u){ // v wanted 3D step, u drawn 2D vector
+  if(flat&&flat.ob){const w=axisOf(node(v)),a=axisOf(u),N={L:'أفقي',W:'مائل ٤٥°',Z:'رأسي'};
+    if(!a)return `هذا الخط لا يوازي أي محور، والعرض هنا يميل نحو اليسار. المطلوب: ${sayOb(v)}.`;if(a.a!==w.a)return `رسمت خطاً ${a.a==='W'?'مائلاً ٤٥°':N[a.a]+'اً'}، والمطلوب خط ${N[w.a]}: ${sayOb(v)}.`;
+    if(a.s!==w.s)return `الخط ${N[w.a]} وصحيح، لكنك مشيت بالعكس: المطلوب ${sayOb(v)}.`;
+    if(w.a==='W'&&Math.abs(a.n-2*w.n)<.01)return `رسمت العرض كله. في المنظور الجبهي نرسم نصفه: ${amount(2*w.n)} يصير ${amount(w.n)}.`;
+    return `الاتجاه صحيح، لكن الطول ${amount(a.n)} بدل ${amount(w.n)}.`}
   if(flat){const[x,z]=node(v),h=!z,one=!x||!z;
     if(!one)return `${v[3]?'هذه القطعة قوس':'هذه القطعة مائلة'}. نهايتها على بُعد ${sayFlat(x,z)}.`;
     if((h?u[1]:u[0])!==0)return(h?u[0]:u[1])?`رسمت خطاً مائلاً، والمطلوب خط ${h?'أفقي':'رأسي'}.`:`رسمت خطاً ${h?'رأسياً':'أفقياً'}، والمطلوب خط ${h?'أفقي':'رأسي'}.`;
@@ -424,9 +439,9 @@ function fit(){if(sc.box){const r=$('boardBox').getBoundingClientRect(),a=(r.wid
   if(w/h<a){x0-=(h*a-w)/2;w=h*a}else{y0-=(w/a-h)/2;h=w/a}
   return sc.vb={x:x0,y:y0,w,h}}
 function draw(){if(!sc)return;const v=fit();bd.setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(f).join(' '));let g='';
-  if(sc.grid&&flat){const run=(s,a,b)=>{if(typeof s!=='number')return s;const q=[];for(let t=Math.ceil(a/s)*s;t<=b;t+=s)q.push(t);return q},L=typeof flat.x!=='number'?20:1e9,c='#b9dcea',X=run(flat.x,v.x/CX,(v.x+v.w)/CX),Z=run(flat.z,-(v.y+v.h)/CY,-v.y/CY);
+  if(sc.nodes)g=sc.nodes.map(n=>`<circle cx="${f(n[0]*CX)}" cy="${f(-n[1]*CY)}" r="5"/>`).join('');else if(sc.grid&&flat){const run=(s,a,b)=>{if(typeof s!=='number')return s;const q=[];for(let t=Math.ceil(a/s)*s;t<=b;t+=s)q.push(t);return q},L=typeof flat.x!=='number'?20:1e9,c='#b9dcea',X=run(flat.x,v.x/CX,(v.x+v.w)/CX),Z=run(flat.z,-(v.y+v.h)/CY,-v.y/CY);
     for(const x of X)g+=line([x*CX,Math.max(v.y,-Z[Z.length-1]*CY-L)],[x*CX,Math.min(v.y+v.h,-Z[0]*CY+L)],c,1.6);for(const z of Z)g+=line([Math.max(v.x,X[0]*CX-L),-z*CY],[Math.min(v.x+v.w,X[X.length-1]*CX+L),-z*CY],c,1.6);
-    if(sc.draw||sc.pick)for(const x of X)for(const z of Z)g+=`<circle cx="${f(x*CX)}" cy="${f(-z*CY)}" r="3"/>`}
+    if((sc.draw||sc.pick)&&!flat.ob)for(const x of X)for(const z of Z)g+=`<circle cx="${f(x*CX)}" cy="${f(-z*CY)}" r="3"/>`}
   else if(sc.grid)for(let x=Math.ceil(v.x/CX);x*CX<v.x+v.w;x++)for(let y=Math.ceil(-(v.y+v.h)/CY);-y*CY>v.y;y++)if(!((x+y)&1))g+=`<circle cx="${f(x*CX)}" cy="${f(-y*CY)}" r="2.6"/>`;
   bd.innerHTML=`<g fill="#9a8fae">${g}</g><g>${sc.under}</g><g id="gU"></g><g id="gO">${sc.over}</g><g id="gC"></g>`;drawUser()}
 function drawUser(){const u=sc.user.map(px);let s='',b=sc.bend?sc.bend(sc.user).map(px):u;
@@ -435,13 +450,16 @@ function drawUser(){const u=sc.user.map(px);let s='',b=sc.bend?sc.bend(sc.user).
   if(sc.draw&&u.length){const e=u[u.length-1];if(sc.cur&&(sc.cur+''!==sc.user[u.length-1]+'')){const c=px(sc.cur);s+=line(e,c,COL.bad,6,'opacity=".6"')+`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="12" fill="none" stroke="${COL.bad}" stroke-width="4"/>`;
       const a=(mm||flat)&&axisOf([sc.cur[0]-sc.user[u.length-1][0],sc.cur[1]-sc.user[u.length-1][1]]);if(a)s+=text([Math.max(sc.vb.x+60,Math.min(sc.vb.x+sc.vb.w-60,c[0])),Math.max(sc.vb.y+30,c[1]-44)],amount(a.n),COL.bad,'class="len"')}
     s+=`<circle cx="${f(e[0])}" cy="${f(e[1])}" r="11" fill="${COL.bad}" stroke="#fff" stroke-width="3"/>`}
-  if(sc.pick&&sc.cur){const c=px(sc.cur);s+=`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(sc.R*CX)}" fill="none" stroke="${COL.L}" stroke-width="3" stroke-dasharray="9 8"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="9" fill="${COL.bad}" stroke="#fff" stroke-width="3"/>`}
+  if(sc.pick&&sc.cur){const c=px(sc.cur);s+=`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(typeof sc.R==='function'?sc.R(sc.cur):sc.R*CX)}" fill="none" stroke="${COL.L}" stroke-width="3" stroke-dasharray="9 8"/><circle cx="${f(c[0])}" cy="${f(c[1])}" r="9" fill="${COL.bad}" stroke="#fff" stroke-width="3"/>`}
   $('gU').innerHTML=s}
-function near(ev){const r=bd.getBoundingClientRect(),v=sc.vb,X=v.x+(ev.clientX-r.left)/r.width*v.w,Y=v.y+(ev.clientY-r.top)/r.height*v.h;let best,bd2=1e9;if(flat)return[snap(X/CX,flat.x),snap(-Y/CY,flat.z)];
+// in the oblique view the pencil follows the T-square and the 45 set square: from the last point, eight directions and round lengths
+function ray(p){const e=sc.user[sc.user.length-1],d=[p[0]-e[0],p[1]-e[1]],t=Math.round(Math.atan2(d[1],d[0])/Math.PI*4)*Math.PI/4,c=Math.cos(t),s=Math.sin(t),n=Math.max(0,d[0]*c+d[1]*s),m=n<7?0:snap(n,[10,15,20,25,30,35,40,50,60,70]);return m?[e[0]+c*m,e[1]+s*m]:e}
+function near(ev){const r=bd.getBoundingClientRect(),v=sc.vb,X=v.x+(ev.clientX-r.left)/r.width*v.w,Y=v.y+(ev.clientY-r.top)/r.height*v.h;let best,bd2=1e9;if(sc.nodes){for(const n of sc.nodes){const d=(n[0]*CX-X)**2+(n[1]*CY+Y)**2;if(d<bd2){bd2=d;best=n}}return best}
+  if(flat&&flat.ob)return ray([X/CX,-Y/CY]);if(flat)return[snap(X/CX,flat.x),snap(-Y/CY,flat.z)];
   for(const x of[Math.floor(X/CX),Math.ceil(X/CX)]){const y=2*Math.round((-Y/CY-x)/2)+x,p=px([x,y]),d=(p[0]-X)**2+(p[1]-Y)**2;if(d<bd2){bd2=d;best=[x,y]}}return best}
-function commit(n){const u=sc.user,e=u[u.length-1];if(n+''===e+'')return;const b=u[u.length-2];
-  if(b&&n+''===b+'')u.pop();
-  else{if(b){const a=[e[0]-b[0],e[1]-b[1]],c=[n[0]-e[0],n[1]-e[1]];if(Math.abs(a[0]*c[1]-a[1]*c[0])<1e-6&&!(sc.arcAt&&(sc.arcAt(u.length-2)||sc.arcAt(u.length-1)))&&a[0]*c[0]+a[1]*c[1]>0)u.pop()}u.push(n)}
+function commit(n){const u=sc.user,e=u[u.length-1];if(same(n,e))return;const b=u[u.length-2];
+  if(same(n,b))u.pop();
+  else{if(b){const a=[e[0]-b[0],e[1]-b[1]],c=[n[0]-e[0],n[1]-e[1]];if(Math.abs(a[0]*c[1]-a[1]*c[0])<1e-4&&!(sc.arcAt&&(sc.arcAt(u.length-2)||sc.arcAt(u.length-1)))&&a[0]*c[0]+a[1]*c[1]>0)u.pop()}u.push(n)}
   beep(420+u.length*60,.07,'triangle');sc.cur=null;drawUser();sc.onDraw&&sc.onDraw()}
 let down=false;
 bd.addEventListener('pointerdown',e=>{if(!sc||!(sc.draw||sc.pick))return;e.preventDefault();bd.focus({preventScroll:true});down=true;try{bd.setPointerCapture(e.pointerId)}catch(_){}sc.cur=near(e);drawUser()});
@@ -451,10 +469,14 @@ bd.addEventListener('click',e=>{const t=sc&&sc.tap&&e.target.closest('.tgt');if(
 bd.addEventListener('pointercancel',()=>{down=false;if(sc){sc.cur=null;drawUser()}});
 bd.addEventListener('pointerleave',()=>{if(!down&&sc&&sc.draw){sc.cur=null;drawUser()}});
 bd.addEventListener('keydown',e=>{if(sc&&sc.tap&&(e.key==='Enter'||e.key===' ')&&e.target.closest('.tgt')){e.preventDefault();return sc.tap(+e.target.closest('.tgt').dataset.k)}
+  if(sc&&(flat&&flat.ob&&sc.draw||sc.nodes&&(sc.draw||sc.pick))){const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key],c=sc.cur||sc.user[sc.user.length-1]||sc.nodes[0];
+    if(d&&sc.nodes){const q=sc.nodes.map(n=>[n,(n[0]-c[0])*CX*d[0]+(n[1]-c[1])*CY*d[1],Math.hypot((n[0]-c[0])*CX,(n[1]-c[1])*CY)]).filter(v=>v[1]>v[2]*.4).sort((a,b)=>a[2]-b[2])[0];if(q)sc.cur=q[0];drawUser();e.preventDefault()}
+    else if(d){const r=sc.raw||c;sc.raw=[r[0]+d[0]*5,r[1]+d[1]*5];sc.cur=ray(sc.raw);drawUser();e.preventDefault()}
+    else if(e.key==='Enter'&&sc.cur){sc.raw=null;sc.draw?commit(sc.cur):sc.pick(sc.cur);e.preventDefault()}return}
   if(sc&&flat&&(sc.draw||sc.pick)){const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key],u=sc.user,c=sc.cur||u[u.length-1]||[snap(0,flat.x),snap(0,flat.z)],mv=(v,s,k)=>{if(!k)return v;if(typeof s==='number')return v+k*s;const i=s.indexOf(snap(v,s))+k;return s[Math.max(0,Math.min(s.length-1,i))]};
     if(d){sc.cur=[mv(c[0],flat.x,d[0]),mv(c[1],flat.z,d[1])];drawUser();e.preventDefault()}else if(e.key==='Enter'&&sc.cur){sc.draw?commit(sc.cur):sc.pick(sc.cur);e.preventDefault()}return}
-  if(!sc||!sc.draw)return;const k={ArrowUp:[0,2],ArrowDown:[0,-2],ArrowRight:[1,1],ArrowLeft:[-1,1]}[e.key],l=sc.user[sc.user.length-1],c=sc.cur||l;
-  if(k){sc.cur=[c[0]+k[0],c[1]+k[1]];drawUser();e.preventDefault()}else if(e.key==='Enter'&&sc.cur){commit(sc.cur);e.preventDefault()}});
+  if(!sc||!(sc.draw||sc.pick))return;const k={ArrowUp:[0,2],ArrowDown:[0,-2],ArrowRight:[1,1],ArrowLeft:[-1,1]}[e.key],l=sc.user[sc.user.length-1]||node(sc.see[0]),c=sc.cur||l;
+  if(k){sc.cur=[c[0]+k[0],c[1]+k[1]];drawUser();e.preventDefault()}else if(e.key==='Enter'&&sc.cur){sc.draw?commit(sc.cur):sc.pick(sc.cur);e.preventDefault()}});
 {const o=[0,0],c=P(1.6,0,0),w=P(0,1.6,0),z=P(0,0,1.75);$('comp').innerHTML=`<rect x="-102" y="-110" width="204" height="148" rx="12" fill="#fff" opacity=".88"/>`+arrow(o,c,COL.L)+arrow(o,w,COL.W)+arrow(o,z,COL.Z)+text([66,20],'الطول',COL.L)+text([-62,20],'العرض',COL.W)+text([0,-88],'الارتفاع',COL.Z)}
 
 /* ---------- cart, passengers, falling ---------- */
@@ -503,20 +525,20 @@ const acts=l=>{const d=document.createElement('div');d.className='acts';l.filter
 const fill=(html,buttons,who)=>{panel.innerHTML=html;if(buttons)panel.append(acts(buttons));if(who){const m=new Image();m.src=`art/${who}.webp`;m.alt='';m.className='who';if(matchMedia('(max-width:820px) and (max-aspect-ratio:1/1)').matches)panel.prepend(m);else panel.append(m)}panel.scrollTop=0};
 
 /* school */
-const PLACE=['المدرسة','بناء المكعبات','الرولر كوستر','الاختبار'],place2=(k,i)=>k===1&&is2(i)?'ورشة الرسم':PLACE[k];
+const PLACE=['المدرسة','بناء المكعبات','الرولر كوستر','الاختبار'],place2=(k,i)=>k===1&&shopAt(i)?'ورشة الرسم':PLACE[k];
 const here=(k,i)=>`${place2(k,i)}: الدرس ${ar(no(i))}`;
 const TRIES=3; // wrong tries before the right answer is shown, everywhere in the game
 const ghost=(a,b)=>{$('gO').innerHTML=line(px(a),px(b),'#fff',13)+line(px(a),px(b),COL.ok,7,'stroke-dasharray="4 12"')+num(px(b),'✓')};
 let bad3=0;
 function classroom(i){show('room');$('cTitle').textContent='الدرس '+ar(no(i));$('cSub').textContent=LESSONS[i].t;$('cCount').textContent=starSum();$('cGo').textContent=rec(i).s?'أعد الشرح':'ابدأ الشرح';$('cGo').onclick=()=>school(i);$('cTab').onclick=()=>table(i)}
-function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson');bad3=0;scale(s.k,s.mm,is2(i)?{unit:s.unit||'ملم',...s.snap}:null);
+function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson');bad3=0;scale(s.k,s.mm,is2(i)?{unit:s.unit||'ملم',...s.snap}:s.ob?{ob:1}:null);
   const who='teacher-m',from=[0,0,0],goal=s.go&&node(s.go);
   const last=k===L.steps.length-1,next=()=>{if(!last)return school(i,k+1);rec(i).s=1;save();sWin();
-    fill(`<h2>انتهى الشرح</h2><p>${is2(i)?'الآن طبّق ما تعلمته في ورشة الرسم':'الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات'}، وبعدها تنتظرك السكة.</p>`,[['إلى '+place2(1,i),()=>is2(i)?shop(i,0):cubes(i),true],['ارسم بالأدوات',()=>table(i,LESSONS[i].tab||(i?3:2))],['أعد الشرح',()=>school(i)]],who)};
+    fill(`<h2>انتهى الشرح</h2><p>${shopAt(i)?'الآن طبّق ما تعلمته في ورشة الرسم':'الآن طبّق ما تعلمته: ابنِ المجسمات بالمكعبات'}، وبعدها تنتظرك السكة.</p>`,[['إلى '+place2(1,i),()=>shopAt(i)?shop(i,0):cubes(i),true],['ارسم بالأدوات',()=>table(i,LESSONS[i].tab||(i?3:2))],['أعد الشرح',()=>school(i)]],who)};
   const show=(msg,cls,ok)=>fill(`<h2>${L.t}</h2><p>${s.p}</p>${msg?`<div class="say ${cls}">${msg}</div>`:''}<p class="pg">${ar(k+1)} من ${ar(L.steps.length)}</p>`,
     [[last?'أنهيت الشرح':'التالي',next,true,s.go&&!ok],k>0&&['السابق',()=>school(i,k-1)]],who);
-  setScene({grid:!is2(i)||!!s.go,see:s.see.concat([from]),under:s.svg?s.svg():'',user:s.go?[node(from)]:[],draw:!!s.go,onDraw(){const a=sc.user[0],b=sc.user[sc.user.length-1];if(sc.user.length<2)return;
-    if(b+''===goal+''&&sc.user.length===2){sc.draw=false;drawUser();beep(880,.2,'triangle');show('صحيح! '+say(s.go)+'.','good',true)}
+  setScene({grid:!!s.go||!(is2(i)||s.ob||s.plain),see:s.plain?s.see:s.see.concat([from]),under:s.svg?s.svg():'',user:s.go?[node(from)]:[],draw:!!s.go,onDraw(){const a=sc.user[0],b=sc.user[sc.user.length-1];if(sc.user.length<2)return;
+    if(same(b,goal)&&sc.user.length===2){sc.draw=false;drawUser();beep(880,.2,'triangle');show('صحيح! '+say(s.go)+'.','good',true)}
     else{const u=[b[0]-a[0],b[1]-a[1]];sc.user=[a];drawUser();beep(200,.2,'square',.05);bad3++;if(bad3>=TRIES)ghost(a,goal);
       show(why(s.go,u)+(bad3>=TRIES?' هذا هو الخط الصحيح بالأخضر، ارسم فوقه.':' جرّب مرة ثانية.'),'bad',false)}}});
   show('','',false)}
@@ -524,14 +546,14 @@ function school(i,k=0){const L=LESSONS[i],s=L.steps[k];open(here(0,i),[],'lesson
 /* cube building: the original game, in its own file */
 let cubeL=-1;
 // the cubes castle holds the lesson task (cubes.html) and Sara's original game (projections.html), which must stay byte for byte as approved
-function castleCubes(i){if(is2(i)){list('ورشة الرسم',`<button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(no(i))}</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'لعبتان قصيرتان تفتحان الرولر كوستر'):'مقفلة: احضر شرح الدرس في المدرسة أولاً'}</span></button><button class="row"><span><b>طاولة الرسم</b>ارسم مع المعلم بمسطرة T والمثلثات والفرجار</span></button>`,'مهمة الدرس وحدها تفتح المحطة التالية. طاولة الرسم تدريب مفتوح دائماً.',home);
-    $('list').className='city';const[a,b]=$('list').querySelectorAll('.row');a.onclick=()=>shop(i,0);b.onclick=()=>table(i,LESSONS[i].tab);return}
+function castleCubes(i){if(shopAt(i)){const C=!is2(i);list(C?'قلعة المكعبات':'ورشة الرسم',`<button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(no(i))}${C?': ورشة الرسم':''}</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'لعبتان قصيرتان تفتحان الرولر كوستر'):'مقفلة: احضر شرح الدرس في المدرسة أولاً'}</span></button><button class="row"><span><b>طاولة الرسم</b>ارسم مع المعلم بمسطرة T والمثلثات والفرجار</span></button>${C?'<button class="row"><span><b>مكعّبات المساقط: لعب حر</b>١٠ مستويات، وفيها رسم الدائرة الأيزومترية</span></button>':''}`,'مهمة الدرس وحدها تفتح المحطة التالية. الباقي تدريب مفتوح دائماً.',home);
+    $('list').className='city';const[a,b,c]=$('list').querySelectorAll('.row');a.onclick=()=>shop(i,0);b.onclick=()=>table(i,LESSONS[i].tab);if(c)c.onclick=()=>cubes(-1,i);return}
   list('قلعة المكعبات',`<button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(no(i))}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'مقفلة: احضر شرح الدرس في المدرسة أولاً'}</span></button><button class="row"><span><b>مكعّبات المساقط: لعب حر</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button>`,'مهمة الدرس وحدها تفتح المحطة التالية. مكعّبات المساقط تدريب مفتوح دائماً.',home);
   $('list').className='city';const[a,b]=$('list').querySelectorAll('.row');b.onclick=()=>cubes(-1,i);a.onclick=()=>cubes(i)}
 // the original game needs 780px of height on a wide screen; the castle bar takes some, so show it slightly smaller instead of touching its file
 function fitCub(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
 addEventListener('resize',fitCub);
-function cubes(i,from=S.cur){$('cub').title=i<0?'مكعّبات المساقط':'بناء المكعبات';open(i<0?'مكعّبات المساقط':here(1,i));cubeL=i;if(i<0)$('chips').replaceChildren(...acts([['القلعة',()=>castleCubes(from)]]).children);$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'projections.html':'cubes.html#lesson-'+(i+1);fitCub();if(i>=0)cubeBtn()}
+function cubes(i,from=S.cur){$('cub').title=i<0?'مكعّبات المساقط':'بناء المكعبات';open(i<0?'مكعّبات المساقط':here(1,i));cubeL=i;if(i<0)$('chips').replaceChildren(...acts([['القلعة',()=>castleCubes(from)]]).children);$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'projections.html':'cubes.html#lesson-'+(LESSONS[i].cube||i+1);fitCub();if(i>=0)cubeBtn()}
 const cubeBtn=()=>{if(rec(cubeL).c||S.all)$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>castleTrack(cubeL),true]]).children)};
 addEventListener('message',e=>{if(e.source===$('cub').contentWindow&&e.data&&e.data.isoCubes==='done'&&cubeL>=0){rec(cubeL).c=1;save();sWin();cubeBtn()}});
 
@@ -541,7 +563,7 @@ function shop(i,k){const W=LESSONS[i].shop[k],left=shuffle(W.items.map((_,n)=>n)
   const at=n=>{const[x,y]=W.items[n][1];return W.box?[x,-y]:P(x,0,y)},R=17;
   const marks=()=>W.items.map((t,n)=>{const p=at(n);const l=t[4]?P(t[4][0],0,t[4][1]):p;if(done.has(n))return t[3]?t[3]()+num([p[0],p[1]],'✓').replace('r="13"','r="11"'):text([l[0],l[1]+7],short(t[0]),COL.ok,'style="font-size:22px"');
     const hot=on!=null&&miss[on]>=TRIES&&t[0]===W.items[on][0];return `<g class="tgt" data-k="${n}" tabindex="0" role="button" aria-label="مكان ${ar(n+1)}"><circle cx="${f(p[0])}" cy="${f(p[1])}" r="34" fill="transparent"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${R}" fill="${hot?'#bfeecb':'#ffd43b'}" stroke="${hot?COL.ok:'#2b1640'}" stroke-width="${hot?5:3}"/><text x="${f(p[0])}" y="${f(p[1]+7)}" text-anchor="middle" fill="#2b1640" style="font-size:20px;pointer-events:none">؟</text></g>`}).join('');
-  const short=t=>t.length>12||/R/.test(t)?'✓':t.replace(/^.*: /,'');
+  const short=t=>W.tick||t.length>12||/R/.test(t)?'✓':t.replace(/^.*: /,'');
   const ui=(msg,cls)=>{fill(`<h2>${W.t}</h2>${cls==='bad'?'':`<p>${W.p}</p>`}${msg?`<div class="say ${cls}">${msg}</div>`:''}<div class="opts"></div>`);const b=panel.querySelector('.opts');
     left.filter(n=>!done.has(n)).forEach(n=>{const e=document.createElement('button');e.textContent=W.items[n][0];e.setAttribute('aria-pressed',n===on);e.onclick=()=>{on=n;ui();paint()};b.append(e)})};
   const paint=()=>{$('gO').innerHTML=marks()};
@@ -559,7 +581,7 @@ function table(i,k=1){open('طاولة الرسم',[],'');$('two').hidden=true;c
 addEventListener('message',e=>{if(e.source!==$('cub').contentWindow||!e.data)return;const m=e.data.isoTable;if(m==='ok')beep(880,.15,'triangle');if(m==='bad')beep(200,.2,'square',.05);if(m==='done')sWin()});
 
 // the coaster castle: Sara's picture with the two tracks of the lesson at its foot
-function castleTrack(i){const Tr=LESSONS[i].tracks,row=(t,k)=>`<button class="row" ${trackOpen(i,k)?'':'disabled'}><span><b>${k<MAIN?'السكة '+ar(k+1)+': ':''}${t.t}</b>${t.bk}${!trackOpen(i,k)?(k?'. تفتح بعد السكة الأولى':'. تفتح بعد مهمة الدرس في '+(is2(i)?'ورشة الرسم':'قلعة المكعبات')):rec(i).t[k]?' ✓ وصل الركاب':''}</span></button>`;
+function castleTrack(i){const Tr=LESSONS[i].tracks,row=(t,k)=>`<button class="row" ${trackOpen(i,k)?'':'disabled'}><span><b>${k<MAIN?'السكة '+ar(k+1)+': ':''}${t.t}</b>${t.bk}${!trackOpen(i,k)?(k?'. تفتح بعد السكة الأولى':'. تفتح بعد مهمة الدرس في '+(shopAt(i)?'ورشة الرسم':'قلعة المكعبات')):rec(i).t[k]?' ✓ وصل الركاب':''}</span></button>`;
   list('قلعة الرولر كوستر',Tr.map(row).join(''),'السكتان ١ و٢ تفتحان الاختبار'+(Tr[MAIN]?'، والباقي تمارين إضافية من الكتاب.':'.'),home);
   $('list').className='city coaster';const r=[...$('list').querySelectorAll('.row')];r.forEach((b,k)=>{b.onclick=()=>track(i,k);if(k>=MAIN)b.classList.add('more')});const n=r.findIndex((b,k)=>k<MAIN&&!rec(i).t[k]);r[n<0?0:n].classList.add('next')}
 
@@ -567,28 +589,28 @@ function castleTrack(i){const Tr=LESSONS[i].tracks,row=(t,k)=>`<button class="ro
 const planHTML=T=>{const[g,b]=FLAT.plan(T);return `<figure class="face"><figcaption>${T.unit==='مربع'?'العدّ بالمربعات':T.unit==='سم'?'الأبعاد بالسنتمتر':'الأبعاد بالملم'}. ابدأ من النقطة الحمراء</figcaption><svg viewBox="${b.map(f).join(' ')}" direction="ltr" role="img" aria-label="الشكل وأبعاده">${g}</svg></figure>`};
 
 /* the flat front face, points numbered in drawing order */
-function faceHTML(T,pts){const side=!pts.some(p=>p[0]!==pts[0][0]),K=mm?34*Math.min(1,U/34):34,q=pts.map(p=>[(side?-p[1]:p[0])*K,-p[2]*K]),X=q.map(p=>p[0]),A=Math.min(...X),M=Math.max(...X),H=Math.max(...q.map(p=>-p[1])),e=mm?32:16;let s='';
+function faceHTML(T,pts){const side=!pts.some(p=>p[0]!==pts[0][0]),up=!pts.some(p=>p[2]!==pts[0][2]),K=mm?34*Math.min(1,U/34):34,q=pts.map(p=>[(side?-p[1]:p[0])*K,-p[up?1:2]*K]),X=q.map(p=>p[0]),A=Math.min(...X),M=Math.max(...X),H=Math.max(...q.map(p=>-p[1])),e=mm?32:16;let s='';
   for(let x=A;x<=M+1;x+=K)s+=line([x,8],[x,-H-8],'#cfc5dc',1.2);for(let y=0;y<=H+1;y+=K)s+=line([A-8,-y],[M+8,-y],'#cfc5dc',1.2);
   s+=pline(q,COL.Z,4.5);
-  if(mm)s+=T.s.map((v,i)=>{const a=q[i],b=q[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=side?-1:1;return single(v)?text([(a[0]+b[0])/2-(b[1]-a[1])/d*n*19,(a[1]+b[1])/2+(b[0]-a[0])/d*n*17+6],ar(Math.abs(v.find(Boolean))*mm),'#8a2d8f','class="dim"'):''}).join('');
+  if(mm)s+=T.s.map((v,i)=>{const a=q[i],b=q[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=side?-1:1;return single(v)&&!(T.quiet||[]).includes(i)?text([(a[0]+b[0])/2-(b[1]-a[1])/d*n*19,(a[1]+b[1])/2+(b[0]-a[0])/d*n*17+6],ar(Math.abs(v.find(Boolean))*mm),'#8a2d8f','class="dim"'):''}).join('');
   s+=q.slice(0,-1).map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="9" fill="#fff" stroke="#2b1640" stroke-width="2"/><text x="${a[0]}" y="${a[1]+5}" text-anchor="middle">${ar(i+1)}</text>`).join('');
-  return `<figure class="face"><figcaption>${side?'الواجهة الجانبية':'الواجهة الأمامية'} (${mm?'الأبعاد بالملم، والمربع = '+ar(mm):'المربع = وحدة'})</figcaption><svg viewBox="${A-e} ${-H-e} ${M-A+2*e} ${H+2*e}" direction="ltr" role="img" aria-label="شكل الواجهة وأبعادها">${s}</svg></figure>`}
+  return `<figure class="face"><figcaption>${up?'السطح العلوي':side?'الواجهة الجانبية':'الواجهة الأمامية'} (${mm?'الأبعاد بالملم، والمربع = '+ar(mm):'المربع = وحدة'})</figcaption><svg viewBox="${A-e} ${-H-e} ${M-A+2*e} ${H+2*e}" direction="ltr" role="img" aria-label="شكل الواجهة وأبعادها">${s}</svg></figure>`}
 
 /* roller coaster */
 const HOW={steps:'اسحب من النقطة الحمراء وارسم السكة قطعة قطعة، كما في الخطوات.',rail:'القضيب الأول جاهز. ارسم الثاني من النقطة الحمراء: كل قطعة موازية لأختها ومساوية لها.',face:'ارسم هذه الواجهة أيزومترياً بأبعادها. ابدأ من ١ واتبع الأرقام.'};
 const icon=v=>{const a=px(node(v)),m=Math.hypot(...a),d=a.map(x=>x/m*12);return `<svg viewBox="-16 -16 32 32" aria-hidden="true">${arrow([-d[0],-d[1]],d,stepColor(v),4)}</svg>`};
-function track(i,j){const T=LESSONS[i].tracks[j];if(T.m==='arc')return trackArc(i,j);const two=is2(i),shape=()=>T.m==='face'?two?planHTML(T):faceHTML(T,base):'';
+function track(i,j){const T=LESSONS[i].tracks[j];if(T.m==='arc')return trackArc(i,j);if(T.m==='cen')return trackCen(i,j);const two=is2(i),shape=()=>T.m==='face'?two?planHTML(T):faceHTML(T,base):'';
   const chips=()=>open(here(2,i),LESSONS[i].tracks.slice(0,MAIN).map((t,k)=>({n:ar(k+1),t:'السكة '+ar(k+1)+': '+t.t,open:trackOpen(i,k),done:rec(i).t[k],on:k===j,go:()=>track(i,k)})));chips();
-  const size=()=>{if(!two)return scale(T.k,T.mm);const q=FLAT.outline(T),X=q.map(p=>p[0]),Z=q.map(p=>p[1]);scale(Math.min(470/(Math.max(...X)-Math.min(...X)),330/(Math.max(...Z)-Math.min(...Z))),0,{unit:T.unit||'ملم',...T.snap})};size();
-  const base=pathOf(T.at||[0,0,0],T.s),want3=T.off?base.map(p=>p.map((v,m)=>v+T.off[m])):base,want=want3.map(node),shut=want[0]+''===want[want.length-1]+'';let tries=0;
-  const under=()=>T.off?pline(base.map(p=>P(...p)),COL.L,6):T.ring?poly(T.ring.map(px),'none',4):'';
+  const size=()=>{if(!two)return scale(T.k,T.mm,T.ob?{ob:1}:null);const q=FLAT.outline(T),X=q.map(p=>p[0]),Z=q.map(p=>p[1]);scale(Math.min(470/(Math.max(...X)-Math.min(...X)),330/(Math.max(...Z)-Math.min(...Z))),0,{unit:T.unit||'ملم',...T.snap})};size();
+  const base=pathOf(T.at||[0,0,0],T.s),want3=T.off?base.map(p=>p.map((v,m)=>v+T.off[m])):base,want=want3.map(node),shut=same(want[0],want[want.length-1]);let tries=0;
+  const under=()=>T.off?pline(base.map(p=>P(...p)),COL.L,6):T.ring?poly(T.ring.map(px),'none',4):T.sheet?poly(T.sheet.map(p=>P(...p)),'none',2):'';
   const bend=u=>two?FLAT.bent(u,T.s):u,arcAt=n=>!!(two&&T.s[n]&&T.s[n][3]);
-  const start=user=>{setScene({see:base.concat(want3,(T.ring||[]).map(([x,z])=>[x,0,z])),bend,arcAt,comp:T.comp,under:under(),user,draw:true,onDraw:ui});ui()};
+  const start=user=>{setScene({nodes:T.nodes,see:base.concat(want3,(T.ring||[]).map(([x,z])=>[x,0,z])),bend,arcAt,comp:T.comp,under:under(),user,draw:true,onDraw:ui});ui()};
   const ui=()=>{const n=sc.user.length-1;
     fill(`<h2>${T.t}</h2><p><b>${T.bk}.</b> ${T.note||(two&&T.m==='face'?'ارسم هذا الشكل بأبعاده من النقطة الحمراء، وابدأ نحو '+'اليمين.'+(T.s.some(v=>v[3])?' القطعة المنحنية: حدّد نهايتها واللعبة ترسم القوس.':''):HOW[T.m])}</p>${T.m==='steps'?`<ol class="steps">${T.s.map((v,k)=>`<li class="${k<n?'past':k===n?'cur':''}">${icon(v)}${say(v)}</li>`).join('')}</ol>`:shape()}`,
      [['شغّل العربة',go,true,n<1],['تراجع',()=>{sc.user.pop();$('gO').innerHTML='';drawUser();ui()},false,n<1],['امسح',()=>{sc.user.length=1;drawUser();ui()},false,n<1]])};
   const go=()=>{const u=sc.user;$('comp').style.display='none';sc.draw=false;sc.cur=null;drawUser();panel.querySelectorAll('button').forEach(b=>b.disabled=true);
-    let k=0;while(k<T.s.length&&u[k+1]&&u[k+1]+''===want[k+1]+'')k++;
+    let k=0;while(k<T.s.length&&same(u[k+1],want[k+1]))k++;
     const len=(a,b)=>Math.hypot(...px(a).map((v,j)=>v-px(b)[j])),run=q=>q.slice(1).reduce((s,p,j)=>s+len(q[j],p),0),ok=k===T.s.length&&u.length===want.length;
     let d=run(bend(u.slice(0,k+1)));
     let msg='';const missing=k<T.s.length&&!u[k+1],extra=k===T.s.length&&!ok;
@@ -599,15 +621,15 @@ function track(i,j){const T=LESSONS[i].tracks[j];if(T.m==='arc')return trackArc(
     const mid=T.off?px(node(T.off)).map(v=>-v/2):[0,0],line2=bend(u).map(px).map(p=>[p[0]+mid[0],p[1]+mid[1]]);
     ride(line2,d,(p,deg,fl)=>{if(ok){rec(i).t[j]=1;save();sWin();win()}else{tries++;sc.bad=missing?null:k;drawUser();fall(p,deg,fl,()=>lose(k,msg))}})};
   // a wrong stroke on paper as a 3D step: along its axis, or within the face being drawn
-  const to3=(x,y,pts)=>{const a=axisOf([x,y]);if(a)return a.a==='L'?[a.n*a.s,0,0]:a.a==='W'?[0,a.n*a.s,0]:[0,0,a.n*a.s];return pts.every(p=>p[0]===pts[0][0])?[0,-x,(y+x)/2]:[x,0,(y-x)/2]};
+  const to3=(x,y,pts)=>{const a=axisOf([x,y]);if(a)return a.a==='L'?[a.n*a.s,0,0]:a.a==='W'?[0,a.n*a.s*(T.ob?2:1),0]:[0,0,a.n*a.s];if(T.ob)return[x,0,y];return pts.every(p=>p[0]===pts[0][0])?[0,-x,(y+x)/2]:[x,0,(y-x)/2]};
   const lose=(k,msg)=>{const shown=tries>=TRIES&&k<T.s.length;if(shown)ghost(want[k],want[k+1]);
-    fill(`<h2>وقعت العربة!</h2><div class="say bad">${msg}</div><p>${shown?'هذه القطعة الصحيحة بالأخضر. ارسم مثلها وأكمل.':'الركاب بخير على شبكة الأمان. ما قبل الخطأ صحيح وسيبقى كما هو.'}</p>${two?'':shape()}`,[['أصلح السكة',()=>{end3();start(sc.user.slice(0,k+1));if(shown)ghost(want[k],want[k+1])},true],!two&&window.World&&World.ok()&&k+sc.user.length>1&&['شاهد الوقعة من العربة',()=>{const p=pathOf(base[0],T.s.slice(0,k)),a=sc.user[k],b=sc.user[k+1];let cut=T.s.slice(0,k).reduce((n,v)=>n+Math.hypot(...v),0);if(b&&k<T.s.length){const v=to3(b[0]-a[0],b[1]-a[1],base);p.push(p[k].map((x,m)=>x+v[m]));cut+=Math.hypot(...v)*.6}show3('in',cut,p)}]])};
+    fill(`<h2>وقعت العربة!</h2><div class="say bad">${msg}</div><p>${shown?'هذه القطعة الصحيحة بالأخضر. ارسم مثلها وأكمل.':'الركاب بخير على شبكة الأمان. ما قبل الخطأ صحيح وسيبقى كما هو.'}</p>${two||T.sheet?'':shape()}`,[['أصلح السكة',()=>{end3();start(sc.user.slice(0,k+1));if(shown)ghost(want[k],want[k+1])},true],!two&&window.World&&World.ok()&&k+sc.user.length>1&&['شاهد الوقعة من العربة',()=>{const p=pathOf(base[0],T.s.slice(0,k)),a=sc.user[k],b=sc.user[k+1];let cut=T.s.slice(0,k).reduce((n,v)=>n+Math.hypot(...v),0);if(b&&k<T.s.length){const v=to3(b[0]-a[0],b[1]-a[1],base);p.push(p[k].map((x,m)=>x+v[m]));cut+=Math.hypot(...v)*.6}show3('in',cut,p)}]])};
   const win=()=>{chips();size();$('gO').innerHTML='';
     if(two){const kids=$('gC').innerHTML,m=T.mirror?FLAT.outline(T).map(([x,z])=>px([x,-z])):null;sc.under=(T.ring?poly(T.ring.map(px),'#dcecf5',4):'')+FLAT.figure(m?{...T,d:[]}:T,34,24)+(m?poly(m,'#fff3d6',5)+line(px([-1,0]),px([25,0]),COL.W,3,'stroke-dasharray="26 6 6 6"'):'');sc.grid=false;draw();const b=bd.children[1].getBBox();sc.box=[b.x-34,b.y-64,b.width+76,b.height+84];draw();$('gC').innerHTML=kids;return wonText(i,j,tries,T.s.length,m?'النصف الآخر اكتمل بالتناظر.':'انظر: سكتك هي الشكل نفسه بأبعاده.')}
     const pil=T.fig?BOOK[T.fig]():want3.map(p=>{const g=P(p[0],p[1],0);return p[2]>0?line(P(...p),g,'#8d80a0',4)+`<circle cx="${f(g[0])}" cy="${f(g[1])}" r="6" fill="#8d80a0"/>`:''}).join('');
     sc.under=pil+(T.off?base.slice(0,-1).map((p,n)=>{let s='';for(let t=0;t<4;t++){const a=p.map((v,m)=>v+T.s[n][m]*t/4);s+=line(P(...a),P(...a.map((v,m)=>v+T.off[m])),'#a8794f',4)}return s}).join(''):'')+(T.fig?'':under());
-    fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح: ${ar(T.s.length)} قطع في مكانها${tries?'':' ومن أول محاولة'}.</div><p>${T.fig?'انظر: سكتك رسمت حواف المجسّم. ':''}${j>=MAIN?'هذا هو الشكل كاملاً كما في الكتاب.':j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
-     [j>=MAIN?['تمارين الكتاب',()=>castleTrack(i),true]:j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)],j===MAIN-1&&['تمارين الكتاب',()=>castleTrack(i)]],j?'boy':'girl');
+    fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح: ${ar(T.s.length)} قطع في مكانها${tries?'':' ومن أول محاولة'}.</div><p>${T.fig?'انظر: سكتك رسمت حواف المجسّم. ':''}${j>=MAIN?T.part?'رسمت واجهة القاعدة، والشكل الكامل في الكتاب فوقها.':'هذا هو الشكل كاملاً كما في الكتاب.':j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
+     [j>=MAIN?['تمارين الكتاب',()=>castleTrack(i),true]:j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)],j===MAIN-1&&LESSONS[i].tracks[MAIN]&&['تمارين الكتاب',()=>castleTrack(i)]],j?'boy':'girl');
     // repaint with room for the whole solid, and keep the cart where it stopped
     const kids=$('gC').innerHTML;draw();if(T.fig){const b=bd.children[1].getBBox();sc.box=[b.x-40,b.y-64,b.width+80,b.height+94];draw()}$('gC').innerHTML=kids;
     const my=sc;setTimeout(()=>{if(sc===my)show3('out')},still?0:900);};
@@ -616,6 +638,27 @@ function track(i,j){const T=LESSONS[i].tracks[j];if(T.m==='arc')return trackArc(
   start([want[0]])}
 const wonText=(i,j,tries,n,extra)=>fill(`<h2>وصل الركاب!</h2><div class="say good">رسمك صحيح${n?`: ${ar(n)} قطع في مكانها`:''}${tries?'':' ومن أول محاولة'}.</div><p>${extra} ${j>=MAIN?'':j?'فُتح الاختبار. تحتاج أكثر من ٥٠٪ لتفتح الدرس التالي.':'السكة التالية أصعب قليلاً.'}</p>`,
      [j>=MAIN?['السكك',()=>castleTrack(i),true]:j?['إلى الاختبار',()=>testStart(i),true]:['السكة التالية',()=>track(i,1),true],['أعد هذه السكة',()=>track(i,j)],j===MAIN-1&&LESSONS[i].tracks[MAIN]&&['تمارين الكتاب',()=>castleTrack(i)]],j?'boy':'girl');
+/* the isometric circle: the student sets the compass needle on the centre of each arc in turn, then the cart runs over all of them.
+   A wrong centre gives a real arc from the right starting point, so the rail misses its end or meets the next one at a corner */
+function trackCen(i,j){const T=LESSONS[i].tracks[j],A=T.arcs.map(a=>a.slice(0,3).map(()=>0)),done=[];let tries=0,help=null;
+  open(here(2,i),LESSONS[i].tracks.slice(0,MAIN).map((t,k)=>({n:ar(k+1),t:'السكة '+ar(k+1)+': '+t.t,open:trackOpen(i,k),done:rec(i).t[k],on:k===j,go:()=>track(i,k)})));scale(T.k,T.mm);
+  T.arcs.forEach((a,k)=>A[k]=a.slice(0,3).map(node));const N=A.length,D=(a,b)=>Math.hypot((a[0]-b[0])*CX,(a[1]-b[1])*CY),line3=l=>l?l.map(p=>node(p)):[];
+  const rail=(q,c=COL.Z)=>pline(q.map(px),'#a8794f',15).replace('stroke-linecap="round"','stroke-linecap="butt" stroke-dasharray="4 11"')+pline(q.map(px),c,6),needle=(n,s)=>num(px(n),s);
+  const end=(n,c=COL.ok)=>{const p=px(n);return`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="12" fill="#fff" fill-opacity=".7" stroke="${c}" stroke-width="5"/>`};
+  const paint=()=>{const k=done.length;$('gO').innerHTML=(T.pre?rail(line3(T.pre)):'')+done.map((c,n)=>rail(U2.arc(c,A[n][1],A[n][2]))).join('')+done.map((c,n)=>needle(c,n+1)).join('')+(k<N?end(A[k][1])+end(A[k][2]):T.post?rail(line3(T.post)):'')+(help!=null&&help===k?num(px(A[k][0]),'✓').replace('#fff','#bfeecb'):'')};
+  const ui=msg=>{const k=done.length;fill(`<h2>${T.t}</h2><p><b>${T.bk}.</b> ${T.note||''}</p>${msg?`<div class="say bad">${msg}</div>`:k<N?`<div class="say"><b>القوس ${ar(k+1)} من ${ar(N)}: ${T.arcs[k][3]}</b> يصل بين النقطتين الخضراوين. ضع إبرة الفرجار على مركزه.</div>`:'<div class="say">كل الأقواس مرسومة. شغّل العربة!</div>'}`,[['شغّل العربة',go,true,k<N],['تراجع',()=>{done.pop();again()},false,!k],['امسح',()=>{done.length=0;again()},false,!k]])};
+  const again=msg=>{sc.pick=done.length<N?put:null;bd.style.touchAction=sc.pick?'none':'';sc.cur=null;drawUser();paint();ui(msg)};
+  const put=c=>{const k=done.length;if(same(c,A[k][1]))return again('هذه نقطة على القوس نفسه. المركز يبعد عن الطرفين البُعد نفسه.');done.push(c);beep(520+done.length*60,.08,'triangle');again()};
+  const go=()=>{sc.pick=null;panel.querySelectorAll('button').forEach(b=>b.disabled=true);const k=done.findIndex((c,n)=>!same(c,A[n][0])),ok=k<0;let q=line3(T.pre);
+    done.slice(0,ok?N:k+1).forEach((c,n)=>q=q.concat(U2.arc(c,A[n][1],A[n][2])));if(ok)q=q.concat(line3(T.post));
+    const p=q.map(px),len=p.slice(1).reduce((s,v,n)=>s+Math.hypot(v[0]-p[n][0],v[1]-p[n][1]),0);if(!ok)$('gO').innerHTML+=pline(U2.arc(done[k],A[k][1],A[k][2]).map(px),COL.bad,8,'stroke-dasharray="14 11"');
+    ride(p.filter((v,n)=>!n||Math.hypot(v[0]-p[n-1][0],v[1]-p[n-1][1])>.01),len,(v,deg,fl)=>ok?win(q,v,deg,fl):fall(v,deg,fl,()=>lose(k)))};
+  const lose=k=>{tries++;const c=done[k],miss=Math.abs(D(c,A[k][1])-D(c,A[k][2]))>1;done.length=k;if(tries>=TRIES)help=k;
+    fill(`<h2>وقعت العربة!</h2><div class="say bad">القوس ${ar(k+1)}: ${miss?'لم يصل إلى نقطته الثانية، لأن المركز ليس على البُعد نفسه من الطرفين.':'وصل إلى النقطتين، لكنه انكسر عندهما ولم يمسّ الأضلاع بنعومة.'} <b>تلميح:</b> ${T.arcs[k][4]}.</div><p>${help===k?'المركز الصحيح صار أخضر على الرسم.':'الركاب بخير. الأقواس الصحيحة قبله بقيت في مكانها.'}</p>`,[['حرّك الإبرة',()=>start(),true]])};
+  const win=(q,v,deg,fl)=>{rec(i).t[j]=1;save();sWin();const b=$('chips').children;if(b[j])b[j].className='done';if(j===0&&b[1])b[1].disabled=false;
+    scale(T.wk||T.k,T.mm);sc.under=BOOK[T.fig]();sc.over=rail(q);sc.grid=false;sc.nodes=null;draw();const r=bd.children[1].getBBox();sc.box=[r.x-40,r.y-64,r.width+80,r.height+94];draw();putCart(px(q[q.length-1]),deg,fl);
+    wonText(i,j,tries,0,`كل الأقواس تلتقي بنعومة، فاكتمل ${N===4?'رسم الدائرة':'الشكل'}.`);const my=sc;setTimeout(()=>{if(sc===my)ride3({fig:FIG[T.fig],size:FIG[T.fig].size,pts:T.base,ref:T.base,shift:T.lift,closed:!T.pre,view:'out'})},still?0:1100)};
+  const start=()=>{setScene({see:T.see,under:T.under(),nodes:T.nodes,pad:[40,56,56],R:c=>D(c,A[Math.min(done.length,N-1)][1]),pick:put});$('comp').style.display='none';again()};start()}
 /* a track with a missing arc: the student sets the compass needle on its centre. need lists the distances that make it touch */
 function trackArc(i,j){const T=LESSONS[i].tracks[j],K=4.6;let c=null,tries=0;
   open(here(2,i),LESSONS[i].tracks.slice(0,MAIN).map((t,k)=>({n:ar(k+1),t:'السكة '+ar(k+1)+': '+t.t,open:trackOpen(i,k),done:rec(i).t[k],on:k===j,go:()=>track(i,k)})));
@@ -705,8 +748,8 @@ function ask(){const me=Q,q=me.list[me.n],gone=new Set();let miss=0;
     me.raf=requestAnimationFrame(tick)};
   round('')}
 function result(){const i=Q.i,pc=Math.round(Q.score/SPANS*100),ok=pc>PASS,r=rec(i),more=hasNext(i);r.q=Math.max(r.q,pc);save();const built=Q.won.filter(Boolean).length;if(ok){sWin();Q.won=PARTS.map(()=>true);$('play').classList.add('built')}quizScene(SPANS,false,-1,ok);
-  fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?'اكتملت قلعة الساعة وفُتحت بوابتها.':`بنيت ${ar(built)} من ${ar(SPANS)} أجزاء من القلعة.`}</p><p>${ok?(more?`فُتح الدرس ${ar(no(i)+1)}: ${LESSONS[i+1].t}.`:is2(i)?'أنهيت المدينة الأولى! مدينة المجسّمات بانتظارك.':'أنهيت مدينة المجسّمات!'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
-   ok?[more?['إلى الدرس التالي',()=>{S.cur=i+1;save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]],ok?'girl':'teacher-f')}
+  fill(`<h2>${ok?'نجحت!':'لم تنجح هذه المرة'}</h2><div class="say ${ok?'good':'bad'}">علامتك ${ar(pc)}٪. تحتاج أكثر من ${ar(PASS)}٪.</div><p>${ok?'اكتملت قلعة الساعة وفُتحت بوابتها.':`بنيت ${ar(built)} من ${ar(SPANS)} أجزاء من القلعة.`}</p><p>${ok?(more?`فُتح الدرس ${ar(no(i)+1)}: ${LESSONS[nextOf(i)].t}.`:is2(i)?'أنهيت المدينة الأولى! مدينة المجسّمات بانتظارك.':'أنهيت مدينة المجسّمات!'):'راجع الشرح ثم أعد الاختبار. ستظهر لك أسئلة مختلفة.'}</p><p>الإجابة من أول محاولة لها العلامة كاملة، ومن الثانية نصفها، ومن الثالثة ربعها.</p>`,
+   ok?[more?['إلى الدرس التالي',()=>{S.cur=nextOf(i);save();home()},true]:['الخريطة',home,true],['أعد الاختبار',()=>testStart(i)]]:[['راجع الشرح',()=>school(i),true],['أعد الاختبار',()=>testStart(i)]],ok?'girl':'teacher-f')}
 
 /* ---------- castles: Sara's pictures, each on a grass mound ---------- */
 const castle=(n,y)=>`<ellipse cx="0" cy="14" rx="186" ry="30" fill="#3f8f4a" stroke="#2b1640" stroke-width="3"/><ellipse cx="0" cy="4" rx="186" ry="30" fill="#63bd68" stroke="#2b1640" stroke-width="3"/><image href="art/${n}.webp" x="-165" y="${y}" width="330" height="330"/>`;
@@ -723,12 +766,12 @@ function place(){const h=$('scene').offsetHeight,v=$('start').offsetHeight;if(h)
 function list(title,html,tip,to){show('list');$('list').className='';$('list').innerHTML=`<header><h1>${title}</h1></header><div class="rows">${html}</div><p class="tip">${tip}</p>`;const b=document.createElement('button');b.textContent=to?'الخريطة':'البداية';b.onclick=to?()=>to():start;$('list').firstChild.append(b)}
 function games(){const i=lessonOpen(S.cur)?S.cur:0,G=[
   ['الرولر كوستر',trackOpen(i,0)?'ارسم السكة وأوصل الركاب':'يفتح بعد شرح الدرس ومهمة الدرس',trackOpen(i,0),()=>castleTrack(i)],
-  [place2(1,i),cubesOpen(i)?(is2(i)?'لعبتان قصيرتان عن الدرس':'ابنِ مجسّمي الدرس من الرسم'):'يفتح بعد شرح الدرس في المدرسة',cubesOpen(i),()=>is2(i)?shop(i,0):cubes(i)],
+  [place2(1,i),cubesOpen(i)?(shopAt(i)?'لعبتان قصيرتان عن الدرس':'ابنِ مجسّمي الدرس من الرسم'):'يفتح بعد شرح الدرس في المدرسة',cubesOpen(i),()=>shopAt(i)?shop(i,0):cubes(i)],
   ['مكعّبات المساقط','١٠ مستويات، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية',true,()=>cubes(-1)],
   ['الاختبار',testOpen(i)?'أسئلة ضد الوقت':'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   list('الألعاب',G.map(([t,d,o])=>`<button class="row" ${o?'':'disabled'}><span><b>${t}</b>${d}</span></button>`).join(''),`الألعاب المفتوحة هي ألعاب الدرس ${ar(no(i))} من ${CITY[cityOf(i)].h}: ${LESSONS[i].t}.`);
   $('list').querySelectorAll('.row').forEach((b,k)=>b.onclick=G[k][3])}
-const rewards=()=>list('المكافآت',CITY.flatMap(c=>LESSONS.slice(c.from,c.to).map((l,k)=>[l,c.from+k])).map(([l,i])=>`<div class="row"><span><b>${is2(i)?'الوحدة ١':'الوحدة ٢'}، الدرس ${ar(no(i))}: ${l.t}</b>${rec(i).q?`أفضل علامة ${ar(rec(i).q)}٪`:'لم تقدّم الاختبار بعد'}</span>${starRow(stars(i))}</div>`).join(''),'نجمة للنجاح بأكثر من ٥٠٪، ونجمتان من ٧٥٪، وثلاث نجوم للعلامة الكاملة.');
+const rewards=()=>list('المكافآت',CITY.flatMap(c=>c.ids.map(k=>[LESSONS[k],k])).map(([l,i])=>`<div class="row"><span><b>${is2(i)?'الوحدة ١':'الوحدة ٢'}، الدرس ${ar(no(i))}: ${l.t}</b>${rec(i).q?`أفضل علامة ${ar(rec(i).q)}٪`:'لم تقدّم الاختبار بعد'}</span>${starRow(stars(i))}</div>`).join(''),'نجمة للنجاح بأكثر من ٥٠٪، ونجمتان من ٧٥٪، وثلاث نجوم للعلامة الكاملة.');
 $('bLes').onclick=()=>home();$('bGam').onclick=games;$('bRew').onclick=rewards;$('toStart').onclick=start;$('cMap').onclick=()=>home();addEventListener('resize',()=>{if(!$('start').hidden)place()});
 
 const TODO=['احضر شرح الدرس لتفتح مهمة المكعبات.','اختر «مهمة الدرس» وابنِ المجسّمين لتفتح الرولر كوستر.','ارسم السكتين بشكل صحيح ليفتح الاختبار.','أجب عن أكثر من ٥٠٪ ليفتح الدرس التالي.'],TODO2=['احضر شرح الدرس لتفتح مهمة الورشة.','أنهِ «مهمة الدرس» لتفتح الرولر كوستر.'],
@@ -736,14 +779,14 @@ const TODO=['احضر شرح الدرس لتفتح مهمة المكعبات.','
 function home(){show('map');
   if(!lessonOpen(S.cur))S.cur=0;const i=S.cur,r=rec(i),T=mainDone(i).filter(Boolean).length;
   const C=cityOf(i),Y=CITY[C];document.querySelector('#map h1').textContent=Y.h;$('map').classList.toggle('paper',C===0);
-  $('city').replaceChildren(...CITY.map((y,k)=>{const b=document.createElement('button');b.textContent=y.t;b.setAttribute('aria-pressed',k===C);b.onclick=()=>{if(k===C)return;let n=y.from;while(n+1<y.to&&rec(n).q>PASS)n++;S.cur=n;save();home()};return b}));
-  $('less').replaceChildren(...LESSONS.slice(Y.from,Y.to).map((l,n)=>{const k=Y.from+n,b=document.createElement('button');b.setAttribute('aria-label','الدرس '+ar(n+1)+': '+l.t);b.textContent=(Y.to-Y.from>3?'':'الدرس ')+ar(n+1)+(rec(k).q>PASS?' ✓':'');b.disabled=!lessonOpen(k);b.setAttribute('aria-pressed',k===i);b.title=l.t;b.onclick=()=>{S.cur=k;save();home()};return b}));
+  $('city').replaceChildren(...CITY.map((y,k)=>{const b=document.createElement('button');b.textContent=y.t;b.setAttribute('aria-pressed',k===C);b.onclick=()=>{if(k===C)return;let n=y.ids[0];while(hasNext(n)&&rec(n).q>PASS)n=nextOf(n);S.cur=n;save();home()};return b}));
+  $('less').replaceChildren(...Y.ids.map((k,n)=>{const l=LESSONS[k],b=document.createElement('button');b.setAttribute('aria-label','الدرس '+ar(n+1)+': '+l.t);b.textContent=(Y.ids.length>3?'':'الدرس ')+ar(n+1)+(rec(k).q>PASS?' ✓':'');b.disabled=!lessonOpen(k);b.setAttribute('aria-pressed',k===i);b.title=l.t;b.onclick=()=>{S.cur=k;save();home()};return b}));
   $('lname').innerHTML=`<b>الدرس ${ar(no(i))}: ${LESSONS[i].t}</b> (الكتاب ${LESSONS[i].book})`;
   const now=!r.s?0:!r.c?1:T<2?2:3;
-  $('next').innerHTML=r.q>PASS?(hasNext(i)?'<b>أحسنت!</b> نجحت، والدرس التالي مفتوح. اختره من الأعلى.':'<b>أحسنت!</b> نجحت في آخر درس من هذه المدينة.'):`<b>خطوتك الآن: ${place2(now,i)}</b> ${C===0&&TODO2[now]||TODO[now]}`;
+  $('next').innerHTML=r.q>PASS?(hasNext(i)?'<b>أحسنت!</b> نجحت، والدرس التالي مفتوح. اختره من الأعلى.':'<b>أحسنت!</b> نجحت في آخر درس من هذه المدينة.'):`<b>خطوتك الآن: ${place2(now,i)}</b> ${shopAt(i)&&TODO2[now]||TODO[now]}`;
   const L=[['school',r.s?'أنهيت الشرح':'ابدأ من هنا',true,()=>classroom(i)],
-   ['cubes',cubesOpen(i)?(r.c?'أنهيت المهمة':C?'اللعبة ومهمة الدرس':'مهمة الدرس'):C?'اللعبة مفتوحة':'طاولة الرسم مفتوحة',true,()=>castleCubes(i)],
-   ['track',trackOpen(i,0)?`${ar(T)} من ٢`:C?'تفتح بعد المكعبات':'تفتح بعد الورشة',trackOpen(i,0),()=>castleTrack(i)],
+   ['cubes',cubesOpen(i)?(r.c?'أنهيت المهمة':!shopAt(i)?'اللعبة ومهمة الدرس':'مهمة الدرس'):C?'اللعبة مفتوحة':'طاولة الرسم مفتوحة',true,()=>castleCubes(i)],
+   ['track',trackOpen(i,0)?`${ar(T)} من ٢`:!shopAt(i)?'تفتح بعد المكعبات':'تفتح بعد الورشة',trackOpen(i,0),()=>castleTrack(i)],
    ['test',testOpen(i)?(r.q?`أفضل علامة ${ar(r.q)}٪`:'أسئلة ضد الوقت'):'يفتح بعد السكتين',testOpen(i),()=>testStart(i)]];
   $('park').querySelectorAll('.st').forEach(e=>e.remove());
   L.forEach(([k,s,o,go],n)=>{const b=document.createElement('button');b.className='st'+(n===now?' now':'')+(o?'':' shut');b.setAttribute('aria-disabled',!o);b.onclick=o?go:()=>{$('next').innerHTML=`<b>${place2(n,i)} مقفلة الآن.</b> ${NEED[n]}`;$('next').scrollIntoView({block:'nearest'})};b.innerHTML=`<svg viewBox="-190 -300 380 348" direction="ltr" aria-hidden="true">${castle(...CASTLE[k])}</svg><span class="sign"><b>${place2(n,i)}</b><span>${s}</span></span>`;$('park').append(b)});rails();towers()}
