@@ -430,9 +430,9 @@ let cubeL=-1;
 function castleCubes(i){list('قلعة المكعبات',`<button class="row"><span><b>مكعّبات المساقط</b>١٠ مستويات من المساقط الثلاثة، واختيار المسقط، والرسم الحر، والدائرة الأيزومترية</span></button><button class="row" ${cubesOpen(i)?'':'disabled'}><span><b>مهمة الدرس ${ar(i+1)}: ابنِ من الرسم</b>${cubesOpen(i)?(rec(i).c?'أنهيتها، ويمكنك إعادتها':'ابنِ مجسّمين لتفتح الرولر كوستر'):'تفتح بعد شرح الدرس في المدرسة'}</span></button>`,'مهمة الدرس تفتح السكة. أما مكعّبات المساقط فمفتوحة دائماً.',home);
   const[a,b]=$('list').querySelectorAll('.row');a.onclick=()=>cubes(-1,i);b.onclick=()=>cubes(i)}
 // the original game needs 780px of height on a wide screen; the castle bar takes some, so show it slightly smaller instead of touching its file
-function fit(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
-addEventListener('resize',fit);
-function cubes(i,from=S.cur){$('cub').title=i<0?'مكعّبات المساقط':'بناء المكعبات';open(i<0?'مكعّبات المساقط':here(1,i));cubeL=i;if(i<0)$('chips').replaceChildren(...acts([['القلعة',()=>castleCubes(from)]]).children);$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'projections.html':'cubes.html#lesson-'+(i+1);fit();if(i>=0)cubeBtn()}
+function fitCub(){const c=$('cub');c.style.cssText='';if(c.hidden||!/projections/.test(c.src))return;const w=c.clientWidth,h=c.clientHeight,z=h/780;if(w<900||z>=1||z<.6)return;c.style.cssText=`width:${w/z}px;height:780px;transform:scale(${z});transform-origin:100% 0;margin:0 0 ${h-780}px ${w-w/z}px`}
+addEventListener('resize',fitCub);
+function cubes(i,from=S.cur){$('cub').title=i<0?'مكعّبات المساقط':'بناء المكعبات';open(i<0?'مكعّبات المساقط':here(1,i));cubeL=i;if(i<0)$('chips').replaceChildren(...acts([['القلعة',()=>castleCubes(from)]]).children);$('two').hidden=true;const c=$('cub');c.hidden=false;c.src=i<0?'projections.html':'cubes.html#lesson-'+(i+1);fitCub();if(i>=0)cubeBtn()}
 const cubeBtn=()=>{if(rec(cubeL).c||S.all)$('chips').replaceChildren(...acts([['إلى الرولر كوستر',()=>track(cubeL,0),true]]).children)};
 addEventListener('message',e=>{if(e.source===$('cub').contentWindow&&e.data&&e.data.isoCubes==='done'&&cubeL>=0){rec(cubeL).c=1;save();sWin();cubeBtn()}});
 
