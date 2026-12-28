@@ -167,11 +167,11 @@ button:focus-visible,svg:focus-visible{outline:4px solid var(--L);outline-offset
  #panel .who{float:left;height:104px;margin:0 8px 0 0;align-self:auto;object-position:top}#panel:has(.who){display:block}#panel:has(.who)>*+*{margin-top:8px}#panel:has(.who) .acts{clear:both}
  #bar{padding:6px 8px;gap:6px}#bar h2{font-size:21px}
  #bar button{padding:6px 9px;font-size:16px}#snd{width:44px}#less{gap:5px}#less button{flex:1;padding:6px 2px;font-size:16px;white-space:nowrap;letter-spacing:-.5px}.face svg{height:min(22vh,190px)}
- .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.opts button{font-size:17px;padding:6px 10px;gap:4px}.fig{height:84px}.fig.solid{height:clamp(110px,19vh,150px)}#alarm svg{width:32px;height:32px}#alarm{font-size:18px}#timer{height:20px}.danger .say{padding:7px 10px;line-height:1.45;font-size:17px}
+ .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.opts button{font-size:19px;min-height:54px;padding:7px 10px;gap:4px}.fig{height:84px}.fig.solid{height:clamp(110px,19vh,150px)}#alarm svg{width:32px;height:32px}#alarm{font-size:18px}#timer{height:20px}.danger .say{padding:7px 10px;line-height:1.45;font-size:17px}
  .steps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));font-size:17px;gap:4px}.steps li{padding:3px 8px;gap:6px;line-height:1.35}.steps svg{width:24px;height:24px}
  #panel h2{font-size:24px}#panel p{line-height:1.45}
 }
-@media(max-height:660px) and (max-aspect-ratio:1/1){.face svg{height:16vh!important}.opts{gap:5px}.opts button{min-height:42px}}
+@media(max-height:660px) and (max-aspect-ratio:1/1){.face svg{height:16vh!important}.opts{gap:5px}.opts button{min-height:44px;font-size:18px}}
 @media(max-height:480px) and (min-aspect-ratio:1/1){#timer{height:14px}#panel{gap:5px!important}#city button{min-height:36px;padding:2px 10px}#bar{padding:3px 10px}#panel{padding:8px 12px;gap:7px}#panel h2{font-size:22px}#panel p,.steps{font-size:16px;line-height:1.4}#panel .who{display:none}.steps li{padding:1px 8px}#two{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)}
  .st svg{max-height:31vh}#park{align-items:end;padding-bottom:6px}.st:nth-of-type(n){transform:none}#map header{padding-top:8px}#map h1{font-size:28px}#less{margin:4px 0}#map footer{padding-block:4px}.face svg{height:32vh}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:80px}.fig.solid{height:78px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -249,13 +249,13 @@ const FACE=['#F0E442','#E69F00','#2B8CCB'];// the approved colours of projection
 /* ---------- saved progress ----------
    One record per lesson: s school, c cubes, t the two tracks, q best test score in %, seen questions already asked */
 const KEY='iso-park-2',PASS=50;
-const fresh=()=>({cur:3,L:[],all:false,sound:true,pace:25});
+const fresh=()=>({cur:3,L:[],all:false,sound:true,pace:40,v:1});
 let S=fresh();
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(!o.v){o.v=1;if(o.pace===25)delete o.pace}Object.assign(S,o)}catch(e){} // 25 seconds was the first default, 40 is now
 const rec=i=>S.L[i]=S.L[i]||{s:0,c:0,t:[0,0],q:0,seen:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-// REVIEW: true opens every lesson and station for Sara's review. Set it to false before students use the game: the ordered unlocking comes back
-const REVIEW=true,allOpen=()=>REVIEW||S.all;
+// REVIEW: true opens every lesson and station for a teacher's look through. Keep it false for students: lessons and stations open in order
+const REVIEW=false,allOpen=()=>REVIEW||S.all;
 const lessonOpen=i=>allOpen()||no(i)===1||rec(CITY[cityOf(i)].ids[no(i)-2]).q>PASS; // each city opens from its first lesson
 const cubesOpen=i=>allOpen()||!!rec(i).s;
 const trackOpen=(i,k)=>allOpen()||(!!rec(i).c&&(k===0||!!rec(i).t[0]));
@@ -310,7 +310,7 @@ const LESSONS=[
   {p:'الحواف المتوازية في الجسم تبقى <b>متوازية في الرسم</b>. كل الحواف التي لها اللون نفسه تسير في اتجاه واحد.',see:[[0,0,0],[4,0,0],[0,2,0],[4,2,2]],
    svg:()=>{const e=(a,b,c)=>line(P(...a),P(...b),c,7);return box(0,0,0,4,2,2,['#fff','#fff','#fff'],1)+[[0,0],[0,2],[2,2]].map(([b,c])=>e([0,b,c],[4,b,c],COL.L)).join('')+[[0,0],[0,2],[4,2]].map(([l,z])=>e([l,0,z],[l,2,z],COL.W)).join('')+[[0,0],[4,0],[0,2]].map(([l,w])=>e([l,w,0],[l,w,2],COL.Z)).join('')}},
   {p:'لرسم مجسم فيه درجة، نبدأ من <b>متوازي المستطيلات الذي يضمّه كله</b>، ونقيس الأبعاد على المحاور: <b>٦٠</b> للطول و<b>٤٠</b> للعرض و<b>٥٠</b> للارتفاع (بالملم).',see:[[0,0,0],[12,0,0],[0,8,0],[12,8,10]],k:.5,mm:5,svg:()=>box(0,0,0,12,8,10,['#eef7ff','#eef7ff','#eef7ff'],2.5)+D57('lwh')},
-  {p:'ثم نعلّم الدرجة على <b>الواجهة الأمامية</b>: ٢٥ من الأعلى و٢٠ من الأسفل، ونرسم من نقاطها خطوطاً <b>موازية</b> للعرض، ونمحو الزائد.',see:[[0,0,0],[12,0,0],[0,8,0],[12,8,10]],k:.5,mm:5,svg:()=>BOOK.step()+D57('lwhtz')+pline([[0,0,4],[0,0,10],[7,0,10]].map(p=>P(...p)),'#8d80a0',3,'stroke-dasharray="8 8"')},
+  {p:'ثم نعلّم الدرجة على <b>الواجهة الأمامية</b>: طول الجزء المرتفع ٢٥، وارتفاع الجزء المنخفض ٢٠. نرسم من نقاطها خطوطاً <b>موازية</b> للعرض، ونمحو الزائد.',see:[[0,0,0],[12,0,0],[0,8,0],[12,8,10]],k:.5,mm:5,svg:()=>BOOK.step()+D57('lwhtz')+pline([[0,0,4],[0,0,10],[7,0,10]].map(p=>P(...p)),'#8d80a0',3,'stroke-dasharray="8 8"')},
   {p:'دورك: من النقطة الحمراء ارسم خطاً <b>موازياً للخط المرسوم ومساوياً له</b>.',see:[[0,0,2],[4,0,2],[3,0,0]],go:[3,0,0],svg:()=>line(P(0,0,2),P(3,0,2),COL.L,7)},
   {p:'مرة ثانية باتجاه آخر: ارسم خطاً <b>موازياً ومساوياً</b>.',see:[[0,0,2],[0,4,2],[0,3,0]],go:[0,3,0],svg:()=>line(P(0,0,2),P(0,3,2),COL.W,7)}],
   tracks:[{t:'القضيب الموازي',bk:'الشكل ٨، ص ٥٨',m:'rail',k:.5,mm:5,off:[0,8,0],s:[[0,0,4],[7,0,0],[0,0,6],[5,0,0]],fig:'step'},
